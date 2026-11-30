@@ -253,6 +253,7 @@ footer a{color:#ffd166}
 .chatinput{display:flex;gap:8px;margin-top:10px}
 .chatinput input{flex:1;border:1px solid var(--line);border-radius:999px;padding:10px 14px;background:var(--bg);color:var(--text)}
 .msg audio{max-width:100%;display:block;margin:2px 0}
+.msg img,.msg video{max-width:100%;border-radius:12px;display:block}
 #chatRec{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--danger);font-weight:700}
 #chatRec .rec-dot{animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.2}}
@@ -357,13 +358,12 @@ span#acctAv{display:grid;place-items:center;background:var(--accent-soft);color:
 .spotlight .price{font-size:15px;margin-top:0}
 .spotlight .price span{font-size:12px}
 .spotlight .s-cta{margin-inline-start:auto;background:#053a2b;color:#fff;border-radius:999px;padding:0 16px;min-height:44px;display:flex;align-items:center;font-weight:800;font-size:14px;white-space:nowrap;flex:0 0 auto}
-/* Action grid — Sell / Delivery / I need something */
-.actions-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+/* Action grid — Sell */
+.actions-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px}
 .act{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border-radius:16px;border:0;cursor:pointer;font-weight:800;font-size:16px;padding:10px 14px;color:#fff}
 .act svg{flex:0 0 auto}
 .act-sell{background:var(--accent);box-shadow:var(--shadow-gold)}
-.act-del{background:var(--brand);box-shadow:var(--shadow)}
-.act-want{background:var(--card);color:var(--brand);box-shadow:var(--shadow),inset 0 0 0 2px var(--brand)}
+
 /* Search pill */
 .searchpill{position:relative}
 .searchpill>svg{position:absolute;top:50%;transform:translateY(-50%);inset-inline-start:14px;color:var(--muted);pointer-events:none}
@@ -447,19 +447,28 @@ span#acctAv{display:grid;place-items:center;background:var(--accent-soft);color:
 .moreopts{margin:6px 0 12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .moreopts summary{font-weight:800;cursor:pointer;min-height:32px;display:flex;align-items:center}
 .toast{bottom:88px}
-@media(max-width:480px){.spotlight{flex-direction:row;align-items:center}.hero-top h1{font-size:22px}.ib-btn{padding:0 12px}.logo .lt small{display:none}}
+@media(max-width:480px){.spotlight{flex-direction:row;align-items:center}.hero-top h1{font-size:22px}.ib-btn{padding:0 12px}}
 .topbar{padding:0}
 /* Compact the shop's top stack on phones (same order as the app, tighter
    spacing) so the search, chips and Filters stay clear of the bottom bar. */
 @media(max-width:560px){
-  .hero-card2{padding:14px;margin-bottom:10px}
-  .hero-top h1{font-size:20px}
-  .goldline{margin-top:10px}
-  .actions-grid{gap:8px;margin-bottom:10px}
-  .act{min-height:48px;font-size:15px;padding:8px 10px}
-  .searchpill input{min-height:48px}
-  .catchips{padding:8px 2px 2px}
-  .filtersrow{margin-top:4px}
+  .hero-card2{padding:10px 12px;margin-bottom:8px}
+  .hero-top img{width:36px;height:36px}
+  .hero-top h1{font-size:18px}
+  .hero-top p{display:none}
+  .goldline{margin-top:8px}
+  .hero-card2 #spotlight{flex-direction:row;align-items:center;margin-top:10px;padding:8px}
+  .hero-card2 #spotlight .thumb{width:56px;height:56px;flex:0 0 auto}
+  .hero-card2 #spotlight .s-cta{min-height:36px;padding:0 12px;font-size:13px}
+  .actions-grid{gap:8px;margin-bottom:8px}
+  .act{min-height:44px;font-size:15px;padding:8px 10px}
+  .searchpill input{min-height:44px}
+  .catchips{padding:6px 2px 2px}
+  .catchip{min-height:36px;padding:0 12px;font-size:13px}
+  .filtersrow{margin-top:2px}
+  #view-shop .section{margin-top:20px}
+  #view-shop .section h2{font-size:20px}
+  #view-shop .section p.lead{margin-bottom:8px;font-size:13px}
 }
 
 /* ---- professional profile (master brief §2) ---- */
@@ -475,6 +484,17 @@ span#acctAv{display:grid;place-items:center;background:var(--accent-soft);color:
 .prof-tabs::-webkit-scrollbar{display:none}
 .prof-tabs button{background:transparent;border:0;border-bottom:2px solid transparent;color:var(--muted);font-weight:700;padding:10px 12px;cursor:pointer;white-space:nowrap;min-height:44px}
 .prof-tabs button.active{color:var(--brand);border-bottom-color:var(--brand)}
+/* ---- Settings hub (Deploy 11): one organized place for appearance, menu,
+   notifications, account, my things, support and about. Each section is
+   its own view (view-set-*); rows are full-width cards with an icon. ---- */
+.st-row{display:flex;gap:12px;align-items:center;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--text);text-decoration:none}
+.st-row+.st-row{margin-top:10px}
+.st-ic{width:40px;height:40px;border-radius:12px;background:var(--accent-soft);display:grid;place-items:center;font-size:20px;flex:0 0 auto;overflow:hidden}
+.st-row .grow{flex:1;min-width:0}
+.st-row b{display:block;font-size:15px}
+.st-row small{color:var(--muted);font-size:12px;display:block}
+.st-row .chev{color:var(--muted);font-size:18px;flex:0 0 auto}
+.st-row input[type="checkbox"]{width:20px;height:20px;flex:0 0 auto;accent-color:var(--brand)}
 .prof-tabpane{padding-top:14px}
 /* ---- per-seller showcase (master brief §3) ---- */
 .seller-show{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:14px}
@@ -541,9 +561,7 @@ img,video,iframe{max-width:100%}
       <option value="ps">پښتو</option>
       <option value="fa">دری</option>
     </select>
-    <button class="iconbtn" id="themeBtn" aria-label="Theme">🌙</button>
     <button class="iconbtn" id="cartBtn" aria-label="Cart"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h8.9a1.5 1.5 0 0 0 1.5-1.2L21 8H6M9 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM18 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg><span class="cnt hidden" id="cartCnt">0</span></button>
-    <button class="iconbtn" id="notifBtn" aria-label="Notifications">🔔<span class="cnt hidden" id="notifCntBar">0</span></button>
     <button class="acct-chip" id="acctChip"><span class="av" id="acctAv">👤</span><span id="acctName" data-i18n="signIn">Sign in</span></button>
   </div>
 </div></header>
@@ -565,8 +583,6 @@ img,video,iframe{max-width:100%}
     </div>
     <div class="actions-grid">
       <button class="act act-sell sell" data-nav="marketplace"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="sellYours">Sell your product</span></button>
-      <button class="act act-del" data-goto="delivery"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h11v9H3zM14 11h4l3 3v3h-7zM7 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg><span data-i18n="delivery">Delivery</span></button>
-      <button class="act act-want" data-goto="feeds"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span data-i18n="needSomething">I need something</span></button>
     </div>
     <form class="searchpill" id="shopSearch" role="search">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -659,27 +675,15 @@ img,video,iframe{max-width:100%}
   <div class="wrap">
     <div class="section">
       <h2 data-i18n="marketplace">Marketplace</h2>
-      <p class="lead" data-i18n="marketLead">Filter every live listing by category, condition, country, city and price.</p>
 
       <form class="searchbar" style="margin-top:0" id="mkSearch">
         <input type="search" id="mkQ" data-i18n-ph="searchPh" placeholder="Search products, brands, cities…">
         <div class="sugg hidden" id="mkSugg"></div>
-        <select id="mkCat"><option value="" data-i18n="allCats">All categories</option></select>
-        <select id="mkCond"><option value="" data-i18n="anyCond">Any condition</option><option value="new" data-i18n="condNew">New</option><option value="used" data-i18n="condUsed">Used</option></select>
-        <select id="mkCountry"><option value="" data-i18n="allCountries">All countries</option></select>
-        <input type="search" id="mkCity" data-i18n-ph="cityPh" placeholder="City">
-        <input type="number" id="mkMin" min="0" data-i18n-ph="minPh" placeholder="Min price">
-        <input type="number" id="mkMax" min="0" data-i18n-ph="maxPh" placeholder="Max price">
-        <select id="mkSort">
-          <option value="new" data-i18n="sortNew">Newest first</option>
-          <option value="cheap" data-i18n="sortCheap">Price: low to high</option>
-          <option value="exp" data-i18n="sortExp">Price: high to low</option>
-          <option value="views" data-i18n="sortViews">Most viewed</option>
-        </select>
+        <button class="btn btn-ghost" type="button" id="mkFiltersBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2"/><circle cx="10" cy="16" r="2"/></svg> <span data-i18n="filters">Filters</span><span id="mkFilterCount"></span></button>
       </form>
       <div class="mk-toprow">
-        <button class="btn btn-accent" id="watchBtn" type="button">▶ <span data-i18n="watch">Watch</span></button>
-        <button class="btn btn-brand" id="sellToggle" type="button" data-i18n="sellTitle">Sell a product</button>
+        <button class="btn btn-accent btn-sm" id="watchBtn" type="button">▶ <span data-i18n="watch">Watch</span></button>
+        <button class="btn btn-brand btn-sm" id="sellToggle" type="button" data-i18n="sellTitle">Sell a product</button>
       </div>
 
 
@@ -717,6 +721,152 @@ img,video,iframe{max-width:100%}
     </div>
 
   </div>
+</section>
+
+
+<!-- ============ MARKETPLACE FILTERS (Deploy 11: all filters behind one button) ============ -->
+<section class="view" id="view-mkfilters">
+  <div class="wrap"><div class="section">
+    <button class="btn btn-ghost btn-sm" id="mkFiltersBack" style="margin-bottom:10px">← <span data-i18n="back">Back</span></button>
+    <h2 data-i18n="filters">Filters</h2>
+    <div class="panel" style="margin-top:12px">
+      <div class="field"><label data-i18n="allCats">All categories</label><select id="mkCat"><option value="" data-i18n="allCats">All categories</option></select></div>
+      <div class="field"><label data-i18n="fCondition">Condition</label><select id="mkCond"><option value="" data-i18n="anyCond">Any condition</option><option value="new" data-i18n="condNew">New</option><option value="used" data-i18n="condUsed">Used</option></select></div>
+      <div class="field"><label data-i18n="allCountries">All countries</label><select id="mkCountry"><option value="" data-i18n="allCountries">All countries</option></select></div>
+      <div class="field"><label data-i18n="fCity">City</label><input type="search" id="mkCity" data-i18n-ph="cityPh" placeholder="City"></div>
+      <div class="formgrid">
+        <div class="field"><label data-i18n="minPh">Min price</label><input type="number" id="mkMin" min="0" data-i18n-ph="minPh" placeholder="Min price"></div>
+        <div class="field"><label data-i18n="maxPh">Max price</label><input type="number" id="mkMax" min="0" data-i18n-ph="maxPh" placeholder="Max price"></div>
+      </div>
+      <div class="field"><label data-i18n="sortNew">Newest first</label><select id="mkSort">
+        <option value="new" data-i18n="sortNew">Newest first</option>
+        <option value="cheap" data-i18n="sortCheap">Price: low to high</option>
+        <option value="exp" data-i18n="sortExp">Price: high to low</option>
+        <option value="views" data-i18n="sortViews">Most viewed</option>
+      </select></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn btn-brand" id="mkFiltersApply" type="button" data-i18n="applyFilters">Apply filters</button>
+      <button class="btn btn-ghost" id="mkFiltersClear" type="button" data-i18n="clearFilters">Clear all</button>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ SETTINGS HUB ============ -->
+<section class="view" id="view-settings">
+  <div class="wrap"><div class="section">
+    <button class="btn btn-ghost btn-sm" id="stBack" style="margin-bottom:10px">← <span data-i18n="back">Back</span></button>
+    <h2 data-i18n="settings">Settings</h2>
+    <div style="margin-top:12px">
+      <button class="st-row" data-st="appearance"><span class="st-ic">🎨</span><span class="grow"><b data-i18n="appearance">Appearance</b><small data-i18n="appearanceSub">Theme, language, text size</small></span><span class="chev">›</span></button>
+      <button class="st-row" data-st="menubar"><span class="st-ic">🧭</span><span class="grow"><b data-i18n="menuBar">Bottom menu</b><small data-i18n="menuBarNote">Choose which buttons show and in what order</small></span><span class="chev">›</span></button>
+      <button class="st-row" data-st="notifs"><span class="st-ic">🔔</span><span class="grow"><b data-i18n="notifs">Notifications</b><small data-i18n="notifsSub">Which alerts you get</small></span><span class="chev">›</span></button>
+      <button class="st-row" data-st="account"><span class="st-ic">🔐</span><span class="grow"><b data-i18n="accountSec">Account &amp; security</b><small data-i18n="accountSub">Profile, password, HesabPay</small></span><span class="chev">›</span></button>
+      <button class="st-row" data-st="mythings"><span class="st-ic">📦</span><span class="grow"><b data-i18n="myThings">My things</b><small data-i18n="mythingsSub">Products, orders, wishlist</small></span><span class="chev">›</span></button>
+      <button class="st-row" data-st="support"><span class="st-ic">💬</span><span class="grow"><b data-i18n="supportChat">Support chat</b><small data-i18n="supportSub">Help and contact</small></span><span class="chev">›</span></button>
+      <button class="st-row" data-st="about"><span class="st-ic">ℹ️</span><span class="grow"><b data-i18n="aboutApp">About the app</b><small data-i18n="aboutSub">Version, terms, privacy</small></span><span class="chev">›</span></button>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ SETTINGS: APPEARANCE ============ -->
+<section class="view" id="view-set-appearance">
+  <div class="wrap"><div class="section">
+    <button class="btn btn-ghost btn-sm" data-st-back style="margin-bottom:10px">← <span data-i18n="settings">Settings</span></button>
+    <h2 data-i18n="appearance">Appearance</h2>
+    <div class="panel" style="margin-top:12px">
+      <div class="field"><label data-i18n="themeLabel">Theme</label><div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" data-theme-pick="light" data-i18n="themeLight">Light</button>
+        <button class="btn btn-ghost btn-sm" data-theme-pick="dark" data-i18n="themeDark">Dark</button>
+        <button class="btn btn-ghost btn-sm" data-theme-pick="" data-i18n="themeSystem">System</button>
+      </div></div>
+      <div class="field"><label data-i18n="language">Language</label><select id="stLangSel" style="width:100%"><option value="ps">پښتو</option><option value="en">English</option><option value="fa">دری</option></select></div>
+      <div class="field"><label data-i18n="textSize">Text size</label><div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" data-textsize="small" data-i18n="textSmall">Small</button>
+        <button class="btn btn-ghost btn-sm" data-textsize="medium" data-i18n="textMedium">Medium</button>
+        <button class="btn btn-ghost btn-sm" data-textsize="large" data-i18n="textLarge">Large</button>
+      </div></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ SETTINGS: MENU BAR ============ -->
+<section class="view" id="view-set-menubar">
+  <div class="wrap"><div class="section">
+    <button class="btn btn-ghost btn-sm" data-st-back style="margin-bottom:10px">← <span data-i18n="settings">Settings</span></button>
+    <h2 data-i18n="menuBar">Bottom menu</h2>
+    <p class="lead" data-i18n="menuBarNote">Choose which buttons show and in what order</p>
+    <div id="stMenuRows" style="margin-top:12px"></div>
+  </div></div>
+</section>
+
+<!-- ============ SETTINGS: NOTIFICATIONS ============ -->
+<section class="view" id="view-set-notifs">
+  <div class="wrap"><div class="section">
+    <button class="btn btn-ghost btn-sm" data-st-back style="margin-bottom:10px">← <span data-i18n="settings">Settings</span></button>
+    <h2 data-i18n="notifs">Notifications</h2>
+    <div class="panel" style="margin-top:12px">
+      <label class="st-row" style="cursor:pointer"><span class="st-ic">📦</span><span class="grow"><b data-i18n="notifOrders">New orders</b></span><input type="checkbox" id="stNotifOrders" checked></label>
+      <label class="st-row" style="cursor:pointer"><span class="st-ic">💬</span><span class="grow"><b data-i18n="notifMessages">New messages</b></span><input type="checkbox" id="stNotifMessages" checked></label>
+      <label class="st-row" style="cursor:pointer"><span class="st-ic">🛍️</span><span class="grow"><b data-i18n="notifProducts">New products</b></span><input type="checkbox" id="stNotifProducts" checked></label>
+    </div>
+    <div id="stNotifList" style="margin-top:12px"></div>
+  </div></div>
+</section>
+
+<!-- ============ SETTINGS: ACCOUNT & SECURITY ============ -->
+<section class="view" id="view-set-account">
+  <div class="wrap"><div class="section">
+    <button class="btn btn-ghost btn-sm" data-st-back style="margin-bottom:10px">← <span data-i18n="settings">Settings</span></button>
+    <h2 data-i18n="accountSec">Account &amp; security</h2>
+    <div class="panel" style="margin-top:12px">
+      <button class="st-row" id="stEditProfile"><span class="st-ic">✏️</span><span class="grow"><b data-i18n="editProfile">Edit profile</b><small data-i18n="editProfileLead">Change your photo, cover, name and details.</small></span><span class="chev">›</span></button>
+      <button class="st-row" id="stHesabRow"><span class="st-ic">💳</span><span class="grow"><b data-i18n="hesabPayNumber">HesabPay number</b><small id="stHesabVal" dir="ltr">—</small></span><span class="chev">›</span></button>
+      <form id="stPassForm" style="margin-top:12px">
+        <div class="field"><label data-i18n="newPassword">New password</label><input id="stPass1" type="password" required minlength="6" autocomplete="new-password"></div>
+        <div class="field"><label data-i18n="confirmPassword">Confirm password</label><input id="stPass2" type="password" required minlength="6" autocomplete="new-password"></div>
+        <div id="stPassMsg"></div>
+        <button class="btn btn-brand" type="submit" data-i18n="changePassword">Change password</button>
+      </form>
+      <button class="st-row" id="stSignOut" style="margin-top:12px"><span class="st-ic">🚪</span><span class="grow"><b data-i18n="signOut">Sign out</b></span><span class="chev">›</span></button>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ SETTINGS: MY THINGS ============ -->
+<section class="view" id="view-set-mythings">
+  <div class="wrap"><div class="section">
+    <button class="btn btn-ghost btn-sm" data-st-back style="margin-bottom:10px">← <span data-i18n="settings">Settings</span></button>
+    <h2 data-i18n="myThings">My things</h2>
+    <div style="margin-top:12px">
+      <button class="st-row" data-mythings="products"><span class="st-ic">🛍️</span><span class="grow"><b data-i18n="myProducts">My products</b></span><span class="chev">›</span></button>
+      <button class="st-row" data-mythings="orders"><span class="st-ic">📦</span><span class="grow"><b data-i18n="orders">Orders</b></span><span class="chev">›</span></button>
+      <button class="st-row" data-mythings="wishlist"><span class="st-ic">🤍</span><span class="grow"><b data-i18n="myFavs">Wishlist</b></span><span class="chev">›</span></button>
+      <button class="st-row" data-mythings="saved"><span class="st-ic">🔖</span><span class="grow"><b data-i18n="savedPosts">Saved posts</b></span><span class="chev">›</span></button>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ SETTINGS: SUPPORT ============ -->
+<section class="view" id="view-set-support">
+  <div class="wrap"><div class="section">
+    <button class="btn btn-ghost btn-sm" data-st-back style="margin-bottom:10px">← <span data-i18n="settings">Settings</span></button>
+    <div class="panel" id="stSupportMount" style="margin-top:12px"></div>
+  </div></div>
+</section>
+
+<!-- ============ SETTINGS: ABOUT ============ -->
+<section class="view" id="view-set-about">
+  <div class="wrap"><div class="section">
+    <button class="btn btn-ghost btn-sm" data-st-back style="margin-bottom:10px">← <span data-i18n="settings">Settings</span></button>
+    <h2 data-i18n="aboutApp">About the app</h2>
+    <div class="panel" style="margin-top:12px">
+      <div class="st-row" style="cursor:default"><span class="st-ic">ℹ️</span><span class="grow"><b data-i18n="version">Version</b><small id="stVersion" dir="ltr">2</small></span></div>
+      <button class="st-row" id="stTerms"><span class="st-ic">📄</span><span class="grow"><b data-i18n="termsT">Terms of use</b></span><span class="chev">›</span></button>
+      <a class="st-row" href="https://elhamxn-beep.github.io/elham-shopping-center/privacy.html" target="_blank" rel="noopener"><span class="st-ic">🔒</span><span class="grow"><b data-i18n="privacy">Privacy policy</b></span><span class="chev">›</span></a>
+      <button class="st-row" id="stShareApp"><span class="st-ic">↗️</span><span class="grow"><b data-i18n="shareApp">Share the app</b></span><span class="chev">›</span></button>
+    </div>
+  </div></div>
 </section>
 
 <!-- ============ SEARCH RESULTS ============ -->
@@ -795,8 +945,9 @@ img,video,iframe{max-width:100%}
 <!-- ============ PROFILES ============ -->
 <section class="view" id="view-profiles">
   <div class="wrap">
-    <div class="section">
+    <div class="section" id="profListWrap">
       <h2 data-i18n="profiles">Profiles</h2>
+      <button class="st-row hidden" id="profMyBtn" style="margin:10px 0 4px"><span class="st-ic" id="profMyAv">👤</span><span class="grow"><b id="profMyName">My profile</b><small data-i18n="myProfile">My profile</small></span><span class="chev">›</span></button>
       <p class="lead" data-i18n="profilesLead">Every seller and buyer with a public profile. Tap one to see their products, posts and reviews.</p>
       <form class="searchbar" style="margin-top:0" id="profSearch"><input type="search" id="profQ" data-i18n-ph="profPh" placeholder="Search by name, username or city…"></form>
       <div class="sellers" id="profGrid" style="margin-top:16px"></div>
@@ -846,7 +997,6 @@ img,video,iframe{max-width:100%}
   <div class="wrap">
     <div class="section">
       <h2 data-i18n="messages">Messages</h2>
-      <p class="lead" data-i18n="messagesLead">Your chats with sellers, buyers and couriers — kept inside the shop.</p>
       <div id="convList"></div>
     </div>
   </div>
@@ -859,7 +1009,7 @@ img,video,iframe{max-width:100%}
       <button class="btn btn-ghost btn-sm" id="chatBack" style="margin-bottom:10px">← <span data-i18n="backToMessages">Back to messages</span></button>
       <div class="panel" id="chatHead" style="display:flex;gap:12px;align-items:center;margin-bottom:10px"></div>
       <div class="chatbox" id="chatBox"></div>
-      <div class="chatinput"><input id="chatIn" data-i18n-ph="typeMsg" placeholder="Type a message…"><button class="btn btn-ghost" id="chatMic" aria-label="Voice message" style="flex:0 0 auto">🎤</button><button class="btn btn-brand" id="chatSend" data-i18n="send">Send</button></div>
+      <div class="chatinput"><button class="btn btn-ghost" id="chatAttach" aria-label="Attach photo or video" style="flex:0 0 auto">📎</button><input type="file" id="chatFile" accept="image/*,video/*" class="filehidden"><input id="chatIn" data-i18n-ph="typeMsg" placeholder="Type a message…"><button class="btn btn-ghost" id="chatMic" aria-label="Voice message" style="flex:0 0 auto">🎤</button><button class="btn btn-brand" id="chatSend" data-i18n="send">Send</button></div>
       <div id="chatRec" class="hidden"><span class="rec-dot">●</span><span id="chatRecTime">0:00</span><span data-i18n="voiceRec">Recording…</span><button class="btn btn-ghost btn-sm" id="chatRecCancel" data-i18n="voiceCancel" style="margin-inline-start:auto">Cancel</button></div>
     </div>
   </div>
@@ -987,8 +1137,15 @@ img,video,iframe{max-width:100%}
     </div>
 
     <div class="section panel" id="supportPanel">
+      <div id="supportShared">
       <h2 data-i18n="supportTitle">Support</h2>
-      <p data-i18n="supportText">Send a message to the shop owner. The owner replies personally inside the shop — there is no automatic answer here. Support phone / WhatsApp: <b dir="ltr">0795238691</b> · Email: <a href="mailto:rahmatullahe583@gmail.com">rahmatullahe583@gmail.com</a></p>
+      <p style="color:var(--muted);font-size:13px"><span data-i18n="supportOptions">Contact the support team any way you like — or send a direct message below.</span></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+        <a class="btn btn-ghost btn-sm" href="mailto:rahmatullahe583@gmail.com">✉️ Email</a>
+        <a class="btn btn-ghost btn-sm" href="https://wa.me/93795238691" target="_blank" rel="noopener">💬 WhatsApp</a>
+        <a class="btn btn-ghost btn-sm" href="https://www.facebook.com/profile.php?id=61583513223469" target="_blank" rel="noopener">f Facebook</a>
+        <button class="btn btn-ghost btn-sm" id="supDirectBtn" type="button"><span data-i18n="supportDirect">Direct message</span></button>
+      </div>
       <div id="supportGate"></div>
       <form id="supportForm" class="hidden">
         <div class="field"><label data-i18n="supportWrite">Your message</label><textarea id="supBody" required maxlength="1500"></textarea></div>
@@ -996,6 +1153,7 @@ img,video,iframe{max-width:100%}
         <button class="btn btn-brand" type="submit" data-i18n="supportSend">Send to support</button>
       </form>
       <div id="myThreads" style="margin-top:12px"></div>
+      </div>
     </div>
 
     <div class="section panel">
@@ -1127,9 +1285,9 @@ var sb = null;
 try { sb = window.supabase.createClient(SB_URL, SB_KEY); } catch (e) { sb = null; }
 
 var I18N = {
-ps:{brand:"الهام شاپینګ سنټر",cart:"ټوکرۍ",signIn:"ننوتل",signOut:"وتل",shop:"دوکان",marketplace:"بازار",feeds:"پوسټونه",showcase:"ننداره",profiles:"پروفایلونه",delivery:"لېږد",messages:"پیغامونه",orders:"امرونه",account:"اکاونټ",offlineMsg:"د دوکان سرور ته ونه رسېدو. خپل انټرنېټ وګورئ او بیا هڅه وکړئ.",retry:"بیا هڅه",heroTitle:"رښتیني محصولات. رښتیني پلورونکي.",heroSub:"پیسې د سپارلو پر وخت یا HesabPay · په ۱۰ هېوادونو کې پلورونکي · په اپ یا واټساپ کې امر وکړئ",statProducts:"محصولات",statCountries:"هېوادونه",statSellers:"پلورونکي",searchPh:"تلیفونونه، جامې، فرنیچر ولټوئ…",allCats:"ټولې کټګورۍ",allCountries:"ټول هېوادونه",sortNew:"نوي لومړی",sortCheap:"بیه: له ټیټې تر لوړې",sortExp:"بیه: له لوړې تر ټیټې",sortViews:"ډېر لیدل شوي",featured:"ځانګړي محصولات",featuredLead:"همدا اوس تر ټولو ډېر لیدل شوي رښتیني اعلانونه.",recentlyViewed:"په دې وروستیو کې لیدل شوي",allProducts:"ټول محصولات",shopByCountry:"د هېواد له مخې واخلئ",shopByCountryLead:"یو هېواد وټېپ کړئ چې یوازې د هغه پلورونکو محصولات وګورئ.",buyerProtection:"د پېرودونکي ساتنه",bp1:"یوازې هغه وخت پیسې ورکړئ چې ستاسو امر درورسېږي — هېڅکله نامعلوم کس ته مخکې پیسې مه لېږئ.",bp2:"هر پلورونکی د اعلان وړاندې بشپړ پروفایل ډکوي؛ تایید شوي پلورونکي بیج لري.",bp3:"له پلورونکي سره په دوکان کې خبرې وکړئ او خبرې دلته وساتئ.",bp4:"هر اعلان یا کارن راپور کړئ — مالک هر راپور ګوري.",lowData:"د کم انټرنېټ حالت",lowDataText:"په ورو انټرنېټ کې دوکان لومړی متن او کوچني عکسونه پورته کوي. که پاڼه ناکامه شي، «بیا هڅه» وټېپ کړئ — لیکل شوی مو له لاسه نه ځي. کله چې ژوندی تازه کول ودرېږي، چیټ پخپله تازه کېږي.",contactTitle:"اړیکه او ملاتړ",supportPhone:"تلیفون / واټساپ (یوازې ملاتړ)",supportEmail:"ایمیل",supportNote:"دا شمېره یوازې د دوکان د ملاتړ کرښه ده — هېڅکله د محصول پلورونکی نه دی. د محصول لپاره تل د هماغه محصول د پلورونکي خپل واټساپ تڼۍ وکاروئ.",askSupport:"له ملاتړ څخه وپوښتئ",getApp:"اپ واخلئ",apkNote:"د Android APK همدا ویبسایټ پوښي، نو اکاونټونه، امرونه، چیټ او پلور په APK کې هم کار کوي. شاوخوا 894 KB · Android 7.0+ · پیکج com.elham.shoppingcenter.",downloadApk:"د Android APK ډاونلوډ کړئ",iphoneTitle:"په iPhone کې — وړیا، App Store ته اړتیا نشته",ip1:"دا پاڼه په Safari کې پرانیزئ.",ip2:"د Share تڼۍ وټېپ کړئ، بیا «Add to Home Screen».",ip3:"Add وټېپ کړئ — د دوکان نښان ستاسو په کور سکرین کې راځي او د اپ په شان خلاصېږي.",catalogUpdated:"کټالوګ وروستی ځل تازه شو",loading:"پورته کېږي…",loadMore:"نور وښایاست",marketLead:"هر ژوندی اعلان د کټګورۍ، حالت، هېواد، ښار او بیې له مخې چاڼ کړئ.",anyCond:"هر حالت",condNew:"نوی",condUsed:"کارول شوی",cityPh:"ښار",minPh:"لږه بیه",maxPh:"ډېره بیه",sellTitle:"یو محصول وپلورئ",fTitle:"د محصول نوم",fCategory:"کټګوري",fPrice:"بیه",fCurrency:"اسعار",fCondition:"حالت",fQty:"په ذخیره کې شمېر",fCity:"ښار",fWhatsapp:"ستاسو د واټساپ شمېره",fDiscount:"رعایت % (اختیاري)",fPhoto:"عکس",photoHint:"عکس په خپله کوچنی کېږي — هر عکس کېږي.",fDesc:"تفصیل",publish:"محصول خپور کړئ",sellFeeNote:"کله چې ستاسو محصول وپلورل شي، دوکان ۱۰٪ فیس اخلي او تاسو ۹۰٪ ترلاسه کوئ — په هر امر کې په روښانه ډول ښودل کېږي.",moreOptions:"نور انتخابونه",addPhoto:"عکس اضافه کړئ",feedsLead:"پلورونکي تازه معلومات خپروي او اعلانونه نښلوي؛ پېرودونکي هغه څه خپروي چې ورته اړتیا لري.",postWrite:"یو پوسټ ولیکئ",postAttach:"خپل یو محصول ونښلوئ (اختیاري)",none:"هېڅ",postBtn:"خپور کړئ",createPost:"پوسټ جوړ کړئ",backToFeeds:"پوسټونو ته بېرته",wants:"«زه دې ته اړتیا لرم» غوښتنې",wantsLead:"پلورونکو ته ووایاست چې څه لټوئ — پلورونکي ستاسو د غوښتنې لاندې ځواب درکوي.",wantTitle:"تاسو څه ته اړتیا لرئ؟",wantBudget:"بودیجه (اختیاري)",wantBtn:"غوښتنه خپره کړئ",profilesLead:"هر پلورونکی او پېرودونکی چې عامه پروفایل لري. یو وټېپ کړئ چې محصولات او پوسټونه یې وګورئ.",profPh:"د نوم، کارن نوم یا ښار له مخې ولټوئ…",deliveryLead:"یوازې تایید شوي لېږدوونکي. له لېږدوونکي سره مستقیمه اړیکه ونیسئ؛ د هماغه ښار لپاره له خپل ښار څخه لېږدوونکی وټاکئ.",trackTitle:"خپل لېږد تعقیب کړئ",trackText:"ستاسو د امر حالت — په تمه، منل شوی، چمتو کېږي، لېږل شوی، سپارل شوی — تل د امرونو په برخه کې تازه وي.",goOrders:"زما امرونو ته لاړ شئ",shipEst:"د لېږد لګښت اټکل",shipEstText:"لېږد د لېږلو وړاندې د پېرودونکي، پلورونکي او لېږدوونکي ترمنځ موافقه کېږي — دوکان هېڅکله پټ فیس نه زیاتوي. په هماغه ښار کې لېږد معمولاً تر ټولو ارزانه وي؛ لومړی له لېږدوونکي څخه کره بیه وپوښتئ.",courierReg:"د لېږدوونکي په توګه نوم لیکنه وکړئ",courierRegText:"لېږدوونکي پخپله نوم لیکنه کوي. مالک هره نوم لیکنه ګوري — یوازې تایید شوي پورته ښکاري.",cCompany:"د شرکت نوم",cName:"ستاسو نوم",cPhone:"تلیفون",cWhatsapp:"واټساپ شمېره",cVehicle:"موټر / وسیله",cRegions:"هغه سیمې چې پوښئ",courierSubmit:"د تایید لپاره ولېږئ",messagesLead:"له پلورونکو، پېرودونکو او لېږدوونکو سره ستاسو خبرې — په دوکان کې ساتل کېږي.",ordersLead:"د سپارلو پر وخت پیسې یا HesabPay (مستقیم پلورونکي ته). په هر امر کې ۱۰٪ فیس او د پلورونکي ۹۰٪ ښودل کېږي.",msgSeller:"پلورونکي ته پیغام",msgBuyer:"پېرودونکي ته پیغام",findCourier:"لېږدوونکی پیدا کړئ",deliveryStepsTitle:"سپارنه څنګه کېږي؟",deliveryStep1:"له پلورونکي سره اړیکه ونیسئ",deliveryStep2:"له پلورونکي یا لېږدوونکي سره د سپارنې وخت وټاکئ",deliveryStep3:"پیسې د سپارلو پر وخت نغدې ورکړئ",showAllCouriers:"ټول لېږدوونکي وښایاست",couriersInCity:"ستاسو د امر په ښار کې لېږدوونکي —",myBuys:"زما پېرودنې",mySales:"زما پلور",email:"ایمیل",password:"پاسورډ",forgot:"پاسورډ مو هېر دی؟",signUp:"اکاونټ جوړ کړئ",fullName:"بشپړ نوم",signupNote:"له اکاونټ جوړولو وروسته لاندې خپل پروفایل بشپړ کړئ (نوم، تلیفون/واټساپ، ښار) — پلورونکي باید د محصول وړاندې یې بشپړ کړي.",myProfile:"زما پروفایل",username:"کارن نوم",phone:"تلیفون",country:"هېواد",avatar:"د پروفایل عکس",bio:"ځانګړنه",saveProfile:"پروفایل خوندي کړئ",myProducts:"زما محصولات",myFavs:"زما د خوښې لیست",rewards:"جایزې او نمبرې",pointsTotal:"زما نمبرې",pointsValue:"ارزښت (افغانۍ)",payoutMin:"لږ تر لږه ایستل (افغانۍ)",rewardsNote:"نمبرې د دوکان له فعالیت او جایزه لرونکو اعلانونو څخه راځي کله چې د اعلان شبکه وصل شي. ۱ نمبر = ۵ افغانۍ. له ۵۰۰ افغانیو څخه ایستلای شئ.",payoutMethod:"څنګه مو درولېږو؟ (نوم / شمېره)",payoutBtn:"د ایستلو غوښتنه وکړئ",notifs:"خبرتیاوې",supportTitle:"ملاتړ",supportText:"مالک ته پیغام ولېږئ. مالک پخپله په دوکان کې ځواب درکوي — دلته هېڅ اتومات ځواب نشته. د ملاتړ تلیفون / واټساپ: 0795238691 · rahmatullahe583@gmail.com",supportWrite:"ستاسو پیغام",supportSend:"ملاتړ ته ولېږئ",supportSent:"پیغام مو ولېږل شو — مالک به ژر ځواب درکړي.",sponsored:"سپانسر شوی اعلان",sponsoredText:"خپل محصول د دوکان په سر کې ځانګړی کړئ. د سپانسر فیس:",sponProduct:"خپل محصول وټاکئ",sponBtn:"د سپانسر غوښتنه وکړئ",legal:"شرایط، محرمیت او پوښتنې",inStock:"په ذخیره کې",outStock:"ختم دی",onlyLeft:"یوازې {n} پاتې دي",orderBtn:"امر وکړئ",addCart:"ټوکرۍ ته یې واچوئ",chatSeller:"له پلورونکي سره خبرې",seller:"پلورونکی",verified:"تایید شوی",feeLine:"د دوکان فیس (۱۰٪)",sellerGets:"پلورونکی ترلاسه کوي",total:"ټول",codNote:"د سپارلو پر وخت نغدې پیسې، یا د HesabPay له لارې مستقیم پلورونکي ته ورکړئ — دوکان هېڅکله ستاسو پیسې نه نیسي.",payMethod:"د پیسو طریقه",payCod:"پیسې د سپارلو پر وخت",payHesabPay:"HesabPay",payHesabNote:"پیسې د HesabPay په اپ کې مستقیم پلورونکي ته ورکړئ — دوکان هېڅکله ستاسو پیسې نه نیسي.",payStatus:"پیسې",pay_unpaid:"نه دي ورکړل شوې",pay_paid_pending:"ورکړل شوې — د تایید په تمه",pay_paid:"ورکړل شوې",iPaidHesabPay:"ما د HesabPay له لارې پیسې ورکړې",confirmHesabPay:"د پیسو رسېدل تایید کړئ",hesabPayNumber:"د HesabPay شمېره",hesabPayHint:"پېرودونکي به په دې شمېره د HesabPay په اپ کې تاسې ته پیسې ورکړي. اختیاري ده.",hesabPayNoNumber:"پلورونکي لا د HesabPay شمېره نه ده ټاکلې — مخکې له دې چې پیسې ورکړئ، په چیټ کې ترې وپوښتئ چې خپله د HesabPay شمېره تایید کړي.",hesabPayTo:"د HesabPay له لارې ورکړئ:",checkout:"امر بشپړ کړئ",yourName:"ستاسو نوم",address:"پته",note:"یادونه (اختیاري)",placeOrder:"امر ثبت کړئ",qty:"شمېر",emptyCart:"ستاسو ټوکرۍ تشه ده.",orderOk:"امر ثبت شو! پلورونکی به یې تایید کړي. تاسو یې په امرونو کې لیدلای شئ.",needLogin:"لومړی ننوځئ.",needProfile:"لومړی خپل پروفایل بشپړ کړئ (نوم، تلیفون/واټساپ، ښار) — بې بشپړ پروفایله هېڅوک محصول نشي خپرولی.",profileSaved:"پروفایل خوندي شو.",checkEmail:"خپل ایمیل وګورئ — موږ درته د ننوتلو / پاسورډ لینک ولېږه.",resetSent:"خپل ایمیل وګورئ — موږ درته د پاسورډ بیا ټاکلو لینک ولېږه. لینک په همدې تلیفون کې پرانیزئ او نوی پاسورډ وټاکئ.",setNewTitle:"نوی پاسورډ وټاکئ",newPass:"نوی پاسورډ",confirmPass:"پاسورډ بیا ولیکئ",setNewBtn:"نوی پاسورډ خوندي کړئ",passUpdated:"ستاسو پاسورډ بدل شو. اوس په نوي پاسورډ ننوتلای شئ.",passMismatch:"دواړه پاسورډونه یو شان نه دي.",welcome:"ښه راغلاست!",removed:"لرې شو",paused:"ودرول شو",active:"فعال",pause:"ودروئ",activate:"فعال کړئ",remove:"لرې کړئ",like:"خوښ",comment:"تبصره",comments:"تبصرې",writeComment:"تبصره ولیکئ…",send:"ولېږئ",answer:"ځواب",answers:"ځوابونه",writeAnswer:"خپل ځواب ولیکئ…",report:"راپور کړئ",reported:"مننه — راپور مو مالک ته ولېږل شو.",block:"بند کړئ",blocked:"کارن بند شو.",reviews:"بیاکتنې",noReviews:"تر اوسه بیاکتنې نشته.",writeReview:"بیاکتنه ولیکئ",reviewBtn:"بیاکتنه ولېږئ",cancelOrder:"امر لغوه کړئ",returnBtn:"د بېرته ورکولو غوښتنه",returnReason:"لامل ولیکئ…",status:"حالت",st_pending:"په تمه",st_accepted:"منل شوی",st_preparing:"چمتو کېږي",st_shipped:"لېږل شوی",st_delivered:"وسپارل شو",st_cancelled:"لغوه شو",accept:"ومنئ",ship:"ولېږئ",deliver:"وسپارئ",prepare:"چمتو کړئ",noOrders:"تر اوسه امرونه نشته.",noConvs:"تر اوسه خبرې نشته. د محصول له پاڼې څخه له پلورونکي سره خبرې پیل کړئ.",typeMsg:"پیغام ولیکئ…",noProducts:"کوم محصول ونه موندل شو.",results:"پایلې",pointsEarned:"نمبرې",payoutSent:"د ایستلو غوښتنه ولېږل شوه. مالک به یې وګوري.",notEnough:"ستاسو نمبرې تر اوسه ۵۰۰ افغانیو ته نه دي رسېدلي.",threadOpen:"خلاص",ownerReplies:"د مالک ځوابونه به دلته ښکاري.",courierSent:"مننه! ستاسو نوم لیکنه د تایید په تمه ده.",postOk:"پوسټ خپور شو.",postPhotos:"عکسونه (تر ۳ پورې)",postVideo:"ویډیو (اختیاري، تر ۱۶ MB)",postTags:"خپل محصولات په نښه کړئ (تر ۳ پورې)",photoMax6:"تر ۶ عکسونو پورې",videoTooBig:"ویډیو ډېره لویه ده — تر ۱۶ MB پورې",tagMax3:"تر ۳ محصولاتو پورې په نښه کولای شئ",adminReports:"راپورونه",adminDisputes:"شخړې او بېرته ورکول",adminSupport:"ملاتړ",adminResolve:"حل شو",adminDismiss:"رد کړئ",adminApprove:"تایید کړئ",adminNoReports:"راپور نشته.",adminNoDisputes:"شخړه نشته.",adminNoSupport:"د ملاتړ کومه پوښتنه نشته.",adminNoVerify:"د تایید لپاره هېڅ غوښتنه نشته.",adminReply:"ځواب",adminReplyPh:"ځواب ولیکئ…",wantOk:"غوښتنه خپره شوه.",productOk:"محصول خپور شو او اوس په دوکان کې دی!",uploading:"عکس پورته کېږي…",photoFail:"عکس پورته نه شو — بیا هڅه وکړئ.",footerLine:"له ۱۰ هېوادونو څخه د رښتینو پلورونکو رښتیني محصولات. د سپارلو پر وخت پیسې، یا د HesabPay له لارې مستقیم پلورونکي ته — دوکان هېڅکله آنلاین تادیه نه اخلي.",approx:"تقریباً",from:"له",viewProduct:"محصول وګورئ",buyNow:"اوس یې واخلئ",favAdd:"د خوښې لیست ته",sponsoredFee:"سپانسر فیس",noCouriers:"تر اوسه تایید شوی لېږدوونکی نشته — لومړی تاسو نوم لیکنه وکړئ.",noProfiles:"پروفایلونه ونه موندل شول.",productsOf:"محصولات",postsOf:"پوسټونه",memberSince:"غړی له",lowStock:"لږ پاتې دي",installApp:"اپ انسټال کړئ",updateMsg:"د اپ نوې نسخه شته — مهرباني وکړئ تازه یې کړئ.",updateBtn:"تازه کړئ",installSteps:"د براوزر مېنو (⋮) ← «کور سکرین ته ورزیات کړئ» — اپ به ستاسو په تلیفون کې راشي، وړیا.",sellYours:"خپل محصول وپلورئ",needSomething:"زه یو شی غواړم",filters:"چاڼګرونه",shopNow:"همدا اوس یې واخلئ",featuredToday:"د نن ورځې ځانګړی",feedsShort:"فیډ",sellShort:"خرڅلاو",admin:"اډمین",adminLead:"یوازې مالک دا برخه ویني او کارولی شي — بل هېڅوک یې نه ویني.",adminOverview:"لنډیز",adminUsers:"کاروونکي",adminProducts:"محصولات",adminOrders:"امرونه",adminCouriers:"لېږدوونکي",adminSettings:"تنظیمات",adminSearch:"د نوم، تلیفون یا ښار له مخې ولټوئ…",adminSuspend:"بند کړئ",adminReactivate:"بیرته فعال کړئ",adminVerify:"تایید کړئ",adminUnverify:"تایید لرې کړئ",adminRestore:"بېرته راوګرځوئ",adminReject:"رد کړئ",adminSave:"خوندي کړئ",adminSaved:"خوندي شو.",adminDenied:"یوازې مالک دې برخې ته لاسرسی لري.",adminTotalUsers:"ټول کاروونکي",adminTotalProducts:"ټول محصولات",adminTotalOrders:"ټول امرونه",adminPendingCouriers:"په تمه لېږدوونکي",adminCommissionEarned:"ګټل شوی فیس",adminRole:"رول",adminBuyer:"اخیستونکی",adminValue:"ارزښت",adminKey:"کیلي",adminYou:"تاسو",adminSuspended:"بند شوی",adminConfirmSuspend:"ایا ډاډه یې چې دا کارن بند کړې؟",adminConfirmRemove:"ایا ډاډه یې چې دا محصول لرې کړې؟",adminAuditNote:"هر بدلون په آډټ لاګ کې ثبتېږي.",adminNoUsers:"کاروونکي ونه موندل شول.",adminNoOrders2:"امرونه ونه موندل شول.",adminNoCouriers2:"لېږدوونکي ونه موندل شول.",adminNoProducts2:"محصولات ونه موندل شول.",adminTazkira:"تذکره",adminYes:"هو",adminNo:"نه",adminProductsCount:"محصولات",adminOrdersCount:"امرونه",follow:"تعقیب کړئ",unfollow:"تعقیب پرېږدئ",followers:"تعقیبوونکي",following:"تعقیب شوي",totalLikes:"ټولې خوښې",message:"پیغام",shareProfile:"پروفایل شریک کړئ",profileCopied:"لینک کاپي شو — هر چېرې یې شریک کړئ.",editProfile:"پروفایل سم کړئ",viewProfile:"پروفایل وګورئ",coverPhoto:"د پوښ عکس",cancel:"لغوه کړئ",backToProfile:"پروفایل ته بېرته",backToMessages:"پیغامونو ته بېرته",chatEmpty:"تر اوسه هېڅ پیغام نشته — سلام ووایه!",editProfileLead:"خپل عکس، پوښ، نوم او معلومات بدل کړئ.",tabPosts:"پوسټونه",tabProducts:"محصولات",tabVideos:"ویډیوګانې",tabShowcase:"ننداره",tabAbout:"په اړه",noVideos:"تر اوسه ویډیو نشته.",noPosts:"تر اوسه هېڅ پوسټ نشته.",noWants:"تر اوسه هېڅ غوښتنه نشته.",sharePost:"شریک کړئ",followSoon:"همدا اوس تعقیبول ونه شول — بیا هڅه وکړئ.",cantMessage:"دې پلورونکي ته تر اوسه پیغام نه شې لېږلی.",viewShowcase:"ننداره وګورئ",relatedProducts:"ورته محصولات",couponCode:"د تخفیف کوډ",applyCoupon:"تطبیق کړئ",couponApplied:"تخفیف تطبیق شو!",couponInvalid:"دا کوډ سم نه دی.",couponExpired:"دا کوډ وخت یې تېر شوی.",couponsSoon:"همدا اوس کوډ ونه چک شو — بیا هڅه وکړئ.",sellerDashNote:"ستاسو پلور او لیدل — له امرونو څخه تازه کېږي.",totalRevenue:"ټول عاید",totalViews:"ټول لیدل",trackOrder:"امر تعقیب کړئ",adminSellers:"پلورونکي",adminSellersLead:"هغه پلورونکي چې پروفایل یې بشپړ دی خو لا نه دي تایید شوي. د تایید لپاره «تایید کړئ» وټېپ کړئ.",adminNoSellers:"هېڅ پلورونکی په تمه نشته.",adminVerifyQ:"تایید",adminVerifyLead:"لومړی هغه پلورونکي چې تذکره یې ثبت ده، بیا نور.",adminVerifyNoTazkira:"بې تذکرې",adminPromos:"پرموشنونه",adminCoupons:"تخفیفونه",adminCouponsSoon:"تخفیفونه پورته نه شول — بیا هڅه وکړئ.",adminCouponCreate:"تخفیف جوړ کړئ",adminNoSpon:"هېڅ سپانسر غوښتنه نشته.",savePost:"خوندي کړئ",savedPost:"خوندي شو",savedPosts:"خوندي شوي پوسټونه",noSavedPosts:"تر اوسه خوندي شوی پوسټ نشته.",adminNoCoupons:"تر اوسه تخفیف نشته.",saveFailed:"همدا اوس خوندي کول ونه شول — بیا هڅه وکړئ.",voiceMsg:"🎤 غږیز پیغام",voiceRec:"ثبتېږي…",voiceCancel:"لغوه کړئ",voiceNoMic:"مایکروفون شتون نه لري",voiceFail:"غږیز پیغام ونه لېږل شو",share:"شریک کړئ",copyLink:"لینک کاپي کړئ",linkCopied:"لینک کاپي شو",shareVia:"له لارې شریک کړئ",prodVideo:"ویډیو (اختیاري، تر ۱۶ MB)",videoPending:"محصول خوندي شو، خو ویډیو لا نه ده نښلول شوې — د دوکان تازه کول پاتې دي",searchResults:"د لټون پایلې",seeAllResults:"ټولې پایلې وګورئ",resultsFor:"پایلې د",backToShop:"دوکان ته بېرته",watch:"وګورئ",watchEmpty:"تر اوسه هېڅ محصول نشته."},
-en:{brand:"Elham Shopping Center",cart:"Cart",signIn:"Sign in",signOut:"Sign out",shop:"Shop",marketplace:"Marketplace",feeds:"Post Feeds",showcase:"Showcase",profiles:"Profiles",delivery:"Delivery",messages:"Messages",orders:"Orders",account:"Account",offlineMsg:"We could not reach the shop server. Check your internet connection and try again.",retry:"Retry",heroTitle:"Real products. Real sellers.",heroSub:"Cash on delivery or HesabPay · Sellers in 10 countries · Order in the app or on WhatsApp",statProducts:"Products",statCountries:"Countries",statSellers:"Sellers",searchPh:"Search phones, clothes, furniture…",allCats:"All categories",allCountries:"All countries",sortNew:"Newest first",sortCheap:"Price: low to high",sortExp:"Price: high to low",sortViews:"Most viewed",featured:"Featured products",featuredLead:"The most viewed real listings right now.",recentlyViewed:"Recently viewed",allProducts:"All products",shopByCountry:"Shop by country",shopByCountryLead:"Tap a country to see only its sellers' products.",buyerProtection:"Buyer protection",bp1:"Pay cash only when your order arrives — never pay in advance to a stranger.",bp2:"Every seller completes a full profile before listing; verified sellers carry a badge.",bp3:"Chat with the seller inside the shop and keep the conversation here.",bp4:"Report any listing or user — the owner reviews every report.",lowData:"Low-bandwidth mode",lowDataText:"On slow internet the shop loads text first and small images. If a page fails, tap Retry — nothing you typed is lost. Chat keeps working with automatic refresh when live updates drop.",contactTitle:"Contact & support",supportPhone:"Phone / WhatsApp (support only)",supportEmail:"Email",supportNote:"This number is the shop's support line only — it is never a product seller. For a product, always use the seller's own WhatsApp button on that product.",askSupport:"Ask support",getApp:"Get the app",apkNote:"The Android APK wraps this same website, so accounts, orders, chat and selling all work inside the APK too. About 894 KB · Android 7.0+ · package com.elham.shoppingcenter.",downloadApk:"Download Android APK",iphoneTitle:"On iPhone — free, no App Store needed",ip1:"Open this page in Safari.",ip2:"Tap the Share button, then “Add to Home Screen”.",ip3:"Tap Add — the shop icon appears on your home screen and opens like an app.",catalogUpdated:"Catalog last updated",loading:"Loading…",loadMore:"Load more",marketLead:"Filter every live listing by category, condition, country, city and price.",anyCond:"Any condition",condNew:"New",condUsed:"Used",cityPh:"City",minPh:"Min price",maxPh:"Max price",sellTitle:"Sell a product",fTitle:"Product title",fCategory:"Category",fPrice:"Price",fCurrency:"Currency",fCondition:"Condition",fQty:"Quantity in stock",fCity:"City",fWhatsapp:"Your WhatsApp number",fDiscount:"Discount % (optional)",fPhoto:"Photo",photoHint:"Your photo is resized automatically — any photo works.",fDesc:"Description",publish:"Publish product",sellFeeNote:"When your product sells, the shop keeps a 10% platform fee and you receive 90% — shown clearly on every order.",moreOptions:"More options",addPhoto:"Add photo",feedsLead:"Sellers post updates and attach listings; buyers post what they need.",postWrite:"Write a post",postAttach:"Attach one of your products (optional)",none:"None",postBtn:"Post",createPost:"Create post",backToFeeds:"Back to feeds",wants:"“I need this” requests",wantsLead:"Tell sellers what you are looking for — sellers answer under your request.",wantTitle:"What do you need?",wantBudget:"Budget (optional)",wantBtn:"Post request",profilesLead:"Every seller and buyer with a public profile. Tap one to see their products and posts.",profPh:"Search by name, username or city…",deliveryLead:"Approved couriers only. Contact a courier directly to arrange pickup and delivery; for the same city, pick a courier from your city.",trackTitle:"Track your delivery",trackText:"Your order status — pending, accepted, preparing, shipped, delivered — is always up to date in the Orders section.",goOrders:"Go to my orders",shipEst:"Shipping cost estimate",shipEstText:"Shipping is agreed between buyer, seller and courier before dispatch — the shop never adds a hidden shipping fee. Same-city delivery is usually cheapest; ask the courier for the exact price first.",courierReg:"Register as a courier",courierRegText:"Couriers register themselves. The owner reviews every registration — only approved couriers appear above.",cCompany:"Company name",cName:"Your name",cPhone:"Phone",cWhatsapp:"WhatsApp number",cVehicle:"Vehicle",cRegions:"Areas you cover",courierSubmit:"Send for approval",messagesLead:"Your chats with sellers, buyers and couriers — kept inside the shop.",ordersLead:"Cash on delivery or HesabPay (paid directly to the seller). The 10% platform fee and the seller's 90% are shown on every order.",msgSeller:"Message seller",msgBuyer:"Message buyer",findCourier:"Find courier",deliveryStepsTitle:"How delivery works",deliveryStep1:"Contact the seller",deliveryStep2:"Agree delivery with the seller or a courier",deliveryStep3:"Pay cash on delivery",showAllCouriers:"Show all couriers",couriersInCity:"Couriers in your order's city —",myBuys:"My purchases",mySales:"My sales",email:"Email",password:"Password",forgot:"Forgot password?",signUp:"Create account",fullName:"Full name",signupNote:"After creating your account, complete your profile below (name, phone/WhatsApp, city) — sellers must complete it before listing a product.",myProfile:"My profile",username:"Username",phone:"Phone",country:"Country",avatar:"Profile photo",bio:"Bio",saveProfile:"Save profile",myProducts:"My products",myFavs:"My wishlist",rewards:"Rewards & points",pointsTotal:"My points",pointsValue:"Value (AFN)",payoutMin:"Minimum payout (AFN)",rewardsNote:"Points come from shop activity and rewarded ads when an ad network is connected. 1 point = 5 AFN. Cash out from 500 AFN.",payoutMethod:"How should we pay you? (name / number)",payoutBtn:"Request payout",notifs:"Notifications",supportTitle:"Support",supportText:"Send a message to the shop owner. The owner replies personally inside the shop — there is no automatic answer here. Support phone / WhatsApp: 0795238691 · Email: rahmatullahe583@gmail.com",supportWrite:"Your message",supportSend:"Send to support",supportSent:"Message sent — the owner will reply soon.",sponsored:"Sponsored listing",sponsoredText:"Feature your product at the top of the shop. Sponsored fee:",sponProduct:"Choose your product",sponBtn:"Request sponsored placement",legal:"Terms, privacy & FAQ",inStock:"in stock",outStock:"Out of stock",onlyLeft:"Only {n} left",orderBtn:"Order now",addCart:"Add to cart",chatSeller:"Chat with seller",seller:"Seller",verified:"Verified",feeLine:"Platform fee (10%)",sellerGets:"Seller receives",total:"Total",codNote:"Cash on delivery, or pay the seller directly via HesabPay — the shop never holds your money.",payMethod:"Payment method",payCod:"Cash on Delivery",payHesabPay:"HesabPay",payHesabNote:"Pay the seller directly in the HesabPay app — the shop never holds your money.",payStatus:"Payment",pay_unpaid:"Unpaid",pay_paid_pending:"Paid — awaiting confirmation",pay_paid:"Paid",iPaidHesabPay:"I paid via HesabPay",confirmHesabPay:"Confirm payment received",hesabPayNumber:"HesabPay number",hesabPayHint:"Buyers will pay you at this number in the HesabPay app. Optional.",hesabPayNoNumber:"The seller has not set a HesabPay number yet — ask them in the chat to confirm their HesabPay number before paying.",hesabPayTo:"Pay via HesabPay to:",checkout:"Checkout",yourName:"Your name",address:"Address",note:"Note (optional)",placeOrder:"Place order",qty:"Qty",emptyCart:"Your cart is empty.",orderOk:"Order placed! The seller will confirm it. You can follow it in Orders.",needLogin:"Please sign in first.",needProfile:"Complete your profile first (name, phone/WhatsApp, city) — nobody can list a product without a complete profile.",profileSaved:"Profile saved.",checkEmail:"Check your email — we sent you a sign-in / password link.",resetSent:"Check your email — we sent you a password-reset link. Open the link on this phone and set a new password.",setNewTitle:"Set a new password",newPass:"New password",confirmPass:"Confirm password",setNewBtn:"Save new password",passUpdated:"Your password has been changed. You can now sign in with your new password.",passMismatch:"The two passwords do not match.",welcome:"Welcome!",removed:"Removed",paused:"Paused",active:"Active",pause:"Pause",activate:"Activate",remove:"Remove",like:"Like",comment:"Comment",comments:"Comments",writeComment:"Write a comment…",send:"Send",answer:"Answer",answers:"Answers",writeAnswer:"Write your answer…",report:"Report",reported:"Thank you — your report was sent to the owner.",block:"Block",blocked:"User blocked.",reviews:"Reviews",noReviews:"No reviews yet.",writeReview:"Write a review",reviewBtn:"Send review",cancelOrder:"Cancel order",returnBtn:"Request a return",returnReason:"Write the reason…",status:"Status",st_pending:"Pending",st_accepted:"Accepted",st_preparing:"Preparing",st_shipped:"Shipped",st_delivered:"Delivered",st_cancelled:"Cancelled",accept:"Accept",ship:"Ship",deliver:"Deliver",prepare:"Prepare",noOrders:"No orders yet.",noConvs:"No conversations yet. Start one from a product page.",typeMsg:"Type a message…",noProducts:"No products found.",results:"results",pointsEarned:"points",payoutSent:"Payout request sent. The owner will review it.",notEnough:"Your points are not worth 500 AFN yet.",threadOpen:"Open",ownerReplies:"The owner's replies will appear here.",courierSent:"Thank you! Your registration is waiting for approval.",postOk:"Post published.",postPhotos:"Photos (up to 3)",postVideo:"Video (optional, max 16 MB)",postTags:"Tag your products (up to 3)",photoMax6:"Up to 6 photos",videoTooBig:"Video is too big — max 16 MB",tagMax3:"You can tag up to 3 products",adminReports:"Reports",adminDisputes:"Disputes & returns",adminSupport:"Support",adminResolve:"Resolve",adminDismiss:"Dismiss",adminApprove:"Approve",adminNoReports:"No reports.",adminNoDisputes:"No disputes.",adminNoSupport:"No support questions.",adminNoVerify:"No verification requests.",adminReply:"Reply",adminReplyPh:"Write a reply…",wantOk:"Request posted.",productOk:"Product published — it is live in the shop!",uploading:"Uploading photo…",photoFail:"Photo upload failed — please try again.",footerLine:"Real products from real sellers in 10 countries. Cash on delivery, or pay the seller directly via HesabPay — the shop never takes online payments.",approx:"approx.",from:"from",viewProduct:"View product",buyNow:"Buy now",favAdd:"Add to wishlist",sponsoredFee:"Sponsored fee",noCouriers:"No approved couriers yet — be the first to register.",noProfiles:"No profiles found.",productsOf:"Products",postsOf:"Posts",memberSince:"Member since",lowStock:"Low stock",installApp:"Install the app",updateMsg:"A new version of the app is available — please update.",updateBtn:"Update",installSteps:"Browser menu (⋮) → “Add to Home screen” — the app lands on your phone, free.",sellYours:"Sell your product",needSomething:"I need something",filters:"Filters",shopNow:"Shop now",featuredToday:"Featured today",feedsShort:"Feeds",sellShort:"Sell",admin:"Admin",adminLead:"Only the owner sees and uses this section — nobody else can see it.",adminOverview:"Overview",adminUsers:"Users",adminProducts:"Products",adminOrders:"Orders",adminCouriers:"Couriers",adminSettings:"Settings",adminSearch:"Search by name, phone or city…",adminSuspend:"Suspend",adminReactivate:"Reactivate",adminVerify:"Verify",adminUnverify:"Unverify",adminRestore:"Restore",adminReject:"Reject",adminSave:"Save",adminSaved:"Saved.",adminDenied:"Only the owner can access this section.",adminTotalUsers:"Total users",adminTotalProducts:"Total products",adminTotalOrders:"Total orders",adminPendingCouriers:"Pending couriers",adminCommissionEarned:"Commission earned",adminRole:"Role",adminBuyer:"Buyer",adminValue:"Value",adminKey:"Key",adminYou:"You",adminSuspended:"Suspended",adminConfirmSuspend:"Suspend this user?",adminConfirmRemove:"Remove this product?",adminAuditNote:"Every change is recorded in the audit log.",adminNoUsers:"No users found.",adminNoOrders2:"No orders found.",adminNoCouriers2:"No couriers found.",adminNoProducts2:"No products found.",adminTazkira:"Tazkira",adminYes:"Yes",adminNo:"No",adminProductsCount:"products",adminOrdersCount:"orders",follow:"Follow",unfollow:"Unfollow",followers:"Followers",following:"Following",totalLikes:"Total likes",message:"Message",shareProfile:"Share profile",profileCopied:"Link copied — share it anywhere.",editProfile:"Edit profile",viewProfile:"View profile",coverPhoto:"Cover photo",cancel:"Cancel",backToProfile:"Back to profile",backToMessages:"Back to messages",chatEmpty:"No messages yet — say hello!",editProfileLead:"Change your photo, cover, name and details.",tabPosts:"Posts",tabProducts:"Products",tabVideos:"Videos",tabShowcase:"Showcase",tabAbout:"About",noVideos:"No videos yet.",noPosts:"No posts yet.",noWants:"No requests yet.",sharePost:"Share",followSoon:"Could not follow right now — please try again.",cantMessage:"You cannot message this seller yet.",viewShowcase:"View showcase",relatedProducts:"Related products",couponCode:"Coupon code",applyCoupon:"Apply",couponApplied:"Coupon applied!",couponInvalid:"This coupon code is not valid.",couponExpired:"This coupon has expired.",couponsSoon:"Could not check the coupon right now — please try again.",sellerDashNote:"Your sales and views — updated from your orders.",totalRevenue:"Total revenue",totalViews:"Total views",trackOrder:"Track order",adminSellers:"Sellers",adminSellersLead:"Sellers with a complete profile who are not verified yet. Tap Verify to approve.",adminNoSellers:"No sellers waiting.",adminVerifyQ:"Verification",adminVerifyLead:"Sellers with a tazkira on file first, then the rest.",adminVerifyNoTazkira:"Without tazkira on file",adminPromos:"Promotions",adminCoupons:"Coupons",adminCouponsSoon:"Coupons could not be loaded — please try again.",adminCouponCreate:"Create coupon",adminNoSpon:"No sponsored requests.",savePost:"Save",savedPost:"Saved",savedPosts:"Saved posts",noSavedPosts:"No saved posts yet.",adminNoCoupons:"No coupons yet.",saveFailed:"Could not save right now — please try again.",voiceMsg:"🎤 Voice message",voiceRec:"Recording…",voiceCancel:"Cancel",voiceNoMic:"Microphone not available",voiceFail:"Voice message could not be sent",share:"Share",copyLink:"Copy link",linkCopied:"Link copied",shareVia:"Share via",prodVideo:"Video (optional, up to 16 MB)",videoPending:"Product saved, but the video could not be attached yet — a shop update is still pending",searchResults:"Search results",seeAllResults:"See all results",resultsFor:"Results for",backToShop:"Back to shop",watch:"Watch",watchEmpty:"No products to watch yet."},
-fa:{brand:"مرکز خرید الهام",cart:"سبد خرید",signIn:"ورود",signOut:"خروج",shop:"فروشگاه",marketplace:"بازار",feeds:"پست‌ها",showcase:"ویترین",profiles:"پروفایل‌ها",delivery:"تحویل",messages:"پیام‌ها",orders:"سفارش‌ها",account:"حساب",offlineMsg:"به سرور فروشگاه نرسیدیم. انترنت خود را بررسی کنید و دوباره تلاش کنید.",retry:"تلاش دوباره",heroTitle:"محصولات واقعی. فروشندگان واقعی.",heroSub:"پرداخت هنگام تحویل یا HesabPay · فروشندگان در ۱۰ کشور · سفارش در اپ یا واتساپ",statProducts:"محصولات",statCountries:"کشورها",statSellers:"فروشندگان",searchPh:"تلفن، لباس، مبلمان جستجو کنید…",allCats:"همه دسته‌ها",allCountries:"همه کشورها",sortNew:"جدیدترین اول",sortCheap:"قیمت: از کم به زیاد",sortExp:"قیمت: از زیاد به کم",sortViews:"پربازدیدترین",featured:"محصولات ویژه",featuredLead:"پربازدیدترین آگهی‌های واقعی همین حالا.",recentlyViewed:"اخیراً دیده‌شده",allProducts:"همه محصولات",shopByCountry:"خرید بر اساس کشور",shopByCountryLead:"یک کشور را بزنید تا فقط محصولات فروشندگان آن را ببینید.",buyerProtection:"حفاظت از خریدار",bp1:"فقط وقتی سفارش‌تان رسید نقد بپردازید — هرگز به فرد ناشناس پیش‌پرداخت نکنید.",bp2:"هر فروشنده پیش از آگهی پروفایل کامل پر می‌کند؛ فروشندگان تأییدشده نشان دارند.",bp3:"با فروشنده در داخل فروشگاه چت کنید و گفتگو را همین‌جا نگه دارید.",bp4:"هر آگهی یا کاربر را گزارش کنید — مالک همه گزارش‌ها را بررسی می‌کند.",lowData:"حالت انترنت کم",lowDataText:"در انترنت آهسته فروشگاه اول متن و عکس‌های کوچک را بار می‌کند. اگر صفحه‌ای ناکام شد، «تلاش دوباره» را بزنید — نوشته‌تان از دست نمی‌رود. وقتی به‌روزرسانی زنده قطع شود، چت خودکار تازه می‌شود.",contactTitle:"تماس و پشتیبانی",supportPhone:"تلفن / واتساپ (فقط پشتیبانی)",supportEmail:"ایمیل",supportNote:"این شماره فقط خط پشتیبانی فروشگاه است — هرگز فروشنده یک محصول نیست. برای محصول همیشه دکمه واتساپ خود فروشنده در همان محصول را استفاده کنید.",askSupport:"از پشتیبانی بپرسید",getApp:"اپ را بگیرید",apkNote:"APK اندروید همین وب‌سایت را در بر می‌گیرد، پس حساب‌ها، سفارش‌ها، چت و فروش در APK هم کار می‌کنند. حدود 894 KB · Android 7.0+ · پکیج com.elham.shoppingcenter.",downloadApk:"دانلود APK اندروید",iphoneTitle:"در iPhone — رایگان، بدون نیاز به App Store",ip1:"این صفحه را در Safari باز کنید.",ip2:"دکمه Share را بزنید، سپس «Add to Home Screen».",ip3:"Add را بزنید — نشان فروشگاه در صفحه اصلی می‌آید و مثل اپ باز می‌شود.",catalogUpdated:"کاتالوگ آخرین بار به‌روز شد",loading:"در حال بارگذاری…",loadMore:"بیشتر نشان بده",marketLead:"هر آگهی زنده را بر اساس دسته، وضعیت، کشور، شهر و قیمت فیلتر کنید.",anyCond:"هر وضعیت",condNew:"نو",condUsed:"کارکرده",cityPh:"شهر",minPh:"کمترین قیمت",maxPh:"بیشترین قیمت",sellTitle:"فروش یک محصول",fTitle:"نام محصول",fCategory:"دسته",fPrice:"قیمت",fCurrency:"ارز",fCondition:"وضعیت",fQty:"تعداد در انبار",fCity:"شهر",fWhatsapp:"شماره واتساپ شما",fDiscount:"تخفیف % (اختیاری)",fPhoto:"عکس",photoHint:"عکس شما به‌صورت خودکار کوچک می‌شود — هر عکسی کار می‌کند.",fDesc:"توضیحات",publish:"انتشار محصول",sellFeeNote:"وقتی محصول‌تان فروخته شود، فروشگاه ۱۰٪ کارمزد می‌گیرد و شما ۹۰٪ دریافت می‌کنید — در هر سفارش روشن نشان داده می‌شود.",moreOptions:"گزینه‌های بیشتر",addPhoto:"افزودن عکس",feedsLead:"فروشندگان به‌روزرسانی می‌گذارند و آگهی پیوست می‌کنند؛ خریداران نیازشان را پست می‌کنند.",postWrite:"یک پست بنویسید",postAttach:"یکی از محصولات خود را پیوست کنید (اختیاری)",none:"هیچ‌کدام",postBtn:"انتشار",createPost:"ایجاد پست",backToFeeds:"بازگشت به پست‌ها",wants:"درخواست‌های «به این نیاز دارم»",wantsLead:"به فروشندگان بگویید چه می‌گردید — فروشندگان زیر درخواست‌تان پاسخ می‌دهند.",wantTitle:"به چه نیاز دارید؟",wantBudget:"بودجه (اختیاری)",wantBtn:"انتشار درخواست",profilesLead:"هر فروشنده و خریدار با پروفایل عمومی. یکی را بزنید تا محصولات و پست‌هایش را ببینید.",profPh:"بر اساس نام، نام کاربری یا شهر جستجو کنید…",deliveryLead:"فقط پیک‌های تأییدشده. مستقیم با پیک تماس بگیرید؛ برای همان شهر، پیک شهر خود را انتخاب کنید.",trackTitle:"تحویل خود را پیگیری کنید",trackText:"وضعیت سفارش شما — در انتظار، پذیرفته، در حال آماده‌سازی، ارسال‌شده، تحویل‌شده — همیشه در بخش سفارش‌ها به‌روز است.",goOrders:"رفتن به سفارش‌های من",shipEst:"برآورد هزینه ارسال",shipEstText:"ارسال پیش از فرستادن بین خریدار، فروشنده و پیک توافق می‌شود — فروشگاه هرگز هزینه پنهان اضافه نمی‌کند. تحویل در همان شهر معمولاً ارزان‌ترین است؛ اول قیمت دقیق را از پیک بپرسید.",courierReg:"ثبت‌نام به‌عنوان پیک",courierRegText:"پیک‌ها خودشان ثبت‌نام می‌کنند. مالک هر ثبت‌نام را بررسی می‌کند — فقط تأییدشده‌ها بالا دیده می‌شوند.",cCompany:"نام شرکت",cName:"نام شما",cPhone:"تلفن",cWhatsapp:"شماره واتساپ",cVehicle:"وسیله نقلیه",cRegions:"مناطقی که پوشش می‌دهید",courierSubmit:"ارسال برای تأیید",messagesLead:"گفتگوهای شما با فروشندگان، خریداران و پیک‌ها — در داخل فروشگاه نگه داشته می‌شود.",ordersLead:"پرداخت نقدی هنگام تحویل یا HesabPay (مستقیم به فروشنده). کارمزد ۱۰٪ و سهم ۹۰٪ فروشنده در هر سفارش نشان داده می‌شود.",msgSeller:"پیام به فروشنده",msgBuyer:"پیام به خریدار",findCourier:"پیک پیدا کنید",deliveryStepsTitle:"تحویل چگونه انجام می‌شود؟",deliveryStep1:"با فروشنده تماس بگیرید",deliveryStep2:"زمان تحویل را با فروشنده یا پیک توافق کنید",deliveryStep3:"هنگام تحویل نقد پرداخت کنید",showAllCouriers:"همه پیک‌ها را نشان بده",couriersInCity:"پیک‌ها در شهر سفارش شما —",myBuys:"خریدهای من",mySales:"فروش‌های من",email:"ایمیل",password:"رمز عبور",forgot:"رمز را فراموش کرده‌اید؟",signUp:"ساخت حساب",fullName:"نام کامل",signupNote:"پس از ساخت حساب، پروفایل زیر را کامل کنید (نام، تلفن/واتساپ، شهر) — فروشندگان باید پیش از آگهی آن را کامل کنند.",myProfile:"پروفایل من",username:"نام کاربری",phone:"تلفن",country:"کشور",avatar:"عکس پروفایل",bio:"درباره من",saveProfile:"ذخیره پروفایل",myProducts:"محصولات من",myFavs:"فهرست علاقه‌مندی‌ها",rewards:"پاداش و امتیاز",pointsTotal:"امتیازهای من",pointsValue:"ارزش (افغانی)",payoutMin:"حداقل برداشت (افغانی)",rewardsNote:"امتیاز از فعالیت در فروشگاه و تبلیغات پاداشی می‌آید وقتی شبکه تبلیغات وصل شود. ۱ امتیاز = ۵ افغانی. از ۵۰۰ افغانی برداشت کنید.",payoutMethod:"چطور برای‌تان بفرستیم؟ (نام / شماره)",payoutBtn:"درخواست برداشت",notifs:"اعلان‌ها",supportTitle:"پشتیبانی",supportText:"به مالک فروشگاه پیام بفرستید. مالک شخصاً در داخل فروشگاه پاسخ می‌دهد — اینجا پاسخ خودکار نیست. تلفن / واتساپ پشتیبانی: 0795238691 · rahmatullahe583@gmail.com",supportWrite:"پیام شما",supportSend:"ارسال به پشتیبانی",supportSent:"پیام شما فرستاده شد — مالک به‌زودی پاسخ می‌دهد.",sponsored:"آگهی اسپانسری",sponsoredText:"محصول خود را در بالای فروشگاه ویژه کنید. هزینه اسپانسر:",sponProduct:"محصول خود را انتخاب کنید",sponBtn:"درخواست اسپانسر",legal:"شرایط، حریم خصوصی و پرسش‌ها",inStock:"موجود",outStock:"تمام شده",onlyLeft:"فقط {n} مانده",orderBtn:"سفارش دهید",addCart:"افزودن به سبد",chatSeller:"چت با فروشنده",seller:"فروشنده",verified:"تأییدشده",feeLine:"کارمزد فروشگاه (۱۰٪)",sellerGets:"فروشنده دریافت می‌کند",total:"مجموع",codNote:"پرداخت نقدی هنگام تحویل، یا مستقیماً در اپ HesabPay به فروشنده بپردازید — فروشگاه هرگز پول شما را نگه نمی‌دارد.",payMethod:"روش پرداخت",payCod:"پرداخت نقدی هنگام تحویل",payHesabPay:"HesabPay",payHesabNote:"پول را مستقیماً در اپ HesabPay به فروشنده بپردازید — فروشگاه هرگز پول شما را نگه نمی‌دارد.",payStatus:"پرداخت",pay_unpaid:"پرداخت نشده",pay_paid_pending:"پرداخت شده — در انتظار تأیید",pay_paid:"پرداخت شده",iPaidHesabPay:"من از طریق HesabPay پرداخت کردم",confirmHesabPay:"دریافت پرداخت را تأیید کنید",hesabPayNumber:"شماره HesabPay",hesabPayHint:"خریداران در اپ HesabPay به این شماره به شما پرداخت می‌کنند. اختیاری است.",hesabPayNoNumber:"فروشنده هنوز شماره HesabPay تعیین نکرده است — پیش از پرداخت، در چت از او بخواهید شماره HesabPay خود را تأیید کند.",hesabPayTo:"از طریق HesabPay بپردازید به:",checkout:"تکمیل سفارش",yourName:"نام شما",address:"آدرس",note:"یادداشت (اختیاری)",placeOrder:"ثبت سفارش",qty:"تعداد",emptyCart:"سبد شما خالی است.",orderOk:"سفارش ثبت شد! فروشنده آن را تأیید می‌کند. در سفارش‌ها می‌توانید دنبالش کنید.",needLogin:"اول وارد شوید.",needProfile:"اول پروفایل خود را کامل کنید (نام، تلفن/واتساپ، شهر) — بدون پروفایل کامل هیچ‌کس نمی‌تواند محصول بگذارد.",profileSaved:"پروفایل ذخیره شد.",checkEmail:"ایمیل خود را بررسی کنید — پیوند ورود / رمز را فرستادیم.",resetSent:"ایمیل خود را بررسی کنید — پیوند بازنشانی رمز را برای‌تان فرستادیم. پیوند را در همین تلفن باز کنید و رمز جدید تنظیم کنید.",setNewTitle:"رمز جدید تنظیم کنید",newPass:"رمز جدید",confirmPass:"تأیید رمز",setNewBtn:"ذخیره رمز جدید",passUpdated:"رمز شما تغییر کرد. حالا می‌توانید با رمز جدید وارد شوید.",passMismatch:"دو رمز با هم مطابقت ندارند.",welcome:"خوش آمدید!",removed:"حذف شد",paused:"متوقف",active:"فعال",pause:"توقف",activate:"فعال‌کردن",remove:"حذف",like:"پسند",comment:"نظر",comments:"نظرات",writeComment:"نظر بنویسید…",send:"ارسال",answer:"پاسخ",answers:"پاسخ‌ها",writeAnswer:"پاسخ خود را بنویسید…",report:"گزارش",reported:"ممنون — گزارش شما به مالک فرستاده شد.",block:"مسدودکردن",blocked:"کاربر مسدود شد.",reviews:"نظرات",noReviews:"هنوز نظری نیست.",writeReview:"نظر بنویسید",reviewBtn:"ارسال نظر",cancelOrder:"لغو سفارش",returnBtn:"درخواست بازگشت",returnReason:"دلیل را بنویسید…",status:"وضعیت",st_pending:"در انتظار",st_accepted:"پذیرفته",st_preparing:"در حال آماده‌سازی",st_shipped:"ارسال‌شده",st_delivered:"تحویل‌شده",st_cancelled:"لغوشده",accept:"پذیرفتن",ship:"ارسال",deliver:"تحویل",prepare:"آماده‌سازی",noOrders:"هنوز سفارشی نیست.",noConvs:"هنوز گفتگویی نیست. از صفحه یک محصول با فروشنده شروع کنید.",typeMsg:"پیام بنویسید…",noProducts:"محصولی یافت نشد.",results:"نتیجه",pointsEarned:"امتیاز",payoutSent:"درخواست برداشت فرستاده شد. مالک بررسی می‌کند.",notEnough:"امتیاز شما هنوز به ۵۰۰ افغانی نرسیده است.",threadOpen:"باز",ownerReplies:"پاسخ‌های مالک اینجا دیده می‌شود.",courierSent:"ممنون! ثبت‌نام شما در انتظار تأیید است.",postOk:"پست منتشر شد.",postPhotos:"عکس‌ها (تا ۳ عدد)",postVideo:"ویدیو (اختیاری، حداکثر ۱۶ مگابایت)",postTags:"محصولات خود را برچسب بزنید (تا ۳ عدد)",photoMax6:"تا ۶ عکس",videoTooBig:"ویدیو خیلی بزرگ است — حداکثر ۱۶ مگابایت",tagMax3:"تا ۳ محصول می‌توانید برچسب بزنید",adminReports:"گزارش‌ها",adminDisputes:"اختلاف‌ها و بازگشت‌ها",adminSupport:"پشتیبانی",adminResolve:"حل شد",adminDismiss:"رد کردن",adminApprove:"تأیید کردن",adminNoReports:"گزارشی نیست.",adminNoDisputes:"اختلافی نیست.",adminNoSupport:"سؤالی برای پشتیبانی نیست.",adminNoVerify:"درخواستی برای تأیید نیست.",adminReply:"پاسخ",adminReplyPh:"پاسخ بنویسید…",wantOk:"درخواست منتشر شد.",productOk:"محصول منتشر شد و حالا در فروشگاه است!",uploading:"در حال آپلود عکس…",photoFail:"آپلود عکس ناموفق بود — دوباره تلاش کنید.",footerLine:"محصولات واقعی از فروشندگان واقعی در ۱۰ کشور. پرداخت نقدی هنگام تحویل، یا مستقیماً از طریق HesabPay به فروشنده — فروشگاه هرگز پرداخت آنلاین نمی‌گیرد.",approx:"تقریباً",from:"از",viewProduct:"دیدن محصول",buyNow:"همین حالا بخرید",favAdd:"افزودن به علاقه‌مندی‌ها",sponsoredFee:"هزینه اسپانسر",noCouriers:"هنوز پیک تأییدشده‌ای نیست — اولین نفر ثبت‌نام کنید.",noProfiles:"پروفایلی یافت نشد.",productsOf:"محصولات",postsOf:"پست‌ها",memberSince:"عضو از",lowStock:"کم مانده",installApp:"نصب اپ",updateMsg:"نسخهٔ جدید اپ موجود است — لطفاً به‌روزرسانی کنید.",updateBtn:"به‌روزرسانی",installSteps:"منوی مرورگر (⋮) ← «افزودن به صفحهٔ اصلی» — اپ رایگان روی تلفن شما می‌آید.",sellYours:"محصول خود را بفروشید",needSomething:"من چیزی می‌خواهم",filters:"فیلترها",shopNow:"همین حالا بخرید",featuredToday:"ویژه امروز",feedsShort:"فید",sellShort:"فروش",admin:"مدیر",adminLead:"فقط مالک این بخش را می‌بیند و استفاده می‌کند — هیچ‌کس دیگر آن را نمی‌بیند.",adminOverview:"خلاصه",adminUsers:"کاربران",adminProducts:"محصولات",adminOrders:"سفارش‌ها",adminCouriers:"پیک‌ها",adminSettings:"تنظیمات",adminSearch:"بر اساس نام، تلفن یا شهر جستجو کنید…",adminSuspend:"تعلیق",adminReactivate:"فعال‌کردن دوباره",adminVerify:"تأیید",adminUnverify:"لغو تأیید",adminRestore:"بازگرداندن",adminReject:"رد کردن",adminSave:"ذخیره",adminSaved:"ذخیره شد.",adminDenied:"فقط مالک به این بخش دسترسی دارد.",adminTotalUsers:"کل کاربران",adminTotalProducts:"کل محصولات",adminTotalOrders:"کل سفارش‌ها",adminPendingCouriers:"پیک‌های در انتظار",adminCommissionEarned:"کارمزد به‌دست‌آمده",adminRole:"نقش",adminBuyer:"خریدار",adminValue:"مقدار",adminKey:"کلید",adminYou:"شما",adminSuspended:"تعلیق‌شده",adminConfirmSuspend:"این کاربر تعلیق شود؟",adminConfirmRemove:"این محصول حذف شود؟",adminAuditNote:"هر تغییر در گزارش حسابرسی ثبت می‌شود.",adminNoUsers:"کاربری یافت نشد.",adminNoOrders2:"سفارشی یافت نشد.",adminNoCouriers2:"پیکی یافت نشد.",adminNoProducts2:"محصولی یافت نشد.",adminTazkira:"تذکره",adminYes:"بله",adminNo:"خیر",adminProductsCount:"محصول",adminOrdersCount:"سفارش",follow:"دنبال‌کردن",unfollow:"لغو دنبال‌کردن",followers:"دنبال‌کنندگان",following:"دنبال‌شده‌ها",totalLikes:"مجموع پسندها",message:"پیام",shareProfile:"اشتراک پروفایل",profileCopied:"پیوند کپی شد — هرجا به اشتراک بگذارید.",editProfile:"ویرایش پروفایل",viewProfile:"مشاهده پروفایل",coverPhoto:"عکس کاور",cancel:"لغوه",backToProfile:"بازگشت به پروفایل",backToMessages:"بازگشت به پیام‌ها",chatEmpty:"هنوز پیامی نیست — سلام کنید!",editProfileLead:"عکس، کاور، نام و معلومات خود را تغییر دهید.",tabPosts:"پست‌ها",tabProducts:"محصولات",tabVideos:"ویدیوها",tabShowcase:"ویترین",tabAbout:"درباره",noVideos:"هنوز ویدیویی نیست.",noPosts:"هنوز پستی نیست.",noWants:"هنوز درخواستی نیست.",sharePost:"اشتراک",followSoon:"الان دنبال‌کردن نشد — دوباره تلاش کنید.",cantMessage:"هنوز نمی‌توانید به این فروشنده پیام بدهید.",viewShowcase:"دیدن ویترین",relatedProducts:"محصولات مرتبط",couponCode:"کد تخفیف",applyCoupon:"اعمال",couponApplied:"تخفیف اعمال شد!",couponInvalid:"این کد معتبر نیست.",couponExpired:"این کد منقضی شده است.",couponsSoon:"الان کد بررسی نشد — دوباره تلاش کنید.",sellerDashNote:"فروش و بازدیدهای شما — از سفارش‌های‌تان به‌روز می‌شود.",totalRevenue:"مجموع درآمد",totalViews:"مجموع بازدیدها",trackOrder:"پیگیری سفارش",adminSellers:"فروشندگان",adminSellersLead:"فروشندگان با پروفایل کامل که هنوز تأیید نشده‌اند. برای تأیید «تأیید» را بزنید.",adminNoSellers:"فروشنده‌ای در انتظار نیست.",adminVerifyQ:"تأیید",adminVerifyLead:"اول فروشندگان با تذکره ثبت‌شده، بعد بقیه.",adminVerifyNoTazkira:"بدون تذکره",adminPromos:"تبلیغات",adminCoupons:"تخفیف‌ها",adminCouponsSoon:"تخفیف‌ها بار نشدند — دوباره تلاش کنید.",adminCouponCreate:"ساخت تخفیف",adminNoSpon:"درخواستی برای اسپانسر نیست.",savePost:"ذخیره",savedPost:"ذخیره شد",savedPosts:"پست‌های ذخیره‌شده",noSavedPosts:"هنوز پست ذخیره‌شده‌ای نیست.",adminNoCoupons:"هنوز تخفیفی نیست.",saveFailed:"الان ذخیره نشد — دوباره تلاش کنید.",voiceMsg:"🎤 پیام صوتی",voiceRec:"در حال ضبط…",voiceCancel:"لغو",voiceNoMic:"میکروفون در دسترس نیست",voiceFail:"پیام صوتی ارسال نشد",share:"اشتراک",copyLink:"کپی پیوند",linkCopied:"پیوند کپی شد",shareVia:"اشتراک از طریق",prodVideo:"ویدیو (اختیاری، تا ۱۶ مگابایت)",videoPending:"محصول ذخیره شد، اما ویدیو هنوز وصل نشد — به‌روزرسانی فروشگاه در انتظار است",searchResults:"نتایج جستجو",seeAllResults:"مشاهده همه نتایج",resultsFor:"نتایج برای",backToShop:"بازگشت به فروشگاه",watch:"تماشا",watchEmpty:"هنوز محصولی برای تماشا نیست."}
+ps:{brand:"الهام شاپینګ سنټر",cart:"ټوکرۍ",signIn:"ننوتل",signOut:"وتل",shop:"دوکان",marketplace:"بازار",feeds:"پوسټونه",showcase:"ننداره",profiles:"پلورونکي",delivery:"لېږد",messages:"پیغامونه",orders:"امرونه",account:"اکاونټ",offlineMsg:"د دوکان سرور ته ونه رسېدو. خپل انټرنېټ وګورئ او بیا هڅه وکړئ.",retry:"بیا هڅه",heroTitle:"رښتیني محصولات. رښتیني پلورونکي.",heroSub:"پیسې د سپارلو پر وخت یا HesabPay · په ۱۰ هېوادونو کې پلورونکي · په اپ یا واټساپ کې امر وکړئ",statProducts:"محصولات",statCountries:"هېوادونه",statSellers:"پلورونکي",searchPh:"تلیفونونه، جامې، فرنیچر ولټوئ…",allCats:"ټولې کټګورۍ",allCountries:"ټول هېوادونه",sortNew:"نوي لومړی",sortCheap:"بیه: له ټیټې تر لوړې",sortExp:"بیه: له لوړې تر ټیټې",sortViews:"ډېر لیدل شوي",featured:"ځانګړي محصولات",featuredLead:"همدا اوس تر ټولو ډېر لیدل شوي رښتیني اعلانونه.",recentlyViewed:"په دې وروستیو کې لیدل شوي",allProducts:"ټول محصولات",shopByCountry:"د هېواد له مخې واخلئ",shopByCountryLead:"یو هېواد وټېپ کړئ چې یوازې د هغه پلورونکو محصولات وګورئ.",buyerProtection:"د پېرودونکي ساتنه",bp1:"یوازې هغه وخت پیسې ورکړئ چې ستاسو امر درورسېږي — هېڅکله نامعلوم کس ته مخکې پیسې مه لېږئ.",bp2:"هر پلورونکی د اعلان وړاندې بشپړ پروفایل ډکوي؛ تایید شوي پلورونکي بیج لري.",bp3:"له پلورونکي سره په دوکان کې خبرې وکړئ او خبرې دلته وساتئ.",bp4:"هر اعلان یا کارن راپور کړئ — مالک هر راپور ګوري.",lowData:"د کم انټرنېټ حالت",lowDataText:"په ورو انټرنېټ کې دوکان لومړی متن او کوچني عکسونه پورته کوي. که پاڼه ناکامه شي، «بیا هڅه» وټېپ کړئ — لیکل شوی مو له لاسه نه ځي. کله چې ژوندی تازه کول ودرېږي، چیټ پخپله تازه کېږي.",contactTitle:"اړیکه او ملاتړ",supportPhone:"تلیفون / واټساپ (یوازې ملاتړ)",supportEmail:"ایمیل",supportNote:"دا شمېره یوازې د دوکان د ملاتړ کرښه ده — هېڅکله د محصول پلورونکی نه دی. د محصول لپاره تل د هماغه محصول د پلورونکي خپل واټساپ تڼۍ وکاروئ.",askSupport:"له ملاتړ څخه وپوښتئ",getApp:"اپ واخلئ",apkNote:"د Android APK همدا ویبسایټ پوښي، نو اکاونټونه، امرونه، چیټ او پلور په APK کې هم کار کوي. شاوخوا 894 KB · Android 7.0+ · پیکج com.elham.shoppingcenter.",downloadApk:"د Android APK ډاونلوډ کړئ",iphoneTitle:"په iPhone کې — وړیا، App Store ته اړتیا نشته",ip1:"دا پاڼه په Safari کې پرانیزئ.",ip2:"د Share تڼۍ وټېپ کړئ، بیا «Add to Home Screen».",ip3:"Add وټېپ کړئ — د دوکان نښان ستاسو په کور سکرین کې راځي او د اپ په شان خلاصېږي.",catalogUpdated:"کټالوګ وروستی ځل تازه شو",loading:"پورته کېږي…",loadMore:"نور وښایاست",marketLead:"هر ژوندی اعلان د کټګورۍ، حالت، هېواد، ښار او بیې له مخې چاڼ کړئ.",anyCond:"هر حالت",condNew:"نوی",condUsed:"کارول شوی",cityPh:"ښار",minPh:"لږه بیه",maxPh:"ډېره بیه",sellTitle:"یو محصول وپلورئ",fTitle:"د محصول نوم",fCategory:"کټګوري",fPrice:"بیه",fCurrency:"اسعار",fCondition:"حالت",fQty:"په ذخیره کې شمېر",fCity:"ښار",fWhatsapp:"ستاسو د واټساپ شمېره",fDiscount:"رعایت % (اختیاري)",fPhoto:"عکس",photoHint:"عکس په خپله کوچنی کېږي — هر عکس کېږي.",fDesc:"تفصیل",publish:"محصول خپور کړئ",sellFeeNote:"کله چې ستاسو محصول وپلورل شي، دوکان ۱۰٪ فیس اخلي او تاسو ۹۰٪ ترلاسه کوئ — په هر امر کې په روښانه ډول ښودل کېږي.",moreOptions:"نور انتخابونه",addPhoto:"عکس اضافه کړئ",feedsLead:"پلورونکي تازه معلومات خپروي او اعلانونه نښلوي؛ پېرودونکي هغه څه خپروي چې ورته اړتیا لري.",postWrite:"یو پوسټ ولیکئ",postAttach:"خپل یو محصول ونښلوئ (اختیاري)",none:"هېڅ",postBtn:"خپور کړئ",createPost:"پوسټ جوړ کړئ",createTitle:"جوړ کړئ",backToFeeds:"پوسټونو ته بېرته",wants:"«زه دې ته اړتیا لرم» غوښتنې",wantsLead:"پلورونکو ته ووایاست چې څه لټوئ — پلورونکي ستاسو د غوښتنې لاندې ځواب درکوي.",wantTitle:"تاسو څه ته اړتیا لرئ؟",wantBudget:"بودیجه (اختیاري)",wantBtn:"غوښتنه خپره کړئ",profilesLead:"هر پلورونکی او پېرودونکی چې عامه پروفایل لري. یو وټېپ کړئ چې محصولات او پوسټونه یې وګورئ.",profPh:"د نوم، کارن نوم یا ښار له مخې ولټوئ…",deliveryLead:"یوازې تایید شوي لېږدوونکي. له لېږدوونکي سره مستقیمه اړیکه ونیسئ؛ د هماغه ښار لپاره له خپل ښار څخه لېږدوونکی وټاکئ.",trackTitle:"خپل لېږد تعقیب کړئ",trackText:"ستاسو د امر حالت — په تمه، منل شوی، چمتو کېږي، لېږل شوی، سپارل شوی — تل د امرونو په برخه کې تازه وي.",goOrders:"زما امرونو ته لاړ شئ",shipEst:"د لېږد لګښت اټکل",shipEstText:"لېږد د لېږلو وړاندې د پېرودونکي، پلورونکي او لېږدوونکي ترمنځ موافقه کېږي — دوکان هېڅکله پټ فیس نه زیاتوي. په هماغه ښار کې لېږد معمولاً تر ټولو ارزانه وي؛ لومړی له لېږدوونکي څخه کره بیه وپوښتئ.",courierReg:"د لېږدوونکي په توګه نوم لیکنه وکړئ",courierRegText:"لېږدوونکي پخپله نوم لیکنه کوي. مالک هره نوم لیکنه ګوري — یوازې تایید شوي پورته ښکاري.",cCompany:"د شرکت نوم",cName:"ستاسو نوم",cPhone:"تلیفون",cWhatsapp:"واټساپ شمېره",cVehicle:"موټر / وسیله",cRegions:"هغه سیمې چې پوښئ",courierSubmit:"د تایید لپاره ولېږئ",messagesLead:"له پلورونکو، پېرودونکو او لېږدوونکو سره ستاسو خبرې — په دوکان کې ساتل کېږي.",ordersLead:"د سپارلو پر وخت پیسې یا HesabPay (مستقیم پلورونکي ته). په هر امر کې ۱۰٪ فیس او د پلورونکي ۹۰٪ ښودل کېږي.",msgSeller:"پلورونکي ته پیغام",msgBuyer:"پېرودونکي ته پیغام",findCourier:"لېږدوونکی پیدا کړئ",deliveryStepsTitle:"سپارنه څنګه کېږي؟",deliveryStep1:"له پلورونکي سره اړیکه ونیسئ",deliveryStep2:"له پلورونکي یا لېږدوونکي سره د سپارنې وخت وټاکئ",deliveryStep3:"پیسې د سپارلو پر وخت نغدې ورکړئ",showAllCouriers:"ټول لېږدوونکي وښایاست",couriersInCity:"ستاسو د امر په ښار کې لېږدوونکي —",myBuys:"زما پېرودنې",mySales:"زما پلور",email:"ایمیل",password:"پاسورډ",forgot:"پاسورډ مو هېر دی؟",signUp:"اکاونټ جوړ کړئ",fullName:"بشپړ نوم",signupNote:"له اکاونټ جوړولو وروسته لاندې خپل پروفایل بشپړ کړئ (نوم، تلیفون/واټساپ، ښار) — پلورونکي باید د محصول وړاندې یې بشپړ کړي.",myProfile:"زما پروفایل",username:"کارن نوم",phone:"تلیفون",country:"هېواد",avatar:"د پروفایل عکس",bio:"ځانګړنه",saveProfile:"پروفایل خوندي کړئ",myProducts:"زما محصولات",myFavs:"زما د خوښې لیست",rewards:"جایزې او نمبرې",pointsTotal:"زما نمبرې",pointsValue:"ارزښت (افغانۍ)",payoutMin:"لږ تر لږه ایستل (افغانۍ)",rewardsNote:"نمبرې د دوکان له فعالیت او جایزه لرونکو اعلانونو څخه راځي کله چې د اعلان شبکه وصل شي. ۱ نمبر = ۵ افغانۍ. له ۵۰۰ افغانیو څخه ایستلای شئ.",payoutMethod:"څنګه مو درولېږو؟ (نوم / شمېره)",payoutBtn:"د ایستلو غوښتنه وکړئ",notifs:"خبرتیاوې",supportTitle:"ملاتړ",supportText:"مالک ته پیغام ولېږئ. مالک پخپله په دوکان کې ځواب درکوي — دلته هېڅ اتومات ځواب نشته. د ملاتړ تلیفون / واټساپ: 0795238691 · rahmatullahe583@gmail.com",supportWrite:"ستاسو پیغام",supportSend:"ملاتړ ته ولېږئ",supportSent:"پیغام مو ولېږل شو — مالک به ژر ځواب درکړي.",sponsored:"سپانسر شوی اعلان",sponsoredText:"خپل محصول د دوکان په سر کې ځانګړی کړئ. د سپانسر فیس:",sponProduct:"خپل محصول وټاکئ",sponBtn:"د سپانسر غوښتنه وکړئ",legal:"شرایط، محرمیت او پوښتنې",inStock:"په ذخیره کې",outStock:"ختم دی",onlyLeft:"یوازې {n} پاتې دي",orderBtn:"امر وکړئ",addCart:"ټوکرۍ ته یې واچوئ",chatSeller:"له پلورونکي سره خبرې",seller:"پلورونکی",verified:"تایید شوی",feeLine:"د دوکان فیس (۱۰٪)",sellerGets:"پلورونکی ترلاسه کوي",total:"ټول",codNote:"د سپارلو پر وخت نغدې پیسې، یا د HesabPay له لارې مستقیم پلورونکي ته ورکړئ — دوکان هېڅکله ستاسو پیسې نه نیسي.",payMethod:"د پیسو طریقه",payCod:"پیسې د سپارلو پر وخت",payHesabPay:"HesabPay",payHesabNote:"پیسې د HesabPay په اپ کې مستقیم پلورونکي ته ورکړئ — دوکان هېڅکله ستاسو پیسې نه نیسي.",payStatus:"پیسې",pay_unpaid:"نه دي ورکړل شوې",pay_paid_pending:"ورکړل شوې — د تایید په تمه",pay_paid:"ورکړل شوې",iPaidHesabPay:"ما د HesabPay له لارې پیسې ورکړې",confirmHesabPay:"د پیسو رسېدل تایید کړئ",hesabPayNumber:"د HesabPay شمېره",hesabPayHint:"پېرودونکي به په دې شمېره د HesabPay په اپ کې تاسې ته پیسې ورکړي. اختیاري ده.",hesabPayNoNumber:"پلورونکي لا د HesabPay شمېره نه ده ټاکلې — مخکې له دې چې پیسې ورکړئ، په چیټ کې ترې وپوښتئ چې خپله د HesabPay شمېره تایید کړي.",hesabPayTo:"د HesabPay له لارې ورکړئ:",checkout:"امر بشپړ کړئ",yourName:"ستاسو نوم",address:"پته",note:"یادونه (اختیاري)",placeOrder:"امر ثبت کړئ",qty:"شمېر",emptyCart:"ستاسو ټوکرۍ تشه ده.",orderOk:"امر ثبت شو! پلورونکی به یې تایید کړي. تاسو یې په امرونو کې لیدلای شئ.",needLogin:"لومړی ننوځئ.",needProfile:"لومړی خپل پروفایل بشپړ کړئ (نوم، تلیفون/واټساپ، ښار) — بې بشپړ پروفایله هېڅوک محصول نشي خپرولی.",profileSaved:"پروفایل خوندي شو.",checkEmail:"خپل ایمیل وګورئ — موږ درته د ننوتلو / پاسورډ لینک ولېږه.",resetSent:"خپل ایمیل وګورئ — موږ درته د پاسورډ بیا ټاکلو لینک ولېږه. لینک په همدې تلیفون کې پرانیزئ او نوی پاسورډ وټاکئ.",setNewTitle:"نوی پاسورډ وټاکئ",newPass:"نوی پاسورډ",confirmPass:"پاسورډ بیا ولیکئ",setNewBtn:"نوی پاسورډ خوندي کړئ",passUpdated:"ستاسو پاسورډ بدل شو. اوس په نوي پاسورډ ننوتلای شئ.",passMismatch:"دواړه پاسورډونه یو شان نه دي.",welcome:"ښه راغلاست!",removed:"لرې شو",paused:"ودرول شو",active:"فعال",pause:"ودروئ",activate:"فعال کړئ",remove:"لرې کړئ",like:"خوښ",comment:"تبصره",comments:"تبصرې",writeComment:"تبصره ولیکئ…",send:"ولېږئ",answer:"ځواب",answers:"ځوابونه",writeAnswer:"خپل ځواب ولیکئ…",report:"راپور کړئ",reported:"مننه — راپور مو مالک ته ولېږل شو.",block:"بند کړئ",blocked:"کارن بند شو.",reviews:"بیاکتنې",noReviews:"تر اوسه بیاکتنې نشته.",writeReview:"بیاکتنه ولیکئ",reviewBtn:"بیاکتنه ولېږئ",cancelOrder:"امر لغوه کړئ",returnBtn:"د بېرته ورکولو غوښتنه",returnReason:"لامل ولیکئ…",status:"حالت",st_pending:"په تمه",st_accepted:"منل شوی",st_preparing:"چمتو کېږي",st_shipped:"لېږل شوی",st_delivered:"وسپارل شو",st_cancelled:"لغوه شو",accept:"ومنئ",ship:"ولېږئ",deliver:"وسپارئ",prepare:"چمتو کړئ",noOrders:"تر اوسه امرونه نشته.",noConvs:"تر اوسه خبرې نشته. د محصول له پاڼې څخه له پلورونکي سره خبرې پیل کړئ.",typeMsg:"پیغام ولیکئ…",noProducts:"کوم محصول ونه موندل شو.",results:"پایلې",pointsEarned:"نمبرې",payoutSent:"د ایستلو غوښتنه ولېږل شوه. مالک به یې وګوري.",notEnough:"ستاسو نمبرې تر اوسه ۵۰۰ افغانیو ته نه دي رسېدلي.",threadOpen:"خلاص",ownerReplies:"د مالک ځوابونه به دلته ښکاري.",courierSent:"مننه! ستاسو نوم لیکنه د تایید په تمه ده.",postOk:"پوسټ خپور شو.",postPhotos:"عکسونه (تر ۳ پورې)",postVideo:"ویډیو (اختیاري، تر ۱۶ MB)",postTags:"خپل محصولات په نښه کړئ (تر ۳ پورې)",photoMax6:"تر ۶ عکسونو پورې",videoTooBig:"ویډیو ډېره لویه ده — تر ۱۶ MB پورې",tagMax3:"تر ۳ محصولاتو پورې په نښه کولای شئ",adminReports:"راپورونه",adminDisputes:"شخړې او بېرته ورکول",adminSupport:"ملاتړ",adminResolve:"حل شو",adminDismiss:"رد کړئ",adminApprove:"تایید کړئ",adminNoReports:"راپور نشته.",adminNoDisputes:"شخړه نشته.",adminNoSupport:"د ملاتړ کومه پوښتنه نشته.",adminNoVerify:"د تایید لپاره هېڅ غوښتنه نشته.",adminReply:"ځواب",adminReplyPh:"ځواب ولیکئ…",wantOk:"غوښتنه خپره شوه.",productOk:"محصول خپور شو او اوس په دوکان کې دی!",uploading:"عکس پورته کېږي…",photoFail:"عکس پورته نه شو — بیا هڅه وکړئ.",footerLine:"له ۱۰ هېوادونو څخه د رښتینو پلورونکو رښتیني محصولات. د سپارلو پر وخت پیسې، یا د HesabPay له لارې مستقیم پلورونکي ته — دوکان هېڅکله آنلاین تادیه نه اخلي.",approx:"تقریباً",from:"له",viewProduct:"محصول وګورئ",buyNow:"اوس یې واخلئ",favAdd:"د خوښې لیست ته",sponsoredFee:"سپانسر فیس",noCouriers:"تر اوسه تایید شوی لېږدوونکی نشته — لومړی تاسو نوم لیکنه وکړئ.",noProfiles:"پروفایلونه ونه موندل شول.",productsOf:"محصولات",postsOf:"پوسټونه",memberSince:"غړی له",lowStock:"لږ پاتې دي",installApp:"اپ انسټال کړئ",updateMsg:"د اپ نوې نسخه شته — مهرباني وکړئ تازه یې کړئ.",updateBtn:"تازه کړئ",installSteps:"د براوزر مېنو (⋮) ← «کور سکرین ته ورزیات کړئ» — اپ به ستاسو په تلیفون کې راشي، وړیا.",sellYours:"خپل محصول وپلورئ",needSomething:"زه یو شی غواړم",filters:"چاڼګرونه",clearFilters:"ټول پاک کړئ",applyFilters:"چاڼګرونه تطبیق کړئ",shopNow:"همدا اوس یې واخلئ",featuredToday:"د نن ورځې ځانګړی",feedsShort:"فیډ",sellShort:"خرڅلاو",admin:"اډمین",adminLead:"یوازې مالک دا برخه ویني او کارولی شي — بل هېڅوک یې نه ویني.",adminOverview:"لنډیز",adminUsers:"کاروونکي",adminProducts:"محصولات",adminOrders:"امرونه",adminCouriers:"لېږدوونکي",adminSettings:"تنظیمات",adminSearch:"د نوم، تلیفون یا ښار له مخې ولټوئ…",adminSuspend:"بند کړئ",adminReactivate:"بیرته فعال کړئ",adminVerify:"تایید کړئ",adminUnverify:"تایید لرې کړئ",adminRestore:"بېرته راوګرځوئ",adminReject:"رد کړئ",adminSave:"خوندي کړئ",adminSaved:"خوندي شو.",adminDenied:"یوازې مالک دې برخې ته لاسرسی لري.",adminTotalUsers:"ټول کاروونکي",adminTotalProducts:"ټول محصولات",adminTotalOrders:"ټول امرونه",adminPendingCouriers:"په تمه لېږدوونکي",adminCommissionEarned:"ګټل شوی فیس",adminRole:"رول",adminBuyer:"اخیستونکی",adminValue:"ارزښت",adminKey:"کیلي",adminYou:"تاسو",adminSuspended:"بند شوی",adminConfirmSuspend:"ایا ډاډه یې چې دا کارن بند کړې؟",adminConfirmRemove:"ایا ډاډه یې چې دا محصول لرې کړې؟",adminAuditNote:"هر بدلون په آډټ لاګ کې ثبتېږي.",adminNoUsers:"کاروونکي ونه موندل شول.",adminNoOrders2:"امرونه ونه موندل شول.",adminNoCouriers2:"لېږدوونکي ونه موندل شول.",adminNoProducts2:"محصولات ونه موندل شول.",adminTazkira:"تذکره",adminYes:"هو",adminNo:"نه",adminProductsCount:"محصولات",adminOrdersCount:"امرونه",follow:"تعقیب کړئ",unfollow:"تعقیب پرېږدئ",followers:"تعقیبوونکي",following:"تعقیب شوي",totalLikes:"ټولې خوښې",message:"پیغام",shareProfile:"پروفایل شریک کړئ",profileCopied:"لینک کاپي شو — هر چېرې یې شریک کړئ.",editProfile:"پروفایل سم کړئ",viewProfile:"پروفایل وګورئ",coverPhoto:"د پوښ عکس",cancel:"لغوه کړئ",backToProfile:"پروفایل ته بېرته",backToMessages:"پیغامونو ته بېرته",chatEmpty:"تر اوسه هېڅ پیغام نشته — سلام ووایه!",editProfileLead:"خپل عکس، پوښ، نوم او معلومات بدل کړئ.",tabPosts:"پوسټونه",tabProducts:"محصولات",tabVideos:"ویډیوګانې",tabShowcase:"ننداره",tabAbout:"په اړه",noVideos:"تر اوسه ویډیو نشته.",noPosts:"تر اوسه هېڅ پوسټ نشته.",noWants:"تر اوسه هېڅ غوښتنه نشته.",sharePost:"شریک کړئ",followSoon:"همدا اوس تعقیبول ونه شول — بیا هڅه وکړئ.",cantMessage:"دې پلورونکي ته تر اوسه پیغام نه شې لېږلی.",viewShowcase:"ننداره وګورئ",relatedProducts:"ورته محصولات",couponCode:"د تخفیف کوډ",applyCoupon:"تطبیق کړئ",couponApplied:"تخفیف تطبیق شو!",couponInvalid:"دا کوډ سم نه دی.",couponExpired:"دا کوډ وخت یې تېر شوی.",couponsSoon:"همدا اوس کوډ ونه چک شو — بیا هڅه وکړئ.",sellerDashNote:"ستاسو پلور او لیدل — له امرونو څخه تازه کېږي.",totalRevenue:"ټول عاید",totalViews:"ټول لیدل",trackOrder:"امر تعقیب کړئ",adminSellers:"پلورونکي",adminSellersLead:"هغه پلورونکي چې پروفایل یې بشپړ دی خو لا نه دي تایید شوي. د تایید لپاره «تایید کړئ» وټېپ کړئ.",adminNoSellers:"هېڅ پلورونکی په تمه نشته.",adminVerifyQ:"تایید",adminVerifyLead:"لومړی هغه پلورونکي چې تذکره یې ثبت ده، بیا نور.",adminVerifyNoTazkira:"بې تذکرې",adminPromos:"پرموشنونه",adminCoupons:"تخفیفونه",adminCouponsSoon:"تخفیفونه پورته نه شول — بیا هڅه وکړئ.",adminCouponCreate:"تخفیف جوړ کړئ",adminNoSpon:"هېڅ سپانسر غوښتنه نشته.",savePost:"خوندي کړئ",savedPost:"خوندي شو",savedPosts:"خوندي شوي پوسټونه",noSavedPosts:"تر اوسه خوندي شوی پوسټ نشته.",adminNoCoupons:"تر اوسه تخفیف نشته.",saveFailed:"همدا اوس خوندي کول ونه شول — بیا هڅه وکړئ.",voiceMsg:"🎤 غږیز پیغام",chatPhoto:"📷 عکس",chatVideo:"🎬 ویډیو",voiceRec:"ثبتېږي…",voiceCancel:"لغوه کړئ",voiceNoMic:"مایکروفون شتون نه لري",voiceFail:"غږیز پیغام ونه لېږل شو",share:"شریک کړئ",copyLink:"لینک کاپي کړئ",linkCopied:"لینک کاپي شو",shareVia:"له لارې شریک کړئ",prodVideo:"ویډیو (اختیاري، تر ۱۶ MB)",videoPending:"محصول خوندي شو، خو ویډیو لا نه ده نښلول شوې — د دوکان تازه کول پاتې دي",searchResults:"د لټون پایلې",seeAllResults:"ټولې پایلې وګورئ",resultsFor:"پایلې د",backToShop:"دوکان ته بېرته",watch:"وګورئ",watchEmpty:"تر اوسه هېڅ محصول نشته.",settings:"سیټینګ",appearance:"بڼه",appearanceSub:"رڼا، ژبه، د متن کچه",themeLabel:"تم",themeLight:"روښانه",themeDark:"تیاره",themeSystem:"سیسټم",language:"ژبه",textSize:"د متن کچه",textSmall:"کوچنی",textMedium:"منځنی",textLarge:"لوی",menuBar:"لاندې مینو",menuBarNote:"کومې تڼۍ دې ښکاره شي او په کوم ترتیب",menuBarAlways:"تل ښکاره کېږي",menuShow:"وښایه",menuHide:"پټ کړه",notifOrders:"نوي امرونه",notifMessages:"نوي پیغامونه",notifProducts:"نوي محصولات",notifsSub:"کوم خبرتیاوې دې راشي",accountSec:"اکاونټ او امنیت",accountSub:"پروفایل، پټنوم، HesabPay",changePassword:"پټنوم بدلول",newPassword:"نوی پټنوم",confirmPassword:"پټنوم تایید کړه",passwordChanged:"پټنوم بدل شو",passwordMismatch:"پټنومونه سره نه سمون خوري",passwordShort:"پټنوم باید لږ تر لږه ۶ توري وي",myThings:"زما شیان",mythingsSub:"محصولات، امرونه، خوښې",supportChat:"د ملاتړ چیټ",supportDirect:"مستقیم پیغام",supportOptions:"له ملاتړ ټیم سره په هره لاره اړیکه ونیسئ — یا لاندې مستقیم پیغام ولېږئ.",supportSub:"مرسته او اړیکه",aboutApp:"د ایپ په اړه",aboutSub:"نسخه، شرایط، محرمیت",version:"نسخه",privacy:"محرمیت",shareApp:"ایپ شریک کړه",back:"بېرته"},
+en:{brand:"Elham Shopping Center",cart:"Cart",signIn:"Sign in",signOut:"Sign out",shop:"Shop",marketplace:"Marketplace",feeds:"Post Feeds",showcase:"Showcase",profiles:"Sellers",delivery:"Delivery",messages:"Messages",orders:"Orders",account:"Account",offlineMsg:"We could not reach the shop server. Check your internet connection and try again.",retry:"Retry",heroTitle:"Real products. Real sellers.",heroSub:"Cash on delivery or HesabPay · Sellers in 10 countries · Order in the app or on WhatsApp",statProducts:"Products",statCountries:"Countries",statSellers:"Sellers",searchPh:"Search phones, clothes, furniture…",allCats:"All categories",allCountries:"All countries",sortNew:"Newest first",sortCheap:"Price: low to high",sortExp:"Price: high to low",sortViews:"Most viewed",featured:"Featured products",featuredLead:"The most viewed real listings right now.",recentlyViewed:"Recently viewed",allProducts:"All products",shopByCountry:"Shop by country",shopByCountryLead:"Tap a country to see only its sellers' products.",buyerProtection:"Buyer protection",bp1:"Pay cash only when your order arrives — never pay in advance to a stranger.",bp2:"Every seller completes a full profile before listing; verified sellers carry a badge.",bp3:"Chat with the seller inside the shop and keep the conversation here.",bp4:"Report any listing or user — the owner reviews every report.",lowData:"Low-bandwidth mode",lowDataText:"On slow internet the shop loads text first and small images. If a page fails, tap Retry — nothing you typed is lost. Chat keeps working with automatic refresh when live updates drop.",contactTitle:"Contact & support",supportPhone:"Phone / WhatsApp (support only)",supportEmail:"Email",supportNote:"This number is the shop's support line only — it is never a product seller. For a product, always use the seller's own WhatsApp button on that product.",askSupport:"Ask support",getApp:"Get the app",apkNote:"The Android APK wraps this same website, so accounts, orders, chat and selling all work inside the APK too. About 894 KB · Android 7.0+ · package com.elham.shoppingcenter.",downloadApk:"Download Android APK",iphoneTitle:"On iPhone — free, no App Store needed",ip1:"Open this page in Safari.",ip2:"Tap the Share button, then “Add to Home Screen”.",ip3:"Tap Add — the shop icon appears on your home screen and opens like an app.",catalogUpdated:"Catalog last updated",loading:"Loading…",loadMore:"Load more",marketLead:"Filter every live listing by category, condition, country, city and price.",anyCond:"Any condition",condNew:"New",condUsed:"Used",cityPh:"City",minPh:"Min price",maxPh:"Max price",sellTitle:"Sell a product",fTitle:"Product title",fCategory:"Category",fPrice:"Price",fCurrency:"Currency",fCondition:"Condition",fQty:"Quantity in stock",fCity:"City",fWhatsapp:"Your WhatsApp number",fDiscount:"Discount % (optional)",fPhoto:"Photo",photoHint:"Your photo is resized automatically — any photo works.",fDesc:"Description",publish:"Publish product",sellFeeNote:"When your product sells, the shop keeps a 10% platform fee and you receive 90% — shown clearly on every order.",moreOptions:"More options",addPhoto:"Add photo",feedsLead:"Sellers post updates and attach listings; buyers post what they need.",postWrite:"Write a post",postAttach:"Attach one of your products (optional)",none:"None",postBtn:"Post",createPost:"Create post",createTitle:"Create",backToFeeds:"Back to feeds",wants:"“I need this” requests",wantsLead:"Tell sellers what you are looking for — sellers answer under your request.",wantTitle:"What do you need?",wantBudget:"Budget (optional)",wantBtn:"Post request",profilesLead:"Every seller and buyer with a public profile. Tap one to see their products and posts.",profPh:"Search by name, username or city…",deliveryLead:"Approved couriers only. Contact a courier directly to arrange pickup and delivery; for the same city, pick a courier from your city.",trackTitle:"Track your delivery",trackText:"Your order status — pending, accepted, preparing, shipped, delivered — is always up to date in the Orders section.",goOrders:"Go to my orders",shipEst:"Shipping cost estimate",shipEstText:"Shipping is agreed between buyer, seller and courier before dispatch — the shop never adds a hidden shipping fee. Same-city delivery is usually cheapest; ask the courier for the exact price first.",courierReg:"Register as a courier",courierRegText:"Couriers register themselves. The owner reviews every registration — only approved couriers appear above.",cCompany:"Company name",cName:"Your name",cPhone:"Phone",cWhatsapp:"WhatsApp number",cVehicle:"Vehicle",cRegions:"Areas you cover",courierSubmit:"Send for approval",messagesLead:"Your chats with sellers, buyers and couriers — kept inside the shop.",ordersLead:"Cash on delivery or HesabPay (paid directly to the seller). The 10% platform fee and the seller's 90% are shown on every order.",msgSeller:"Message seller",msgBuyer:"Message buyer",findCourier:"Find courier",deliveryStepsTitle:"How delivery works",deliveryStep1:"Contact the seller",deliveryStep2:"Agree delivery with the seller or a courier",deliveryStep3:"Pay cash on delivery",showAllCouriers:"Show all couriers",couriersInCity:"Couriers in your order's city —",myBuys:"My purchases",mySales:"My sales",email:"Email",password:"Password",forgot:"Forgot password?",signUp:"Create account",fullName:"Full name",signupNote:"After creating your account, complete your profile below (name, phone/WhatsApp, city) — sellers must complete it before listing a product.",myProfile:"My profile",username:"Username",phone:"Phone",country:"Country",avatar:"Profile photo",bio:"Bio",saveProfile:"Save profile",myProducts:"My products",myFavs:"My wishlist",rewards:"Rewards & points",pointsTotal:"My points",pointsValue:"Value (AFN)",payoutMin:"Minimum payout (AFN)",rewardsNote:"Points come from shop activity and rewarded ads when an ad network is connected. 1 point = 5 AFN. Cash out from 500 AFN.",payoutMethod:"How should we pay you? (name / number)",payoutBtn:"Request payout",notifs:"Notifications",supportTitle:"Support",supportText:"Send a message to the shop owner. The owner replies personally inside the shop — there is no automatic answer here. Support phone / WhatsApp: 0795238691 · Email: rahmatullahe583@gmail.com",supportWrite:"Your message",supportSend:"Send to support",supportSent:"Message sent — the owner will reply soon.",sponsored:"Sponsored listing",sponsoredText:"Feature your product at the top of the shop. Sponsored fee:",sponProduct:"Choose your product",sponBtn:"Request sponsored placement",legal:"Terms, privacy & FAQ",inStock:"in stock",outStock:"Out of stock",onlyLeft:"Only {n} left",orderBtn:"Order now",addCart:"Add to cart",chatSeller:"Chat with seller",seller:"Seller",verified:"Verified",feeLine:"Platform fee (10%)",sellerGets:"Seller receives",total:"Total",codNote:"Cash on delivery, or pay the seller directly via HesabPay — the shop never holds your money.",payMethod:"Payment method",payCod:"Cash on Delivery",payHesabPay:"HesabPay",payHesabNote:"Pay the seller directly in the HesabPay app — the shop never holds your money.",payStatus:"Payment",pay_unpaid:"Unpaid",pay_paid_pending:"Paid — awaiting confirmation",pay_paid:"Paid",iPaidHesabPay:"I paid via HesabPay",confirmHesabPay:"Confirm payment received",hesabPayNumber:"HesabPay number",hesabPayHint:"Buyers will pay you at this number in the HesabPay app. Optional.",hesabPayNoNumber:"The seller has not set a HesabPay number yet — ask them in the chat to confirm their HesabPay number before paying.",hesabPayTo:"Pay via HesabPay to:",checkout:"Checkout",yourName:"Your name",address:"Address",note:"Note (optional)",placeOrder:"Place order",qty:"Qty",emptyCart:"Your cart is empty.",orderOk:"Order placed! The seller will confirm it. You can follow it in Orders.",needLogin:"Please sign in first.",needProfile:"Complete your profile first (name, phone/WhatsApp, city) — nobody can list a product without a complete profile.",profileSaved:"Profile saved.",checkEmail:"Check your email — we sent you a sign-in / password link.",resetSent:"Check your email — we sent you a password-reset link. Open the link on this phone and set a new password.",setNewTitle:"Set a new password",newPass:"New password",confirmPass:"Confirm password",setNewBtn:"Save new password",passUpdated:"Your password has been changed. You can now sign in with your new password.",passMismatch:"The two passwords do not match.",welcome:"Welcome!",removed:"Removed",paused:"Paused",active:"Active",pause:"Pause",activate:"Activate",remove:"Remove",like:"Like",comment:"Comment",comments:"Comments",writeComment:"Write a comment…",send:"Send",answer:"Answer",answers:"Answers",writeAnswer:"Write your answer…",report:"Report",reported:"Thank you — your report was sent to the owner.",block:"Block",blocked:"User blocked.",reviews:"Reviews",noReviews:"No reviews yet.",writeReview:"Write a review",reviewBtn:"Send review",cancelOrder:"Cancel order",returnBtn:"Request a return",returnReason:"Write the reason…",status:"Status",st_pending:"Pending",st_accepted:"Accepted",st_preparing:"Preparing",st_shipped:"Shipped",st_delivered:"Delivered",st_cancelled:"Cancelled",accept:"Accept",ship:"Ship",deliver:"Deliver",prepare:"Prepare",noOrders:"No orders yet.",noConvs:"No conversations yet. Start one from a product page.",typeMsg:"Type a message…",noProducts:"No products found.",results:"results",pointsEarned:"points",payoutSent:"Payout request sent. The owner will review it.",notEnough:"Your points are not worth 500 AFN yet.",threadOpen:"Open",ownerReplies:"The owner's replies will appear here.",courierSent:"Thank you! Your registration is waiting for approval.",postOk:"Post published.",postPhotos:"Photos (up to 3)",postVideo:"Video (optional, max 16 MB)",postTags:"Tag your products (up to 3)",photoMax6:"Up to 6 photos",videoTooBig:"Video is too big — max 16 MB",tagMax3:"You can tag up to 3 products",adminReports:"Reports",adminDisputes:"Disputes & returns",adminSupport:"Support",adminResolve:"Resolve",adminDismiss:"Dismiss",adminApprove:"Approve",adminNoReports:"No reports.",adminNoDisputes:"No disputes.",adminNoSupport:"No support questions.",adminNoVerify:"No verification requests.",adminReply:"Reply",adminReplyPh:"Write a reply…",wantOk:"Request posted.",productOk:"Product published — it is live in the shop!",uploading:"Uploading photo…",photoFail:"Photo upload failed — please try again.",footerLine:"Real products from real sellers in 10 countries. Cash on delivery, or pay the seller directly via HesabPay — the shop never takes online payments.",approx:"approx.",from:"from",viewProduct:"View product",buyNow:"Buy now",favAdd:"Add to wishlist",sponsoredFee:"Sponsored fee",noCouriers:"No approved couriers yet — be the first to register.",noProfiles:"No profiles found.",productsOf:"Products",postsOf:"Posts",memberSince:"Member since",lowStock:"Low stock",installApp:"Install the app",updateMsg:"A new version of the app is available — please update.",updateBtn:"Update",installSteps:"Browser menu (⋮) → “Add to Home screen” — the app lands on your phone, free.",sellYours:"Sell your product",needSomething:"I need something",filters:"Filters",clearFilters:"Clear all",applyFilters:"Apply filters",shopNow:"Shop now",featuredToday:"Featured today",feedsShort:"Feeds",sellShort:"Sell",admin:"Admin",adminLead:"Only the owner sees and uses this section — nobody else can see it.",adminOverview:"Overview",adminUsers:"Users",adminProducts:"Products",adminOrders:"Orders",adminCouriers:"Couriers",adminSettings:"Settings",adminSearch:"Search by name, phone or city…",adminSuspend:"Suspend",adminReactivate:"Reactivate",adminVerify:"Verify",adminUnverify:"Unverify",adminRestore:"Restore",adminReject:"Reject",adminSave:"Save",adminSaved:"Saved.",adminDenied:"Only the owner can access this section.",adminTotalUsers:"Total users",adminTotalProducts:"Total products",adminTotalOrders:"Total orders",adminPendingCouriers:"Pending couriers",adminCommissionEarned:"Commission earned",adminRole:"Role",adminBuyer:"Buyer",adminValue:"Value",adminKey:"Key",adminYou:"You",adminSuspended:"Suspended",adminConfirmSuspend:"Suspend this user?",adminConfirmRemove:"Remove this product?",adminAuditNote:"Every change is recorded in the audit log.",adminNoUsers:"No users found.",adminNoOrders2:"No orders found.",adminNoCouriers2:"No couriers found.",adminNoProducts2:"No products found.",adminTazkira:"Tazkira",adminYes:"Yes",adminNo:"No",adminProductsCount:"products",adminOrdersCount:"orders",follow:"Follow",unfollow:"Unfollow",followers:"Followers",following:"Following",totalLikes:"Total likes",message:"Message",shareProfile:"Share profile",profileCopied:"Link copied — share it anywhere.",editProfile:"Edit profile",viewProfile:"View profile",coverPhoto:"Cover photo",cancel:"Cancel",backToProfile:"Back to profile",backToMessages:"Back to messages",chatEmpty:"No messages yet — say hello!",editProfileLead:"Change your photo, cover, name and details.",tabPosts:"Posts",tabProducts:"Products",tabVideos:"Videos",tabShowcase:"Showcase",tabAbout:"About",noVideos:"No videos yet.",noPosts:"No posts yet.",noWants:"No requests yet.",sharePost:"Share",followSoon:"Could not follow right now — please try again.",cantMessage:"You cannot message this seller yet.",viewShowcase:"View showcase",relatedProducts:"Related products",couponCode:"Coupon code",applyCoupon:"Apply",couponApplied:"Coupon applied!",couponInvalid:"This coupon code is not valid.",couponExpired:"This coupon has expired.",couponsSoon:"Could not check the coupon right now — please try again.",sellerDashNote:"Your sales and views — updated from your orders.",totalRevenue:"Total revenue",totalViews:"Total views",trackOrder:"Track order",adminSellers:"Sellers",adminSellersLead:"Sellers with a complete profile who are not verified yet. Tap Verify to approve.",adminNoSellers:"No sellers waiting.",adminVerifyQ:"Verification",adminVerifyLead:"Sellers with a tazkira on file first, then the rest.",adminVerifyNoTazkira:"Without tazkira on file",adminPromos:"Promotions",adminCoupons:"Coupons",adminCouponsSoon:"Coupons could not be loaded — please try again.",adminCouponCreate:"Create coupon",adminNoSpon:"No sponsored requests.",savePost:"Save",savedPost:"Saved",savedPosts:"Saved posts",noSavedPosts:"No saved posts yet.",adminNoCoupons:"No coupons yet.",saveFailed:"Could not save right now — please try again.",voiceMsg:"🎤 Voice message",chatPhoto:"📷 Photo",chatVideo:"🎬 Video",voiceRec:"Recording…",voiceCancel:"Cancel",voiceNoMic:"Microphone not available",voiceFail:"Voice message could not be sent",share:"Share",copyLink:"Copy link",linkCopied:"Link copied",shareVia:"Share via",prodVideo:"Video (optional, up to 16 MB)",videoPending:"Product saved, but the video could not be attached yet — a shop update is still pending",searchResults:"Search results",seeAllResults:"See all results",resultsFor:"Results for",backToShop:"Back to shop",watch:"Watch",watchEmpty:"No products to watch yet.",settings:"Settings",appearance:"Appearance",appearanceSub:"Theme, language, text size",themeLabel:"Theme",themeLight:"Light",themeDark:"Dark",themeSystem:"System",language:"Language",textSize:"Text size",textSmall:"Small",textMedium:"Medium",textLarge:"Large",menuBar:"Bottom menu",menuBarNote:"Choose which buttons show and in what order",menuBarAlways:"Always shown",menuShow:"Show",menuHide:"Hide",notifOrders:"New orders",notifMessages:"New messages",notifProducts:"New products",notifsSub:"Which alerts you get",accountSec:"Account & security",accountSub:"Profile, password, HesabPay",changePassword:"Change password",newPassword:"New password",confirmPassword:"Confirm password",passwordChanged:"Password changed",passwordMismatch:"Passwords do not match",passwordShort:"Password must be at least 6 characters",myThings:"My things",mythingsSub:"Products, orders, wishlist",supportChat:"Support chat",supportDirect:"Direct message",supportOptions:"Contact the support team any way you like — or send a direct message below.",supportSub:"Help and contact",aboutApp:"About the app",aboutSub:"Version, terms, privacy",version:"Version",privacy:"Privacy policy",shareApp:"Share the app",back:"Back"},
+fa:{brand:"مرکز خرید الهام",cart:"سبد خرید",signIn:"ورود",signOut:"خروج",shop:"فروشگاه",marketplace:"بازار",feeds:"پست‌ها",showcase:"ویترین",profiles:"فروشندگان",delivery:"تحویل",messages:"پیام‌ها",orders:"سفارش‌ها",account:"حساب",offlineMsg:"به سرور فروشگاه نرسیدیم. انترنت خود را بررسی کنید و دوباره تلاش کنید.",retry:"تلاش دوباره",heroTitle:"محصولات واقعی. فروشندگان واقعی.",heroSub:"پرداخت هنگام تحویل یا HesabPay · فروشندگان در ۱۰ کشور · سفارش در اپ یا واتساپ",statProducts:"محصولات",statCountries:"کشورها",statSellers:"فروشندگان",searchPh:"تلفن، لباس، مبلمان جستجو کنید…",allCats:"همه دسته‌ها",allCountries:"همه کشورها",sortNew:"جدیدترین اول",sortCheap:"قیمت: از کم به زیاد",sortExp:"قیمت: از زیاد به کم",sortViews:"پربازدیدترین",featured:"محصولات ویژه",featuredLead:"پربازدیدترین آگهی‌های واقعی همین حالا.",recentlyViewed:"اخیراً دیده‌شده",allProducts:"همه محصولات",shopByCountry:"خرید بر اساس کشور",shopByCountryLead:"یک کشور را بزنید تا فقط محصولات فروشندگان آن را ببینید.",buyerProtection:"حفاظت از خریدار",bp1:"فقط وقتی سفارش‌تان رسید نقد بپردازید — هرگز به فرد ناشناس پیش‌پرداخت نکنید.",bp2:"هر فروشنده پیش از آگهی پروفایل کامل پر می‌کند؛ فروشندگان تأییدشده نشان دارند.",bp3:"با فروشنده در داخل فروشگاه چت کنید و گفتگو را همین‌جا نگه دارید.",bp4:"هر آگهی یا کاربر را گزارش کنید — مالک همه گزارش‌ها را بررسی می‌کند.",lowData:"حالت انترنت کم",lowDataText:"در انترنت آهسته فروشگاه اول متن و عکس‌های کوچک را بار می‌کند. اگر صفحه‌ای ناکام شد، «تلاش دوباره» را بزنید — نوشته‌تان از دست نمی‌رود. وقتی به‌روزرسانی زنده قطع شود، چت خودکار تازه می‌شود.",contactTitle:"تماس و پشتیبانی",supportPhone:"تلفن / واتساپ (فقط پشتیبانی)",supportEmail:"ایمیل",supportNote:"این شماره فقط خط پشتیبانی فروشگاه است — هرگز فروشنده یک محصول نیست. برای محصول همیشه دکمه واتساپ خود فروشنده در همان محصول را استفاده کنید.",askSupport:"از پشتیبانی بپرسید",getApp:"اپ را بگیرید",apkNote:"APK اندروید همین وب‌سایت را در بر می‌گیرد، پس حساب‌ها، سفارش‌ها، چت و فروش در APK هم کار می‌کنند. حدود 894 KB · Android 7.0+ · پکیج com.elham.shoppingcenter.",downloadApk:"دانلود APK اندروید",iphoneTitle:"در iPhone — رایگان، بدون نیاز به App Store",ip1:"این صفحه را در Safari باز کنید.",ip2:"دکمه Share را بزنید، سپس «Add to Home Screen».",ip3:"Add را بزنید — نشان فروشگاه در صفحه اصلی می‌آید و مثل اپ باز می‌شود.",catalogUpdated:"کاتالوگ آخرین بار به‌روز شد",loading:"در حال بارگذاری…",loadMore:"بیشتر نشان بده",marketLead:"هر آگهی زنده را بر اساس دسته، وضعیت، کشور، شهر و قیمت فیلتر کنید.",anyCond:"هر وضعیت",condNew:"نو",condUsed:"کارکرده",cityPh:"شهر",minPh:"کمترین قیمت",maxPh:"بیشترین قیمت",sellTitle:"فروش یک محصول",fTitle:"نام محصول",fCategory:"دسته",fPrice:"قیمت",fCurrency:"ارز",fCondition:"وضعیت",fQty:"تعداد در انبار",fCity:"شهر",fWhatsapp:"شماره واتساپ شما",fDiscount:"تخفیف % (اختیاری)",fPhoto:"عکس",photoHint:"عکس شما به‌صورت خودکار کوچک می‌شود — هر عکسی کار می‌کند.",fDesc:"توضیحات",publish:"انتشار محصول",sellFeeNote:"وقتی محصول‌تان فروخته شود، فروشگاه ۱۰٪ کارمزد می‌گیرد و شما ۹۰٪ دریافت می‌کنید — در هر سفارش روشن نشان داده می‌شود.",moreOptions:"گزینه‌های بیشتر",addPhoto:"افزودن عکس",feedsLead:"فروشندگان به‌روزرسانی می‌گذارند و آگهی پیوست می‌کنند؛ خریداران نیازشان را پست می‌کنند.",postWrite:"یک پست بنویسید",postAttach:"یکی از محصولات خود را پیوست کنید (اختیاری)",none:"هیچ‌کدام",postBtn:"انتشار",createPost:"ایجاد پست",createTitle:"ایجاد",backToFeeds:"بازگشت به پست‌ها",wants:"درخواست‌های «به این نیاز دارم»",wantsLead:"به فروشندگان بگویید چه می‌گردید — فروشندگان زیر درخواست‌تان پاسخ می‌دهند.",wantTitle:"به چه نیاز دارید؟",wantBudget:"بودجه (اختیاری)",wantBtn:"انتشار درخواست",profilesLead:"هر فروشنده و خریدار با پروفایل عمومی. یکی را بزنید تا محصولات و پست‌هایش را ببینید.",profPh:"بر اساس نام، نام کاربری یا شهر جستجو کنید…",deliveryLead:"فقط پیک‌های تأییدشده. مستقیم با پیک تماس بگیرید؛ برای همان شهر، پیک شهر خود را انتخاب کنید.",trackTitle:"تحویل خود را پیگیری کنید",trackText:"وضعیت سفارش شما — در انتظار، پذیرفته، در حال آماده‌سازی، ارسال‌شده، تحویل‌شده — همیشه در بخش سفارش‌ها به‌روز است.",goOrders:"رفتن به سفارش‌های من",shipEst:"برآورد هزینه ارسال",shipEstText:"ارسال پیش از فرستادن بین خریدار، فروشنده و پیک توافق می‌شود — فروشگاه هرگز هزینه پنهان اضافه نمی‌کند. تحویل در همان شهر معمولاً ارزان‌ترین است؛ اول قیمت دقیق را از پیک بپرسید.",courierReg:"ثبت‌نام به‌عنوان پیک",courierRegText:"پیک‌ها خودشان ثبت‌نام می‌کنند. مالک هر ثبت‌نام را بررسی می‌کند — فقط تأییدشده‌ها بالا دیده می‌شوند.",cCompany:"نام شرکت",cName:"نام شما",cPhone:"تلفن",cWhatsapp:"شماره واتساپ",cVehicle:"وسیله نقلیه",cRegions:"مناطقی که پوشش می‌دهید",courierSubmit:"ارسال برای تأیید",messagesLead:"گفتگوهای شما با فروشندگان، خریداران و پیک‌ها — در داخل فروشگاه نگه داشته می‌شود.",ordersLead:"پرداخت نقدی هنگام تحویل یا HesabPay (مستقیم به فروشنده). کارمزد ۱۰٪ و سهم ۹۰٪ فروشنده در هر سفارش نشان داده می‌شود.",msgSeller:"پیام به فروشنده",msgBuyer:"پیام به خریدار",findCourier:"پیک پیدا کنید",deliveryStepsTitle:"تحویل چگونه انجام می‌شود؟",deliveryStep1:"با فروشنده تماس بگیرید",deliveryStep2:"زمان تحویل را با فروشنده یا پیک توافق کنید",deliveryStep3:"هنگام تحویل نقد پرداخت کنید",showAllCouriers:"همه پیک‌ها را نشان بده",couriersInCity:"پیک‌ها در شهر سفارش شما —",myBuys:"خریدهای من",mySales:"فروش‌های من",email:"ایمیل",password:"رمز عبور",forgot:"رمز را فراموش کرده‌اید؟",signUp:"ساخت حساب",fullName:"نام کامل",signupNote:"پس از ساخت حساب، پروفایل زیر را کامل کنید (نام، تلفن/واتساپ، شهر) — فروشندگان باید پیش از آگهی آن را کامل کنند.",myProfile:"پروفایل من",username:"نام کاربری",phone:"تلفن",country:"کشور",avatar:"عکس پروفایل",bio:"درباره من",saveProfile:"ذخیره پروفایل",myProducts:"محصولات من",myFavs:"فهرست علاقه‌مندی‌ها",rewards:"پاداش و امتیاز",pointsTotal:"امتیازهای من",pointsValue:"ارزش (افغانی)",payoutMin:"حداقل برداشت (افغانی)",rewardsNote:"امتیاز از فعالیت در فروشگاه و تبلیغات پاداشی می‌آید وقتی شبکه تبلیغات وصل شود. ۱ امتیاز = ۵ افغانی. از ۵۰۰ افغانی برداشت کنید.",payoutMethod:"چطور برای‌تان بفرستیم؟ (نام / شماره)",payoutBtn:"درخواست برداشت",notifs:"اعلان‌ها",supportTitle:"پشتیبانی",supportText:"به مالک فروشگاه پیام بفرستید. مالک شخصاً در داخل فروشگاه پاسخ می‌دهد — اینجا پاسخ خودکار نیست. تلفن / واتساپ پشتیبانی: 0795238691 · rahmatullahe583@gmail.com",supportWrite:"پیام شما",supportSend:"ارسال به پشتیبانی",supportSent:"پیام شما فرستاده شد — مالک به‌زودی پاسخ می‌دهد.",sponsored:"آگهی اسپانسری",sponsoredText:"محصول خود را در بالای فروشگاه ویژه کنید. هزینه اسپانسر:",sponProduct:"محصول خود را انتخاب کنید",sponBtn:"درخواست اسپانسر",legal:"شرایط، حریم خصوصی و پرسش‌ها",inStock:"موجود",outStock:"تمام شده",onlyLeft:"فقط {n} مانده",orderBtn:"سفارش دهید",addCart:"افزودن به سبد",chatSeller:"چت با فروشنده",seller:"فروشنده",verified:"تأییدشده",feeLine:"کارمزد فروشگاه (۱۰٪)",sellerGets:"فروشنده دریافت می‌کند",total:"مجموع",codNote:"پرداخت نقدی هنگام تحویل، یا مستقیماً در اپ HesabPay به فروشنده بپردازید — فروشگاه هرگز پول شما را نگه نمی‌دارد.",payMethod:"روش پرداخت",payCod:"پرداخت نقدی هنگام تحویل",payHesabPay:"HesabPay",payHesabNote:"پول را مستقیماً در اپ HesabPay به فروشنده بپردازید — فروشگاه هرگز پول شما را نگه نمی‌دارد.",payStatus:"پرداخت",pay_unpaid:"پرداخت نشده",pay_paid_pending:"پرداخت شده — در انتظار تأیید",pay_paid:"پرداخت شده",iPaidHesabPay:"من از طریق HesabPay پرداخت کردم",confirmHesabPay:"دریافت پرداخت را تأیید کنید",hesabPayNumber:"شماره HesabPay",hesabPayHint:"خریداران در اپ HesabPay به این شماره به شما پرداخت می‌کنند. اختیاری است.",hesabPayNoNumber:"فروشنده هنوز شماره HesabPay تعیین نکرده است — پیش از پرداخت، در چت از او بخواهید شماره HesabPay خود را تأیید کند.",hesabPayTo:"از طریق HesabPay بپردازید به:",checkout:"تکمیل سفارش",yourName:"نام شما",address:"آدرس",note:"یادداشت (اختیاری)",placeOrder:"ثبت سفارش",qty:"تعداد",emptyCart:"سبد شما خالی است.",orderOk:"سفارش ثبت شد! فروشنده آن را تأیید می‌کند. در سفارش‌ها می‌توانید دنبالش کنید.",needLogin:"اول وارد شوید.",needProfile:"اول پروفایل خود را کامل کنید (نام، تلفن/واتساپ، شهر) — بدون پروفایل کامل هیچ‌کس نمی‌تواند محصول بگذارد.",profileSaved:"پروفایل ذخیره شد.",checkEmail:"ایمیل خود را بررسی کنید — پیوند ورود / رمز را فرستادیم.",resetSent:"ایمیل خود را بررسی کنید — پیوند بازنشانی رمز را برای‌تان فرستادیم. پیوند را در همین تلفن باز کنید و رمز جدید تنظیم کنید.",setNewTitle:"رمز جدید تنظیم کنید",newPass:"رمز جدید",confirmPass:"تأیید رمز",setNewBtn:"ذخیره رمز جدید",passUpdated:"رمز شما تغییر کرد. حالا می‌توانید با رمز جدید وارد شوید.",passMismatch:"دو رمز با هم مطابقت ندارند.",welcome:"خوش آمدید!",removed:"حذف شد",paused:"متوقف",active:"فعال",pause:"توقف",activate:"فعال‌کردن",remove:"حذف",like:"پسند",comment:"نظر",comments:"نظرات",writeComment:"نظر بنویسید…",send:"ارسال",answer:"پاسخ",answers:"پاسخ‌ها",writeAnswer:"پاسخ خود را بنویسید…",report:"گزارش",reported:"ممنون — گزارش شما به مالک فرستاده شد.",block:"مسدودکردن",blocked:"کاربر مسدود شد.",reviews:"نظرات",noReviews:"هنوز نظری نیست.",writeReview:"نظر بنویسید",reviewBtn:"ارسال نظر",cancelOrder:"لغو سفارش",returnBtn:"درخواست بازگشت",returnReason:"دلیل را بنویسید…",status:"وضعیت",st_pending:"در انتظار",st_accepted:"پذیرفته",st_preparing:"در حال آماده‌سازی",st_shipped:"ارسال‌شده",st_delivered:"تحویل‌شده",st_cancelled:"لغوشده",accept:"پذیرفتن",ship:"ارسال",deliver:"تحویل",prepare:"آماده‌سازی",noOrders:"هنوز سفارشی نیست.",noConvs:"هنوز گفتگویی نیست. از صفحه یک محصول با فروشنده شروع کنید.",typeMsg:"پیام بنویسید…",noProducts:"محصولی یافت نشد.",results:"نتیجه",pointsEarned:"امتیاز",payoutSent:"درخواست برداشت فرستاده شد. مالک بررسی می‌کند.",notEnough:"امتیاز شما هنوز به ۵۰۰ افغانی نرسیده است.",threadOpen:"باز",ownerReplies:"پاسخ‌های مالک اینجا دیده می‌شود.",courierSent:"ممنون! ثبت‌نام شما در انتظار تأیید است.",postOk:"پست منتشر شد.",postPhotos:"عکس‌ها (تا ۳ عدد)",postVideo:"ویدیو (اختیاری، حداکثر ۱۶ مگابایت)",postTags:"محصولات خود را برچسب بزنید (تا ۳ عدد)",photoMax6:"تا ۶ عکس",videoTooBig:"ویدیو خیلی بزرگ است — حداکثر ۱۶ مگابایت",tagMax3:"تا ۳ محصول می‌توانید برچسب بزنید",adminReports:"گزارش‌ها",adminDisputes:"اختلاف‌ها و بازگشت‌ها",adminSupport:"پشتیبانی",adminResolve:"حل شد",adminDismiss:"رد کردن",adminApprove:"تأیید کردن",adminNoReports:"گزارشی نیست.",adminNoDisputes:"اختلافی نیست.",adminNoSupport:"سؤالی برای پشتیبانی نیست.",adminNoVerify:"درخواستی برای تأیید نیست.",adminReply:"پاسخ",adminReplyPh:"پاسخ بنویسید…",wantOk:"درخواست منتشر شد.",productOk:"محصول منتشر شد و حالا در فروشگاه است!",uploading:"در حال آپلود عکس…",photoFail:"آپلود عکس ناموفق بود — دوباره تلاش کنید.",footerLine:"محصولات واقعی از فروشندگان واقعی در ۱۰ کشور. پرداخت نقدی هنگام تحویل، یا مستقیماً از طریق HesabPay به فروشنده — فروشگاه هرگز پرداخت آنلاین نمی‌گیرد.",approx:"تقریباً",from:"از",viewProduct:"دیدن محصول",buyNow:"همین حالا بخرید",favAdd:"افزودن به علاقه‌مندی‌ها",sponsoredFee:"هزینه اسپانسر",noCouriers:"هنوز پیک تأییدشده‌ای نیست — اولین نفر ثبت‌نام کنید.",noProfiles:"پروفایلی یافت نشد.",productsOf:"محصولات",postsOf:"پست‌ها",memberSince:"عضو از",lowStock:"کم مانده",installApp:"نصب اپ",updateMsg:"نسخهٔ جدید اپ موجود است — لطفاً به‌روزرسانی کنید.",updateBtn:"به‌روزرسانی",installSteps:"منوی مرورگر (⋮) ← «افزودن به صفحهٔ اصلی» — اپ رایگان روی تلفن شما می‌آید.",sellYours:"محصول خود را بفروشید",needSomething:"من چیزی می‌خواهم",filters:"فیلترها",clearFilters:"پاک کردن همه",applyFilters:"اعمال فیلترها",shopNow:"همین حالا بخرید",featuredToday:"ویژه امروز",feedsShort:"فید",sellShort:"فروش",admin:"مدیر",adminLead:"فقط مالک این بخش را می‌بیند و استفاده می‌کند — هیچ‌کس دیگر آن را نمی‌بیند.",adminOverview:"خلاصه",adminUsers:"کاربران",adminProducts:"محصولات",adminOrders:"سفارش‌ها",adminCouriers:"پیک‌ها",adminSettings:"تنظیمات",adminSearch:"بر اساس نام، تلفن یا شهر جستجو کنید…",adminSuspend:"تعلیق",adminReactivate:"فعال‌کردن دوباره",adminVerify:"تأیید",adminUnverify:"لغو تأیید",adminRestore:"بازگرداندن",adminReject:"رد کردن",adminSave:"ذخیره",adminSaved:"ذخیره شد.",adminDenied:"فقط مالک به این بخش دسترسی دارد.",adminTotalUsers:"کل کاربران",adminTotalProducts:"کل محصولات",adminTotalOrders:"کل سفارش‌ها",adminPendingCouriers:"پیک‌های در انتظار",adminCommissionEarned:"کارمزد به‌دست‌آمده",adminRole:"نقش",adminBuyer:"خریدار",adminValue:"مقدار",adminKey:"کلید",adminYou:"شما",adminSuspended:"تعلیق‌شده",adminConfirmSuspend:"این کاربر تعلیق شود؟",adminConfirmRemove:"این محصول حذف شود؟",adminAuditNote:"هر تغییر در گزارش حسابرسی ثبت می‌شود.",adminNoUsers:"کاربری یافت نشد.",adminNoOrders2:"سفارشی یافت نشد.",adminNoCouriers2:"پیکی یافت نشد.",adminNoProducts2:"محصولی یافت نشد.",adminTazkira:"تذکره",adminYes:"بله",adminNo:"خیر",adminProductsCount:"محصول",adminOrdersCount:"سفارش",follow:"دنبال‌کردن",unfollow:"لغو دنبال‌کردن",followers:"دنبال‌کنندگان",following:"دنبال‌شده‌ها",totalLikes:"مجموع پسندها",message:"پیام",shareProfile:"اشتراک پروفایل",profileCopied:"پیوند کپی شد — هرجا به اشتراک بگذارید.",editProfile:"ویرایش پروفایل",viewProfile:"مشاهده پروفایل",coverPhoto:"عکس کاور",cancel:"لغوه",backToProfile:"بازگشت به پروفایل",backToMessages:"بازگشت به پیام‌ها",chatEmpty:"هنوز پیامی نیست — سلام کنید!",editProfileLead:"عکس، کاور، نام و معلومات خود را تغییر دهید.",tabPosts:"پست‌ها",tabProducts:"محصولات",tabVideos:"ویدیوها",tabShowcase:"ویترین",tabAbout:"درباره",noVideos:"هنوز ویدیویی نیست.",noPosts:"هنوز پستی نیست.",noWants:"هنوز درخواستی نیست.",sharePost:"اشتراک",followSoon:"الان دنبال‌کردن نشد — دوباره تلاش کنید.",cantMessage:"هنوز نمی‌توانید به این فروشنده پیام بدهید.",viewShowcase:"دیدن ویترین",relatedProducts:"محصولات مرتبط",couponCode:"کد تخفیف",applyCoupon:"اعمال",couponApplied:"تخفیف اعمال شد!",couponInvalid:"این کد معتبر نیست.",couponExpired:"این کد منقضی شده است.",couponsSoon:"الان کد بررسی نشد — دوباره تلاش کنید.",sellerDashNote:"فروش و بازدیدهای شما — از سفارش‌های‌تان به‌روز می‌شود.",totalRevenue:"مجموع درآمد",totalViews:"مجموع بازدیدها",trackOrder:"پیگیری سفارش",adminSellers:"فروشندگان",adminSellersLead:"فروشندگان با پروفایل کامل که هنوز تأیید نشده‌اند. برای تأیید «تأیید» را بزنید.",adminNoSellers:"فروشنده‌ای در انتظار نیست.",adminVerifyQ:"تأیید",adminVerifyLead:"اول فروشندگان با تذکره ثبت‌شده، بعد بقیه.",adminVerifyNoTazkira:"بدون تذکره",adminPromos:"تبلیغات",adminCoupons:"تخفیف‌ها",adminCouponsSoon:"تخفیف‌ها بار نشدند — دوباره تلاش کنید.",adminCouponCreate:"ساخت تخفیف",adminNoSpon:"درخواستی برای اسپانسر نیست.",savePost:"ذخیره",savedPost:"ذخیره شد",savedPosts:"پست‌های ذخیره‌شده",noSavedPosts:"هنوز پست ذخیره‌شده‌ای نیست.",adminNoCoupons:"هنوز تخفیفی نیست.",saveFailed:"الان ذخیره نشد — دوباره تلاش کنید.",voiceMsg:"🎤 پیام صوتی",chatPhoto:"📷 عکس",chatVideo:"🎬 ویدیو",voiceRec:"در حال ضبط…",voiceCancel:"لغو",voiceNoMic:"میکروفون در دسترس نیست",voiceFail:"پیام صوتی ارسال نشد",share:"اشتراک",copyLink:"کپی پیوند",linkCopied:"پیوند کپی شد",shareVia:"اشتراک از طریق",prodVideo:"ویدیو (اختیاری، تا ۱۶ مگابایت)",videoPending:"محصول ذخیره شد، اما ویدیو هنوز وصل نشد — به‌روزرسانی فروشگاه در انتظار است",searchResults:"نتایج جستجو",seeAllResults:"مشاهده همه نتایج",resultsFor:"نتایج برای",backToShop:"بازگشت به فروشگاه",watch:"تماشا",watchEmpty:"هنوز محصولی برای تماشا نیست.",settings:"تنظیمات",appearance:"ظاهر",appearanceSub:"تم، زبان، اندازهٔ متن",themeLabel:"تم",themeLight:"روشن",themeDark:"تیره",themeSystem:"سیستم",language:"زبان",textSize:"اندازهٔ متن",textSmall:"کوچک",textMedium:"متوسط",textLarge:"بزرگ",menuBar:"منوی پایین",menuBarNote:"کدام دکمه‌ها نمایش داده شوند و به چه ترتیب",menuBarAlways:"همیشه نمایش داده می‌شود",menuShow:"نمایش",menuHide:"پنهان کردن",notifOrders:"سفارش‌های جدید",notifMessages:"پیام‌های جدید",notifProducts:"محصولات جدید",notifsSub:"کدام اعلان‌ها را دریافت می‌کنید",accountSec:"حساب و امنیت",accountSub:"پروفایل، رمز عبور، HesabPay",changePassword:"تغییر رمز عبور",newPassword:"رمز عبور جدید",confirmPassword:"تأیید رمز عبور",passwordChanged:"رمز عبور تغییر کرد",passwordMismatch:"رمزهای عبور مطابقت ندارند",passwordShort:"رمز عبور باید حداقل ۶ کاراکتر باشد",myThings:"چیزهای من",mythingsSub:"محصولات، سفارش‌ها، علاقه‌مندی‌ها",supportChat:"چت پشتیبانی",supportDirect:"پیام مستقیم",supportOptions:"به هر روشی که می‌خواهید با تیم پشتیبانی تماس بگیرید — یا پیام مستقیم زیر را بفرستید.",supportSub:"کمک و تماس",aboutApp:"دربارهٔ برنامه",aboutSub:"نسخه، شرایط، حریم خصوصی",version:"نسخه",privacy:"حریم خصوصی",shareApp:"اشتراک برنامه",back:"بازگشت"}
 };
 var LEGAL = {
 ps:{termsT:"د کارولو شرایط",terms:"۱) دا دوکان رښتیني پلورونکي له رښتینو پېرودونکو سره نښلوي. ټولې تادیې د سپارلو پر وخت نغدې دي، یا د HesabPay له لارې مستقیم پلورونکي ته ورکول کېږي — دوکان هېڅکله پیسې نه نیسي. ۲) پلورونکي د خپلو اعلانونو د سموالي مسؤل دي. ۳) دوکان له هر پلورل شوي امر څخه ۱۰٪ فیس اخلي؛ پلورونکی ۹۰٪ ترلاسه کوي. ۴) جعلي اعلانونه، دوکه او سپکاوی منع دي او د اکاونټ د بندېدو لامل کېږي. ۵) مالک کولای شي هر اعلان یا اکاونټ چې دا شرایط مات کړي لرې کړي.",privT:"محرمیت",priv:"موږ یوازې هغه معلومات ساتو چې تاسو یې راکوئ: نوم، ایمیل، تلیفون/واټساپ، ښار او ستاسو اعلانونه، امرونه او پیغامونه. ستاسو ایمیل هېڅکله نورو کاروونکو ته نه ښودل کېږي. د پلورونکي د واټساپ شمېره یوازې په خپلو محصولاتو کې ښکاري ځکه پېرودونکي باید ورسره اړیکه ونیسي. موږ ستاسو معلومات نه پلورو.",sellT:"د پلورونکي موافقه",sell:"د محصول خپرولو سره تاسو موافقه کوئ چې: محصول رښتینی دی او عکس یې هماغه محصول ښيي؛ بیه او ذخیره سمه ده؛ تاسو بشپړ پروفایل لرئ؛ تاسو ۱۰٪ فیس منئ؛ او تاسو به امرونه په وخت ځواب کړئ او وسپارئ. جعلي یا کاپي شوي اعلانونه به لرې شي.",faqT:"ډېرې پوښتنې",faq:"پوښتنه: څنګه واخلم؟ ځواب: محصول پرانیزئ، «امر وکړئ» وټېپ کړئ، خپل معلومات ډک کړئ — پیسې د سپارلو پر وخت ورکړئ. پوښتنه: څنګه وپلورم؟ ځواب: اکاونټ جوړ کړئ، پروفایل بشپړ کړئ، بیا په بازار کې محصول خپور کړئ. پوښتنه: دوکان څومره فیس اخلي؟ ځواب: د هر امر ۱۰٪؛ پلورونکی ۹۰٪ ترلاسه کوي. پوښتنه: ایا آنلاین تادیه شته؟ ځواب: نه — هېڅ تادیه د دوکان له لارې نه کېږي؛ پیسې د سپارلو پر وخت ورکړئ، یا د HesabPay په اپ کې مستقیم پلورونکي ته ورکړئ. پوښتنه: څنګه نمبرې وایستم؟ ځواب: کله چې ستاسو نمبرې ۵۰۰ افغانیو ته ورسېږي، په اکاونټ کې د ایستلو غوښتنه وکړئ.",searchResults:"د لټون پایلې",seeAllResults:"ټولې پایلې وګورئ",resultsFor:"پایلې د",backToShop:"دوکان ته بېرته"},
@@ -1284,6 +1442,8 @@ function applyLang(){
   var ph = document.querySelectorAll("[data-i18n-ph]");
   for (var j=0;j<ph.length;j++) ph[j].setAttribute("placeholder", t(ph[j].getAttribute("data-i18n-ph")));
   var ls = $("langSel"); if (ls) ls.value = lang;
+  var sl2 = $("stLangSel"); if (sl2) sl2.value = lang;
+  if ($("stMenuRows")) renderMenuRows();
   buildNav(); fillCatSelects(); renderLegal(); renderAll(); if (curView === "search") renderSearch(); renderAuthUI();
 }
 function setLang(l){ lang = l; try { localStorage.setItem("esc_lang", l); } catch(e){} applyLang(); }
@@ -1310,7 +1470,7 @@ function barLabel(s){ if (s === "feeds") return t("feedsShort"); if (s === "sell
 function barTarget(s){ return s === "sell" ? "marketplace" : s; }
 function barActive(s){
   if (s === "shop") return curView === "shop";
-  if (s === "marketplace") return curView === "marketplace";
+  if (s === "marketplace") return curView === "marketplace" || curView === "mkfilters";
   if (s === "feeds") return curView === "feeds" || curView === "createpost";
   if (s === "profiles") return curView === "profiles" || curView === "editprofile";
   if (s === "messages") return curView === "messages" || curView === "chat";
@@ -1319,16 +1479,168 @@ function barActive(s){
   if (s === "sell") return false;
   return curView === s;
 }
+/* ---- Settings hub (Deploy 11): theme, menu bar, notifications, account,
+   my things, support, about. Each section is its own view (view-set-*),
+   reached from the hub (view-settings) in the user's own profile. ---- */
+function getMenuPref(){
+  var d = { hidden: {}, order: BAR_TABS.slice() };
+  try { var raw = localStorage.getItem("esc_menu"); if (raw) { var p = JSON.parse(raw);
+    if (p.hidden && typeof p.hidden === "object") d.hidden = p.hidden;
+    if (Array.isArray(p.order)) { d.order = p.order.filter(function(x){ return BAR_TABS.indexOf(x) >= 0; }); BAR_TABS.forEach(function(x){ if (d.order.indexOf(x) < 0) d.order.push(x); }); }
+  } } catch(e){}
+  delete d.hidden.shop; /* Shop (home) can never be hidden */
+  return d;
+}
+function saveMenuPref(p){ try { localStorage.setItem("esc_menu", JSON.stringify(p)); } catch(e){} }
+function visibleTabs(){ var p = getMenuPref(); return p.order.filter(function(x){ return !p.hidden[x]; }); }
+function renderMenuRows(){
+  var box = $("stMenuRows"); if (!box) return;
+  var p = getMenuPref();
+  box.innerHTML = p.order.map(function(x, i){
+    var dis = (x === "shop");
+    return '<div class="st-row" style="cursor:default"><span class="st-ic">' + (BAR_ICONS[x] || "•") + '</span><span class="grow"><b>' + esc(barLabel(x)) + '</b>' + (dis ? '<small>' + esc(t("menuBarAlways")) + '</small>' : '') + '</span>'
+      + (dis ? '<span style="color:var(--muted);font-size:12px">✓</span>' : '<button class="btn btn-ghost btn-sm" data-menu-toggle="' + x + '">' + esc(t(p.hidden[x] ? "menuShow" : "menuHide")) + '</button>')
+      + '<button class="btn btn-ghost btn-sm" data-menu-move="' + x + '|-1"' + (i === 0 ? ' disabled' : '') + '>↑</button>'
+      + '<button class="btn btn-ghost btn-sm" data-menu-move="' + x + '|1"' + (i === p.order.length - 1 ? ' disabled' : '') + '>↓</button></div>';
+  }).join("");
+}
+function applyMenuPref(){ buildNav(); }
+function getNotifPref(){
+  var d = { orders: true, messages: true, products: true };
+  try { var raw = localStorage.getItem("esc_notif"); if (raw) { var p = JSON.parse(raw); ["orders","messages","products"].forEach(function(k){ if (typeof p[k] === "boolean") d[k] = p[k]; }); } } catch(e){}
+  return d;
+}
+function saveNotifPref(p){ try { localStorage.setItem("esc_notif", JSON.stringify(p)); } catch(e){} }
+/* Notifications carry no type field, so the category is guessed from the
+   title/body words; anything unrecognised always shows. */
+function notifCat(n){
+  var str = ((n.title || "") + " " + (n.body || "")).toLowerCase();
+  if (/order|سفارش|آرډر/.test(str)) return "orders";
+  if (/message|chat|پیغام|پیام/.test(str)) return "messages";
+  if (/product|listing|محصول/.test(str)) return "products";
+  return "";
+}
+function syncNotifToggles(){
+  var p = getNotifPref();
+  var o = $("stNotifOrders"), m = $("stNotifMessages"), pr = $("stNotifProducts");
+  if (o) o.checked = !!p.orders; if (m) m.checked = !!p.messages; if (pr) pr.checked = !!p.products;
+}
+/* One shared support component: the same node lives in the account view by
+   default and moves into the Settings support page while it is open. */
+function mountSupport(target){
+  var n = $("supportShared"); if (n && target && n.parentNode !== target) target.appendChild(n);
+}
+/* Theme: the picker lives on the Appearance settings page (view-set-appearance);
+   "system" means no stored preference — the OS choice is used. The actual
+   switch is the page's own __applyTheme (esc_theme in localStorage). */
+function setTheme(mode){
+  try { if (mode) localStorage.setItem("esc_theme", mode); else localStorage.removeItem("esc_theme"); } catch(e){}
+  if (window.__applyTheme) window.__applyTheme(mode || null);
+  paintThemeBtns();
+}
+function paintThemeBtns(){
+  var cur = "system"; try { cur = localStorage.getItem("esc_theme") || "system"; } catch(e){}
+  var btns = document.querySelectorAll('#view-set-appearance [data-theme-pick]');
+  for (var i=0;i<btns.length;i++){ var b = btns[i]; var pk = b.getAttribute("data-theme-pick") || ""; b.className = "btn btn-sm " + ((pk === cur || (pk === "" && cur === "system")) ? "btn-brand" : "btn-ghost"); }
+}
+function applyTextSize(size){
+  var z = size === "small" ? 0.92 : size === "large" ? 1.12 : 1;
+  try { localStorage.setItem("esc_textsize", size); } catch(e){}
+  document.body.style.zoom = z === 1 ? "" : String(z);
+  paintTextSizeBtns();
+}
+function paintTextSizeBtns(){
+  var cur = "medium"; try { cur = localStorage.getItem("esc_textsize") || "medium"; } catch(e){}
+  var btns = document.querySelectorAll('#view-set-appearance [data-textsize]');
+  for (var i=0;i<btns.length;i++){ var b = btns[i]; b.className = "btn btn-sm " + (b.getAttribute("data-textsize") === cur ? "btn-brand" : "btn-ghost"); }
+}
+function renderMyProfileBtn(){
+  var b = $("profMyBtn"); if (!b) return;
+  var show = !!(me && myProfile && myProfile.id);
+  b.classList.toggle("hidden", !show);
+  if (!show) return;
+  var nm = $("profMyName"); if (nm) nm.textContent = (myProfile && myProfile.name) || t("myProfile");
+  var av = $("profMyAv"); if (av) { if (myProfile && myProfile.avatar_url) { av.innerHTML = '<img src="' + esc(myProfile.avatar_url) + '" style="width:100%;height:100%;object-fit:cover;border-radius:12px" alt="">'; } else { av.textContent = ((myProfile && myProfile.name) || "A").charAt(0); } }
+}
+function renderSetAccount(){
+  var el = $("stHesabVal"); if (!el) return;
+  var v = (myProfile && myProfile.hesabpay_number) || "";
+  el.textContent = v || "—";
+}
+function shareApp(){
+  var url = location.origin + location.pathname;
+  if (navigator.share) { navigator.share({ title: t("brand"), text: t("brand"), url: url }).catch(function(){}); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(function(){ toast(t("linkCopied")); }).catch(function(){ toast(url); }); return; }
+  toast(url);
+}
+function bindSettings(){
+  var rows = document.querySelectorAll("[data-st]");
+  for (var i=0;i<rows.length;i++){ (function(el){ el.addEventListener("click", function(){ goto("set-" + el.getAttribute("data-st")); }); })(rows[i]); }
+  var backs = document.querySelectorAll("[data-st-back]");
+  for (var j=0;j<backs.length;j++){ backs[j].addEventListener("click", function(){ if (window.history.length > 1) history.back(); else goto("settings", { push: false }); }); }
+  var sb2 = $("stBack"); if (sb2) sb2.addEventListener("click", function(){ if (window.history.length > 1) history.back(); else goto("shop", { push: false }); });
+  var tps = document.querySelectorAll('#view-set-appearance [data-theme-pick]');
+  for (var k=0;k<tps.length;k++){ (function(el){ el.addEventListener("click", function(){ setTheme(el.getAttribute("data-theme-pick") || ""); }); })(tps[k]); }
+  var sl = $("stLangSel"); if (sl) sl.addEventListener("change", function(){ setLang(sl.value); });
+  var tss = document.querySelectorAll('#view-set-appearance [data-textsize]');
+  for (var m=0;m<tss.length;m++){ (function(el){ el.addEventListener("click", function(){ applyTextSize(el.getAttribute("data-textsize")); }); })(tss[m]); }
+  var mr = $("stMenuRows");
+  if (mr) mr.addEventListener("click", function(e){
+    var tg = e.target.closest("[data-menu-toggle]");
+    if (tg) { var p = getMenuPref(); var k = tg.getAttribute("data-menu-toggle"); if (k === "shop") return; p.hidden[k] = !p.hidden[k]; saveMenuPref(p); renderMenuRows(); applyMenuPref(); return; }
+    var mv = e.target.closest("[data-menu-move]");
+    if (mv) { var parts = mv.getAttribute("data-menu-move").split("|"); var k2 = parts[0], d = parseInt(parts[1], 10); var p2 = getMenuPref(); var ix = p2.order.indexOf(k2); var jx = ix + d; if (ix < 0 || jx < 0 || jx >= p2.order.length) return; p2.order.splice(ix, 1); p2.order.splice(jx, 0, k2); saveMenuPref(p2); renderMenuRows(); applyMenuPref(); }
+  });
+  [["stNotifOrders","orders"],["stNotifMessages","messages"],["stNotifProducts","products"]].forEach(function(pair){
+    var cb = $(pair[0]); if (!cb) return;
+    cb.addEventListener("change", function(){ var p = getNotifPref(); p[pair[1]] = !!cb.checked; saveNotifPref(p); loadNotifs(); });
+  });
+  var pf = $("stPassForm");
+  if (pf) pf.addEventListener("submit", async function(e){
+    e.preventDefault();
+    var p1 = $("stPass1").value, p2 = $("stPass2").value, mm = $("stPassMsg");
+    if (!sb || !me) { if (mm) mm.innerHTML = '<div class="err">' + esc(t("needLogin")) + '</div>'; return; }
+    if (p1.length < 6) { if (mm) mm.innerHTML = '<div class="err">' + esc(t("passwordShort")) + '</div>'; return; }
+    if (p1 !== p2) { if (mm) mm.innerHTML = '<div class="err">' + esc(t("passwordMismatch")) + '</div>'; return; }
+    var r = await sb.auth.updateUser({ password: p1 });
+    if (mm) mm.innerHTML = r.error ? '<div class="err">' + esc(r.error.message) + '</div>' : '<div class="ok">' + esc(t("passwordChanged")) + '</div>';
+    if (!r.error) pf.reset();
+  });
+  var ep = $("stEditProfile"); if (ep) ep.addEventListener("click", function(){ openEditProfile(); });
+  var hr = $("stHesabRow"); if (hr) hr.addEventListener("click", function(){ openEditProfile(); });
+  var so2 = $("stSignOut"); if (so2) so2.addEventListener("click", async function(){ await sb.auth.signOut(); me = null; myProfile = null; refreshMe(); });
+  var mts = document.querySelectorAll("[data-mythings]");
+  for (var n=0;n<mts.length;n++){ (function(el){ el.addEventListener("click", function(){
+    var k = el.getAttribute("data-mythings");
+    if (k === "products") { if (me && myProfile) showProfile(myProfile.id, { tab: "products" }); else goto("account"); }
+    else if (k === "orders") goto("orders");
+    else if (k === "wishlist") { goto("account"); setTimeout(function(){ var g = $("favGrid"); if (g) g.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); }
+    else if (k === "saved") { goto("account"); setTimeout(function(){ var g2 = $("savedGrid"); if (g2) g2.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); }
+  }); })(mts[n]); }
+  var tm = $("stTerms"); if (tm) tm.addEventListener("click", function(){ goto("account"); setTimeout(function(){ var g = $("legalBox"); if (g) g.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); });
+  var sa = $("stShareApp"); if (sa) sa.addEventListener("click", function(){ shareApp(); });
+  var sd = $("supDirectBtn"); if (sd) sd.addEventListener("click", function(){ var b = $("supBody"); if (b) { b.focus(); b.scrollIntoView({ behavior: "smooth", block: "center" }); } });
+  var mb = $("profMyBtn"); if (mb) mb.addEventListener("click", function(){ if (me && myProfile) showProfile(myProfile.id); });
+}
+
 function buildNav(){
-  var tabs = BAR_TABS.slice();
+  var tabs = visibleTabs();
   if (isAdminUser() && tabs.indexOf("admin") === -1) tabs.push("admin");
   $("mobilebar").innerHTML = '<div class="mobilebar-in">' + tabs.map(function(s){
     var badge = s === "messages" ? '<span class="cnt hidden" id="msgCntBar"></span>' : '';
-    return '<button data-nav="' + barTarget(s) + '" class="' + (barActive(s) ? "active" : "") + (s === "sell" ? " sell" : "") + '"><span class="ic">' + BAR_ICONS[s] + badge + '</span><span class="lb">' + barLabel(s) + '</span></button>';
+    if (s === "sell") return '<button data-create-sheet class="sell"><span class="ic">' + BAR_ICONS[s] + '</span><span class="lb">' + barLabel(s) + '</span></button>'; /* raised + opens the create sheet */
+    return '<button data-nav="' + barTarget(s) + '" class="' + (barActive(s) ? "active" : "") + '"><span class="ic">' + BAR_ICONS[s] + badge + '</span><span class="lb">' + barLabel(s) + '</span></button>';
   }).join("") + '</div>';
 }
 function pushNavState(state){ try { history.pushState(state, ""); } catch(e){} }
-function hideProfDetail(){ var d = $("profDetail"); if (d) { d.classList.add("hidden"); d.innerHTML = ""; } }
+function hideProfDetail(){ var d = $("profDetail"); if (d) { d.classList.add("hidden"); d.innerHTML = ""; } var lw = $("profListWrap"); if (lw) lw.classList.remove("hidden"); }
+/* "Member since" — the join date is missing for some older profiles; never
+   print "Invalid". Returns "" when the date is missing or unparsable. */
+function safeDateStr(d){ var dt = d ? new Date(d) : null; return (dt && !isNaN(dt.getTime())) ? dt.toLocaleDateString() : ""; }
+function memberSinceText(p){
+  var ds = safeDateStr(p && p.created_at);
+  return ds ? esc(t("memberSince")) + " " + ds : "";
+}
 /* Back-button support: every section switch and every modal pushes one history
    entry, so the phone back button walks back through pages/modals instead of
    leaving the site. popstate re-applies the stored state without pushing. */
@@ -1354,6 +1666,12 @@ function goto(view, opts){
   if (view === "orders") loadOrders();
   if (view === "account") renderAccount();
   if (view === "admin") loadAdmin();
+  if (view === "profiles") renderMyProfileBtn();
+  if (view === "set-appearance") { paintThemeBtns(); paintTextSizeBtns(); var sl2 = $("stLangSel"); if (sl2) sl2.value = lang; }
+  if (view === "set-menubar") renderMenuRows();
+  if (view === "set-notifs") { syncNotifToggles(); loadNotifs(); setTimeout(markNotifsRead, 1500); }
+  if (view === "set-account") renderSetAccount();
+  if (view === "set-support") mountSupport($("stSupportMount")); else mountSupport($("supportPanel"));
 }
 window.addEventListener("popstate", function(e){
   var st = e && e.state;
@@ -1367,6 +1685,7 @@ window.addEventListener("popstate", function(e){
   if (st.modal === "chat" && st.id) { var c = convs.filter(function(x){ return String(x.id) === String(st.id); })[0]; if (c) { openChat(c, { push: false }); } else { closeModal(); } return; }
   if (st.modal === "cart") { openCart({ push: false }); return; }
   if (st.modal === "checkout") { openCheckout({ push: false }); return; }
+  if (st.modal === "create") { openCreateSheet({ push: false }); return; }
   closeModal();
 });
 function fillCatSelects(){
@@ -1581,6 +1900,9 @@ function renderAll(){
   /* Catalog date: newest product's creation date, not a hardcoded string. */
   var cd = $("catDate"); if (cd) { var nw = sortList(products, "new")[0]; cd.textContent = nw && nw.created_at ? new Date(nw.created_at).toLocaleDateString() : "—"; }
 }
+function shopHasFilter(){ return (($("q").value || "").trim() || $("fCat").value || $("fCountry").value) ? true : false; }
+function mkHasFilter(){ return (($("mkQ").value || "").trim() || $("mkCat").value || $("mkCond").value || $("mkCountry").value || ($("mkCity").value || "").trim() || $("mkMin").value || $("mkMax").value) ? true : false; }
+function scrollToShopGrid(){ var g = $("shopGrid"); if (!g) return; var y = g.getBoundingClientRect().top + window.scrollY - 72; window.scrollTo({ top: y, behavior: "smooth" }); }
 function shopFiltered(){
   var q = ($("q").value || "").toLowerCase(), cat = $("fCat").value, cur = $("fCountry").value, sort = $("fSort").value;
   var list = products.filter(function(p){
@@ -1617,7 +1939,7 @@ async function onMkMore(){
   if (btn) btn.disabled = false;
   renderMarket();
 }
-function renderShop(){ var l = shopFiltered(); $("pcount").textContent = l.length + " " + t("results"); renderGrid($("shopGrid"), l.slice(0, shopShown)); updateMoreBtn($("shopMoreBtn"), l.length, shopShown); }
+function renderShop(){ var l = shopFiltered(); $("pcount").textContent = l.length + " " + t("results"); if (!l.length && !prodDone && shopHasFilter()) { $("shopGrid").innerHTML = '<div class="loading"><div class="spin"></div><span>' + esc(t("loading")) + '</span></div>'; } else renderGrid($("shopGrid"), l.slice(0, shopShown)); updateMoreBtn($("shopMoreBtn"), l.length, shopShown); }
 function marketFiltered(){
   var q = ($("mkQ").value || "").toLowerCase(), cat = $("mkCat").value, cond = $("mkCond").value, cur = $("mkCountry").value,
       city = ($("mkCity").value || "").toLowerCase(), mn = Number($("mkMin").value) || 0, mx = Number($("mkMax").value) || 0, sort = $("mkSort").value;
@@ -1636,8 +1958,29 @@ function marketFiltered(){
 function renderMarket(){
   var list = marketFiltered();
   $("mkCount").textContent = list.length + " " + t("results");
-  renderGrid($("mkGrid"), list.slice(0, mkShown));
+  if (!list.length && !prodDone && mkHasFilter()) { $("mkGrid").innerHTML = '<div class="loading"><div class="spin"></div><span>' + esc(t("loading")) + '</span></div>'; }
+  else renderGrid($("mkGrid"), list.slice(0, mkShown));
   updateMoreBtn($("mkMoreBtn"), list.length, mkShown);
+  paintMkFilterBadge();
+}
+/* Marketplace filters page (Deploy 11): the filter controls keep their ids,
+   so marketFiltered(), onMkFilter() and fillCatSelects() work unchanged.
+   The badge on the Filters button shows how many filters are active. */
+function mkActiveFilterCount(){
+  var n = 0;
+  if ($("mkCat").value) n++;
+  if ($("mkCond").value) n++;
+  if ($("mkCountry").value) n++;
+  if (($("mkCity").value || "").trim()) n++;
+  if ($("mkMin").value) n++;
+  if ($("mkMax").value) n++;
+  if ($("mkSort").value && $("mkSort").value !== "new") n++;
+  return n;
+}
+function paintMkFilterBadge(){
+  var c = $("mkFilterCount"); if (!c) return;
+  var n = mkActiveFilterCount();
+  c.textContent = n ? " (" + n + ")" : "";
 }
 /* Shared search matcher (autocomplete + search page + inline grids):
    every word of the query must appear somewhere in the product's title,
@@ -1657,6 +2000,15 @@ function searchMatches(rawQ){
 /* ---------- product modal, cart, checkout ---------- */
 function openModal(html, navState, opts){ $("sheet").innerHTML = '<button class="x" id="sheetX" aria-label="Close">✕</button>' + html; $("modal").classList.add("on"); $("sheetX").onclick = closeModal; if (!opts || opts.push !== false) pushNavState(navState || { modal: "generic" }); }
 function closeModal(){ $("modal").classList.remove("on"); stopChatPolling(); }
+/* + quick-action sheet (Deploy 11): Sell a product / Create a post /
+   I need something. Opened from the raised + tab in the bottom bar. */
+function openCreateSheet(opts){
+  var html = '<h2 style="margin:2px 0 4px;font-size:18px">' + esc(t("createTitle")) + '</h2>'
+    + '<button class="st-row" data-sheet-act="sell"><span class="st-ic">📦</span><span class="grow"><b>' + esc(t("sellTitle")) + '</b></span><span class="chev" aria-hidden="true">›</span></button>'
+    + '<button class="st-row" data-sheet-act="createpost"><span class="st-ic">📝</span><span class="grow"><b>' + esc(t("createPost")) + '</b></span><span class="chev" aria-hidden="true">›</span></button>'
+    + '<button class="st-row" data-sheet-act="want"><span class="st-ic">🔍</span><span class="grow"><b>' + esc(t("needSomething")) + '</b></span><span class="chev" aria-hidden="true">›</span></button>';
+  openModal(html, { modal: "create" }, opts);
+}
 function starsStr(r){ var f = Math.round(Number(r) || 0), s = ""; for (var i=0;i<5;i++) s += i < f ? "★" : "☆"; return '<span class="stars">' + s + '</span>'; }
 async function openProduct(id, opts){
   var p = products.filter(function(x){ return x.id === id; })[0]; if (!p) return;
@@ -2020,7 +2372,7 @@ function renderPosts(){
     var a = profMap[p.user_id] || {};
     var liked = me && (p._likes || []).some(function(x){ return x.user_id === me.id; });
     var attached = p.product_id ? products.filter(function(x){ return x.id === p.product_id; })[0] : null;
-    return '<article class="post"><div class="prohead"><span data-profile="' + esc(p.user_id) + '" style="cursor:pointer">' + avatarHTML(a, "sm") + '</span><div><b data-profile="' + esc(p.user_id) + '" style="cursor:pointer">' + esc(a.name || "") + '</b>' + verifiedBadge(a) + '<br><small style="color:var(--muted)">' + new Date(p.created_at).toLocaleDateString() + '</small></div></div>'
+    return '<article class="post"><div class="prohead"><span data-profile="' + esc(p.user_id) + '" style="cursor:pointer">' + avatarHTML(a, "sm") + '</span><div><b data-profile="' + esc(p.user_id) + '" style="cursor:pointer">' + esc(a.name || "") + '</b>' + verifiedBadge(a) + '<br><small style="color:var(--muted)">' + safeDateStr(p.created_at) + '</small></div></div>'
       + '<div class="pbody">' + esc(p.body || "") + '</div>'
       + (p._imgs || []).map(function(u){ return '<img class="pimg" loading="lazy" src="' + esc(u) + '" alt="">'; }).join("")
       + (p.media_type === "video" && p.video_url ? '<video class="pimg" controls preload="metadata" src="' + esc(p.video_url) + '" style="width:100%;max-height:380px;border-radius:12px;margin:6px 0"></video>' : "")
@@ -2127,6 +2479,7 @@ async function showProfile(id, opts){
   goto("profiles", { push: false }); /* the profile must actually appear: rendering
     into #profDetail alone leaves it hidden inside the Profiles view */
   var box = $("profDetail"); box.classList.remove("hidden");
+  var lw2 = $("profListWrap"); if (lw2) lw2.classList.add("hidden"); /* own full page: the sellers list must not show above or below the open profile */
   if (!opts || opts.push !== false) pushNavState({ view: "profiles", profile: id });
   var mine = products.filter(function(x){ return x.seller_id === id; });
   var myPosts = posts.filter(function(x){ return x.user_id === id; });
@@ -2193,6 +2546,7 @@ async function showProfile(id, opts){
           + (isAdminUser() ? '<button class="btn btn-brand btn-sm" data-goto="admin">' + esc(t("admin")) + '</button>' : '')
           + '<button class="btn btn-ghost btn-sm" id="pdSignOut">' + esc(t("signOut")) + '</button>'
           + '<button class="btn btn-ghost btn-sm" id="pdSupport">' + esc(t("supportTitle")) + '</button>'
+          + '<button class="btn btn-ghost btn-sm" id="pdSettings">' + esc(t("settings")) + '</button>'
         : (follow.ready
             ? '<button class="btn btn-brand btn-sm" data-prof-follow="' + esc(id) + '">' + esc(t(follow.isFollowing ? "unfollow" : "follow")) + '</button>' : '')
           + '<button class="btn btn-ghost btn-sm" data-prof-msg="' + esc(id) + '">' + esc(t("message")) + '</button>')
@@ -2200,11 +2554,12 @@ async function showProfile(id, opts){
     + '<button class="btn btn-ghost btn-sm" data-prof-showcase="' + esc(id) + '">' + esc(t("showcase")) + '</button>'
     + (!isMine ? '<button class="btn btn-ghost btn-sm" id="pdBlock">' + esc(t("block")) + '</button><button class="btn btn-ghost btn-sm" id="pdReport">' + esc(t("report")) + '</button>' : '')
     + '</div>';
+  var msText = memberSinceText(p);
   box.innerHTML = '<button class="btn btn-ghost btn-sm" id="pdBack" style="margin-bottom:10px">← ' + esc(t("profiles")) + '</button>'
     + '<div class="prof-card">'
     + (p.cover_url ? '<img class="prof-cover" src="' + esc(p.cover_url) + '" alt="">' : '<div class="prof-cover" style="background:var(--hero-grad)"></div>')
     + '<div class="prof-head">' + avatarHTML(p) + '<h2 style="margin:8px 0 2px">' + esc(p.name || "") + verifiedBadge(p) + '</h2>'
-    + '<div style="color:var(--muted)">' + (p.username ? "@" + esc(p.username) + " · " : "") + esc(locLine(p)) + ' · ' + esc(t("memberSince")) + ' ' + new Date(p.created_at).toLocaleDateString() + '</div>'
+    + '<div style="color:var(--muted)">' + (p.username ? "@" + esc(p.username) + " · " : "") + esc(locLine(p)) + (msText ? ' · ' + msText : '') + '</div>'
     + (p.bio ? '<p style="margin:10px 0 0">' + esc(p.bio) + '</p>' : '')
     + statsHtml + actionsHtml
     + '<div class="prof-tabs">' + tabs.map(function(tb){ return '<button data-prof-tab="' + tb[0] + '" data-pid="' + esc(id) + '" class="' + (tab === tb[0] ? "active" : "") + '">' + esc(t(tb[1])) + '</button>'; }).join("") + '</div>'
@@ -2212,16 +2567,18 @@ async function showProfile(id, opts){
     + '</div></div>';
   renderProfTab(id, tab, mine, myPosts, follow, p);
   box.scrollIntoView({ behavior: "smooth" });
-  var bk = $("pdBack"); if (bk) bk.onclick = function(){ hideProfDetail(); var g = $("profGrid"); if (g) g.scrollIntoView(); };
+  var bk = $("pdBack"); if (bk) bk.onclick = function(){ if (window.history.length > 1) { history.back(); } else { hideProfDetail(); goto("profiles", { push: false }); } }; /* back returns to where you came from (Shop / Marketplace / Feeds / Sellers list) */
   var bb = $("pdBlock"), rb = $("pdReport");
   if (bb) bb.onclick = async function(){ if (!me) { toast(t("needLogin")); return; } await sb.from("blocks").insert({ blocker_id: me.id, blocked_id: id }); toast(t("blocked")); };
   if (rb) rb.onclick = function(){ reportItem("profile", id); };
   /* Own profile: Sign out + Support live here now that the Account tab is gone. */
   var so = $("pdSignOut"); if (so) so.onclick = async function(){ await sb.auth.signOut(); me = null; myProfile = null; refreshMe(); };
-  var sp = $("pdSupport"); if (sp) sp.onclick = function(){ goto("account"); setTimeout(function(){ var n = $("supportPanel"); if (n) n.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); };
+  var sp = $("pdSupport"); if (sp) sp.onclick = function(){ goto("set-support"); };
+  var pset = $("pdSettings"); if (pset) pset.onclick = function(){ goto("settings"); };
 }
 function renderProfTab(id, tab, mine, myPosts, follow, p){
   var pane = $("profPane"); if (!pane) return;
+  var msAbout = memberSinceText(p);
   /* keep the tab buttons' active state in sync */
   var btns = document.querySelectorAll("[data-prof-tab]");
   for (var i=0;i<btns.length;i++) btns[i].classList.toggle("active", btns[i].getAttribute("data-prof-tab") === tab);
@@ -2239,7 +2596,7 @@ function renderProfTab(id, tab, mine, myPosts, follow, p){
   } else if (tab === "about") {
     pane.innerHTML = '<div class="panel">'
       + (p.bio ? '<p>' + esc(p.bio) + '</p>' : '')
-      + '<p style="color:var(--muted)">' + esc(locLine(p)) + '<br>' + esc(t("memberSince")) + ' ' + new Date(p.created_at).toLocaleDateString()
+      + '<p style="color:var(--muted)">' + esc(locLine(p)) + (msAbout ? '<br>' + msAbout : '')
       + '<br>' + esc(t("verified")) + ': ' + esc(p.verified ? t("adminYes") : t("adminNo"))
       + '<br>' + esc(t("totalLikes")) + ': ' + fmt(follow.likes) + ' · ' + esc(t("comments")) + ': ' + fmt(follow.comments) + '</p>'
       + '</div>';
@@ -2450,9 +2807,11 @@ async function loadConvs(){
     try { var lr = await sb.from("messages").select("body,created_at,sender_id").eq("conversation_id", c.id).order("created_at", { ascending: false }).limit(1).maybeSingle(); lm = lr.data || null; } catch(e){}
     var last = lm ? String(lm.body || "") : "";
     if (isVoiceBody(last)) last = t("voiceMsg");
+    else if (isPhotoBody(last)) last = t("chatPhoto");
+    else if (isVideoBody(last)) last = t("chatVideo");
     var when = lm ? chatTime(lm.created_at) : "";
     var sub = last || (prod ? prod.title : "");
-    return '<button class="listrow" data-conv="' + c.id + '">' + avatarHTML(o, "sm") + '<span class="grow"><b>' + esc(o.name || "") + '</b><small class="conv-last">' + esc(sub) + '</small>' + (last && prod ? '<small class="conv-prod">' + esc(prod.title) + '</small>' : '') + '</span>' + (when ? '<span class="conv-time">' + esc(when) + '</span>' : '') + (un ? '<span class="unread">' + un + '</span>' : '') + '</button>';
+    return '<button class="listrow" data-conv="' + c.id + '">' + avatarHTML(o, "sm") + '<span class="grow"><b>' + esc(o.name || "") + '</b><small class="conv-last">' + esc(sub) + '</small>' + '</span>' + (when ? '<span class="conv-time">' + esc(when) + '</span>' : '') + (un ? '<span class="unread">' + un + '</span>' : '') + '</button>';
   }));
   $("convList").innerHTML = convs.length ? htmls.join("") : '<p style="color:var(--muted)">' + t("noConvs") + '</p>';
   var mb = $("msgCntBar"); if (mb) { mb.textContent = unread; mb.classList.toggle("hidden", unread === 0); }
@@ -2463,8 +2822,11 @@ async function renderChatMsgs(conv){
   var msgs = res.data || [];
   var box = $("chatBox"); if (!box) return;
   box.innerHTML = msgs.length ? msgs.map(function(m){
-    var vb = isVoiceBody(m.body);
-    var inner = vb ? '<audio controls preload="none" src="' + esc(m.body.slice(2).trim()) + '"></audio>' : esc(m.body || "");
+    var vb = isVoiceBody(m.body), pb = isPhotoBody(m.body), vdb = isVideoBody(m.body);
+    var inner = vb ? '<audio controls preload="none" src="' + esc(m.body.slice(2).trim()) + '"></audio>'
+      : pb ? '<img loading="lazy" src="' + esc(m.body.slice(2).trim()) + '" alt="">'
+      : vdb ? '<video controls preload="metadata" src="' + esc(m.body.slice(2).trim()) + '"></video>'
+      : esc(m.body || "");
     return '<div class="msg' + (m.sender_id === me.id ? " me" : "") + '">' + inner + '<small>' + new Date(m.created_at).toLocaleString() + '</small></div>';
   }).join("") : '<p style="color:var(--muted)">' + esc(t("chatEmpty")) + '</p>';
   box.scrollTop = box.scrollHeight;
@@ -2493,6 +2855,33 @@ function startChatLive(conv){
    uploadAudio tries the dedicated "chat-audio" bucket first (migration 014)
    and falls back to the existing public "post-videos" bucket until it exists. */
 function isVoiceBody(b){ return typeof b === "string" && b.indexOf("🎤 http") === 0; }
+/* Chat photos & videos use the same body-marker pattern as voice messages
+   ("📷 <url>" / "🎬 <url>") — no new table column needed. Photos go to the
+   public post-images bucket (uploadPhoto helper), videos to post-videos. */
+function isPhotoBody(b){ return typeof b === "string" && b.indexOf("📷 http") === 0; }
+function isVideoBody(b){ return typeof b === "string" && b.indexOf("🎬 http") === 0; }
+function sendChatMedia(url, kind){
+  if (!activeChat || !me) return;
+  sb.from("messages").insert({ conversation_id: activeChat.id, sender_id: me.id, body: kind + " " + url }).then(function(r){
+    if (!r.error) { sb.from("conversations").update({ last_message_at: new Date().toISOString() }).eq("id", activeChat.id).then(function(){}); renderChatMsgs(activeChat); }
+  });
+}
+var chatUploading = false;
+async function sendChatFile(file){
+  if (!activeChat || !me || chatUploading) return;
+  var isVid = (file.type || "").indexOf("video") === 0;
+  var isImg = (file.type || "").indexOf("image") === 0;
+  if (!isVid && !isImg) { toast(t("photoFail")); return; }
+  chatUploading = true;
+  var at = $("chatAttach"); if (at) at.disabled = true;
+  toast(t("uploading"));
+  try {
+    var url = isVid ? await uploadVideo(file) : await uploadPhoto(file, "chat", "post-images");
+    sendChatMedia(url, isVid ? "🎬" : "📷");
+  } catch(e){ toast((e && e.message) || t("photoFail")); }
+  chatUploading = false;
+  if (at) at.disabled = false;
+}
 var chatRecorder = null, chatRecChunks = [], chatRecStream = null, chatRecTimer = null, chatRecSecs = 0, chatRecSend = false;
 async function uploadAudio(blob){
   if (blob.size > 16 * 1024 * 1024) throw new Error(t("videoTooBig"));
@@ -2510,16 +2899,12 @@ async function uploadAudio(blob){
   if (up.error) throw new Error(t("photoFail"));
   return sb.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 }
-function sendVoiceMsg(url){
-  if (!activeChat || !me) return;
-  sb.from("messages").insert({ conversation_id: activeChat.id, sender_id: me.id, body: "🎤 " + url }).then(function(r){
-    if (!r.error) { sb.from("conversations").update({ last_message_at: new Date().toISOString() }).eq("id", activeChat.id).then(function(){}); renderChatMsgs(activeChat); }
-  });
-}
+function sendVoiceMsg(url){ sendChatMedia(url, "🎤"); }
 function showRecUI(on){
   var r = $("chatRec"); if (r) r.classList.toggle("hidden", !on);
   var inp = $("chatIn"); if (inp) inp.disabled = !!on;
   var mic = $("chatMic"); if (mic) { mic.textContent = on ? "⏹" : "🎤"; mic.classList.toggle("rec", !!on); }
+  var at2 = $("chatAttach"); if (at2) at2.disabled = !!on;
 }
 function updateRecTime(){ var el = $("chatRecTime"); if (el) el.textContent = Math.floor(chatRecSecs / 60) + ":" + String(chatRecSecs % 60).padStart(2, "0"); }
 function stopRecStream(){ if (chatRecStream) { chatRecStream.getTracks().forEach(function(tr){ try { tr.stop(); } catch(e){} }); chatRecStream = null; } }
@@ -2949,12 +3334,13 @@ async function loadNotifs(){
   if (!me || !sb) return;
   try {
     var res = await sb.from("notifications").select("*").eq("user_id", me.id).order("created_at", { ascending: false }).limit(20);
-    var ns = res.data || [];
-    var unread = ns.filter(function(n){ return !n.read_at; }).length;
-    var nb = $("notifCntBar"); if (nb) { nb.textContent = unread > 99 ? "99+" : String(unread); nb.classList.toggle("hidden", unread === 0); }
-    $("notifList").innerHTML = ns.length ? ns.map(function(n){
-      return '<div class="listrow" style="cursor:default"><div class="grow"><b>' + esc(n.title || "") + '</b><small>' + esc(n.body || "") + '<br>' + new Date(n.created_at).toLocaleDateString() + '</small></div></div>';
+    var pref = getNotifPref();
+    var ns = (res.data || []).filter(function(n){ var c = notifCat(n); return !c || pref[c]; });
+    var html = ns.length ? ns.map(function(n){
+      return '<div class="listrow" style="cursor:default"><div class="grow"><b>' + esc(n.title || "") + '</b><small>' + esc(n.body || "") + '<br>' + (n.created_at ? new Date(n.created_at).toLocaleDateString() : "") + '</small></div></div>';
     }).join("") : '<p style="color:var(--muted)">—</p>';
+    var el = $("notifList"); if (el) el.innerHTML = html;
+    var snl = $("stNotifList"); if (snl) snl.innerHTML = html;
   } catch(e){}
 }
 async function loadThreads(){
@@ -3004,7 +3390,7 @@ function renderSavedPosts(){
   var list = posts.filter(function(p){ return ids.indexOf(p.id) !== -1; });
   grid.innerHTML = list.length ? list.map(function(p){
     var a = profMap[p.user_id] || {};
-    return '<article class="post"><div class="prohead"><span data-profile="' + esc(p.user_id) + '" style="cursor:pointer">' + avatarHTML(a, "sm") + '</span><div><b data-profile="' + esc(p.user_id) + '" style="cursor:pointer">' + esc(a.name || "") + '</b>' + verifiedBadge(a) + '<br><small style="color:var(--muted)">' + new Date(p.created_at).toLocaleDateString() + '</small></div></div>'
+    return '<article class="post"><div class="prohead"><span data-profile="' + esc(p.user_id) + '" style="cursor:pointer">' + avatarHTML(a, "sm") + '</span><div><b data-profile="' + esc(p.user_id) + '" style="cursor:pointer">' + esc(a.name || "") + '</b>' + verifiedBadge(a) + '<br><small style="color:var(--muted)">' + safeDateStr(p.created_at) + '</small></div></div>'
       + '<div class="pbody">' + esc(p.body || "") + '</div>'
       + '<div class="prow"><button class="btn btn-ghost btn-sm" data-save-post="' + p.id + '">' + t("savedPost") + ' \u2713</button></div></article>';
   }).join("") : '<p style="color:var(--muted)">' + t("noSavedPosts") + '</p>';
@@ -3029,8 +3415,10 @@ function resumeAfterLogin(){
   else if (a.type === "savepost") { toggleSavedPost(a.id); }
 }
 document.addEventListener("click", function(e){
+  var cs = e.target.closest("[data-create-sheet]"); if (cs) { openCreateSheet(); return; }
   var nav = e.target.closest("[data-nav]"); if (nav) { var nv = nav.getAttribute("data-nav"); goto(nv); if (nav.classList.contains("sell")) { setTimeout(function(){ var sp = $("sellPanel"); if (sp) { sp.classList.remove("hidden"); sp.scrollIntoView({ behavior: "smooth", block: "start" }); } }, 60); } return; }
-  var cc = e.target.closest("[data-cat]"); if (cc) { $("fCat").value = cc.getAttribute("data-cat"); onShopFilter(); renderCatChips(); return; }
+  var sa = e.target.closest("[data-sheet-act]"); if (sa) { var act = sa.getAttribute("data-sheet-act"); closeModal(); if (act === "sell") { goto("marketplace"); setTimeout(function(){ var sp = $("sellPanel"); if (sp) { sp.classList.remove("hidden"); sp.scrollIntoView({ behavior: "smooth", block: "start" }); } }, 60); } else if (act === "createpost") { if (!me) { afterLogin = { type: "createpost" }; goto("account", { push: false }); toast(t("needLogin")); } else { goto("createpost"); } } else if (act === "want") { goto("feeds"); setTimeout(function(){ var wf = $("wantForm"); if (wf && wf.parentNode) wf.parentNode.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80); } return; }
+  var cc = e.target.closest("[data-cat]"); if (cc) { $("fCat").value = cc.getAttribute("data-cat"); onShopFilter(); renderCatChips(); scrollToShopGrid(); return; }
   var g = e.target.closest("[data-goto]"); if (g) { goto(g.getAttribute("data-goto")); return; }
   var wfv = e.target.closest("[data-watchfav]"); if (wfv) { var wid = Number(wfv.getAttribute("data-watchfav")); toggleFav(wid).then(function(){ var b = document.querySelector('[data-watchfav="' + wid + '"]'); if (b) b.innerHTML = heartSVG(!!favs[wid]); }); return; }
   var wmg = e.target.closest("[data-watchmsg]"); if (wmg) { var wp = products.filter(function(x){ return x.id === Number(wmg.getAttribute("data-watchmsg")); })[0]; if (wp) startChat(wp); return; }
@@ -3038,7 +3426,7 @@ document.addEventListener("click", function(e){
   var shr = e.target.closest("[data-share]"); if (shr) { var sp = products.filter(function(x){ return x.id === Number(shr.getAttribute("data-share")); })[0]; if (sp) shareProduct(sp); return; }
   var buy = e.target.closest("[data-buy]"); if (buy) { var bp = products.filter(function(x){ return x.id === Number(buy.getAttribute("data-buy")); })[0]; if (bp) { addToCart(bp, 1); openCart(); } return; }
   var fv = e.target.closest("[data-fav]"); if (fv) { toggleFav(Number(fv.getAttribute("data-fav"))).then(function(){ renderAll(); }); return; }
-  var co = e.target.closest("[data-country]"); if (co) { $("fCountry").value = co.getAttribute("data-country"); goto("shop"); onShopFilter(); return; }
+  var co = e.target.closest("[data-country]"); if (co) { $("fCountry").value = co.getAttribute("data-country"); goto("shop"); onShopFilter(); scrollToShopGrid(); return; }
   var pf = e.target.closest("[data-profile]"); if (pf) { showProfile(pf.getAttribute("data-profile")); return; }
   var pt = e.target.closest("[data-prof-tab]"); if (pt) { var pid = pt.getAttribute("data-pid"); var p2 = profMap[pid]; if (p2) { var mn = products.filter(function(x){ return x.seller_id === pid; }); var mp = lastProfPosts || posts.filter(function(x){ return x.user_id === pid; }); renderProfTab(pid, pt.getAttribute("data-prof-tab"), mn, mp, lastProfFollow || { likes: 0, comments: 0 }, p2); } return; }
   var pf2 = e.target.closest("[data-prof-follow]"); if (pf2) { toggleFollow(pf2.getAttribute("data-prof-follow")); return; }
@@ -3095,8 +3483,7 @@ document.addEventListener("click", function(e){
 });
 $("modal").addEventListener("click", function(e){ if (e.target === $("modal")) closeModal(); });
 $("cartBtn").onclick = openCart;
-$("acctChip").onclick = function(){ if (me && myProfile && myProfile.id) { showProfile(myProfile.id); } else { goto("account"); } }; /* signed in: header photo opens MY full profile (like Facebook); signed out: sign-in page */
-var nb2 = $("notifBtn"); if (nb2) nb2.onclick = function(){ goto("account"); setTimeout(function(){ var n = $("notifList"); if (n) n.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); setTimeout(markNotifsRead, 1500); };
+$("acctChip").onclick = async function(){ if (me && myProfile && myProfile.id) { showProfile(myProfile.id); } else if (me) { try { await refreshMe(); } catch(e){} if (myProfile && myProfile.id) showProfile(myProfile.id); else goto("account"); } else { goto("account"); } }; /* signed in: header photo opens MY full profile only (like Facebook) — never the sellers list; if the profile is not loaded yet, load it first; signed out: sign-in page */
 $("retryBtn").onclick = function(){ loadAll(); };
 $("shopMoreBtn").onclick = function(){ onShopMore(); };
 $("mkMoreBtn").onclick = function(){ onMkMore(); };
@@ -3150,7 +3537,8 @@ function updateSugg(input, box){
     if ((input.value || "").trim() !== q) return; /* stale: user typed more */
     if (box.classList.contains("hidden") && document.activeElement !== input) return; /* dismissed: do not resurrect */
     var list = sortList(searchMatches(q), "views").slice(0, 8);
-    if (!list.length){ box.innerHTML = '<div class="sugg-empty">' + esc(t("noProducts")) + '</div>'; }
+    if (!list.length && !prodDone){ box.innerHTML = '<div class="sugg-empty">' + esc(t("loading")) + '</div>'; }
+    else if (!list.length){ box.innerHTML = '<div class="sugg-empty">' + esc(t("noProducts")) + '</div>'; }
     else {
       box.innerHTML = list.map(function(p){
         var img = (imgMap[p.id] || [])[0];
@@ -3176,12 +3564,14 @@ function openSearch(q, opts){
   goto("search", { push: false });
   if (!opts || opts.push !== false) pushNavState({ view: "search", q: searchQuery });
   renderSearch();
+  if (!prodDone) loadAllForSearch().then(function(){ renderSearch(); }); /* results must cover the whole catalog, not just the pages loaded so far */
 }
 function renderSearch(){
   searchList = searchQuery ? sortList(searchMatches(searchQuery), "views") : sortList(products, "views");
   var fq = $("searchForQ"); if (fq) fq.textContent = searchQuery ? t("resultsFor") + ' "' + searchQuery + '"' : "";
   $("searchCount").textContent = searchList.length + " " + t("results");
-  renderGrid($("searchGrid"), searchList.slice(0, searchShown));
+  if (!searchList.length && searchQuery && !prodDone) { $("searchGrid").innerHTML = '<div class="loading"><div class="spin"></div><span>' + esc(t("loading")) + '</span></div>'; }
+  else renderGrid($("searchGrid"), searchList.slice(0, searchShown));
   updateMoreBtn($("searchMoreBtn"), searchList.length, searchShown);
 }
 /* ---------- TikTok-style Watch feed inside Marketplace ----------
@@ -3251,6 +3641,17 @@ function closeWatch(){
   pauseWatchVideos();
 }
 $("watchBtn").onclick = function(){ openWatch(); };
+/* Marketplace filters page: open the separate Filters view; Apply just goes
+   back (filters apply live via onMkFilter); Clear all resets every control. */
+$("mkFiltersBtn").onclick = function(){ goto("mkfilters"); };
+$("mkFiltersBack").onclick = function(){ if (window.history.length > 1) history.back(); else goto("marketplace", { push: false }); };
+$("mkFiltersApply").onclick = function(){ if (window.history.length > 1) history.back(); else goto("marketplace", { push: false }); };
+$("mkFiltersClear").onclick = function(){
+  $("mkCat").value = ""; $("mkCond").value = ""; $("mkCountry").value = "";
+  $("mkCity").value = ""; $("mkMin").value = ""; $("mkMax").value = "";
+  $("mkSort").value = "new";
+  onMkFilter();
+};
 $("watchClose").onclick = function(){ history.back(); };
 ["q","fCat","fCountry","fSort"].forEach(function(id){ $(id).addEventListener("input", onShopFilter); $(id).addEventListener("change", onShopFilter); });
 ["mkQ","mkCat","mkCond","mkCountry","mkCity","mkMin","mkMax","mkSort"].forEach(function(id){ $(id).addEventListener("input", onMkFilter); $(id).addEventListener("change", onMkFilter); });
@@ -3337,6 +3738,8 @@ $("composerOpen").onclick = function(){ if (!me) { afterLogin = { type: "createp
 $("chatSend").onclick = function(){ sendChatMsg(); };
 $("chatIn").addEventListener("keydown", function(e){ if (e.key === "Enter") sendChatMsg(); });
 var cm2 = $("chatMic"); if (cm2) cm2.onclick = function(){ toggleVoiceRec(); };
+var ca2 = $("chatAttach"); if (ca2) ca2.onclick = function(){ var f = $("chatFile"); if (f) f.click(); };
+var cf2 = $("chatFile"); if (cf2) cf2.addEventListener("change", function(){ var f = cf2.files && cf2.files[0]; cf2.value = ""; if (f) sendChatFile(f); });
 var crc2 = $("chatRecCancel"); if (crc2) crc2.onclick = function(){ cancelVoiceRec(); };
 $("sPhoto").addEventListener("change", function(){ var f=this.files[0]; if(!f) return; var p=$("sPhotoPrev"); p.src=URL.createObjectURL(f); p.classList.remove("hidden"); });
 $("sellForm").addEventListener("submit", async function(e){
@@ -3428,6 +3831,10 @@ $("payoutForm").addEventListener("submit", async function(e){
 (function init(){
   try { var sl = localStorage.getItem("esc_lang"); if (sl && I18N[sl]) lang = sl; } catch(e){}
   buildNav(); renderLegal();
+  bindSettings();
+  try { var ts0 = localStorage.getItem("esc_textsize"); if (ts0) applyTextSize(ts0); } catch(e){}
+  var sv0 = $("stVersion"); if (sv0) sv0.textContent = String(CURRENT_VERSION_CODE);
+  renderMenuRows();
   var vs = document.querySelectorAll(".view"); for (var i=0;i<vs.length;i++) vs[i].classList.toggle("on", vs[i].id === "view-shop");
   applyLang(); checkForUpdate();
   if (sb) {
