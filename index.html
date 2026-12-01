@@ -130,6 +130,7 @@ a{color:var(--brand)} button,select,input,textarea{font:inherit;min-height:44px}
 .badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--chip)}
 .adslot{margin:14px 0}
 .adslot.hidden{display:none}
+.adslot-bottom{margin:10px auto 8px;max-width:320px;text-align:center}
 .adcard{display:block;position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);box-shadow:var(--shadow);text-decoration:none;color:var(--text)}
 .adcard img{width:100%;max-height:180px;object-fit:cover;display:block}
 .adcard .adbody{padding:10px 12px}
@@ -784,7 +785,7 @@ img,video,iframe{max-width:100%}
         <button type="button" class="btn btn-useapp app-dl-use hidden" data-useapp>📱 <span data-i18n="useApp">Use App</span></button>
       </div>
     </div>
-    <div class="adslot" id="adSlotHome"><div data-mndbanid="98261217-43ce-4b5c-bd6d-1b93583c1e6e"></div></div>
+    <div class="adslot" id="adSlotHome"><div data-mndbanid="65a70319-454a-4726-bca3-aab633595f2e"></div></div>
     <!-- Earn page ("وګټئ", owner 2026-12-01): prominent gold card. Guests tapping it get the sign-in prompt, like other account actions. -->
     <button type="button" class="earn-card" id="earnCard">
       <span class="earn-ic">💰</span>
@@ -998,7 +999,7 @@ img,video,iframe{max-width:100%}
         </form>
       </div>
       
-      <div class="adslot" id="adSlotMarket"><div data-mndbanid="98261217-43ce-4b5c-bd6d-1b93583c1e6e"></div></div>
+      <div class="adslot" id="adSlotMarket"><div data-mndbanid="f0e94276-8852-47d0-bfb3-42ff4b25813d"></div></div>
       <p class="pcount" id="mkCount" style="margin-top:14px"></p>
       <div class="grid" id="mkGrid"></div>
       <div style="text-align:center;margin:14px 0"><button class="btn btn-brand hidden" id="mkMoreBtn" data-i18n="loadMore">Load more</button></div>
@@ -2189,8 +2190,8 @@ function goto(view, opts){
   closeWatch(); /* the Watch feed overlay is not a view — always close it on a section switch */
   var vs = document.querySelectorAll(".view");
   for (var i=0;i<vs.length;i++) vs[i].classList.toggle("on", vs[i].id === "view-" + view);
-  if (view === "shop") refreshBanner("home");
-  if (view === "marketplace") refreshBanner("market");
+  var apos = VIEW_AD_POS[view]; if (apos) refreshBanner(apos);
+  if (view === "earn") refreshNative();
   buildNav();
   document.body.classList.toggle("in-chat", view === "chat");
   var mb = $("mobilebar"); if (mb) document.documentElement.style.setProperty("--barH", mb.offsetHeight + "px");
@@ -2729,7 +2730,7 @@ async function openProduct(id, opts){
     + '</div>'
     + '<h3 style="margin-top:18px">' + t("reviews") + '</h3><div id="revList"><p style="color:var(--muted)">' + t("loading") + '</p></div>'
     + '<h3 style="margin-top:18px">' + t("relatedProducts") + '</h3><div class="grid" id="relGrid"></div>'
-    + '<div class="adslot" id="adSlotProduct" style="margin-top:18px"><div data-mndbanid="98261217-43ce-4b5c-bd6d-1b93583c1e6e"></div></div>';
+    + '<div class="adslot" id="adSlotProduct" style="margin-top:18px"><div data-mndbanid="7682a20b-6db5-4dac-8f94-4fde98a8cade"></div></div>';
   openModal(html, { modal: "product", id: id }, opts);
   renderAdSlot("product"); loadAds(); refreshBanner("product");
   (function(){
@@ -3165,23 +3166,63 @@ function adCardHTML(a){
   return '<div class="adcard">' + inner + '</div>';
 }
 var MONDIAD_BANNER_HTML = '<div data-mndbanid="98261217-43ce-4b5c-bd6d-1b93583c1e6e"></div>';
+var MONDIAD_NATIVE_HTML = '<div data-mndazid="df227822-c47b-4534-8ddf-5396780a9897"></div>';
+/* One small bottom ad slot on every main page (owner 2026-12-01): small,
+   at the very bottom of the page, never covering content or pushing the
+   interface. Home/market/product have their own zones; the rest share the
+   original banner zone — only one view is visible at a time, so only one
+   shared-zone div is ever visible per scan. */
+var BANNER_SLOT_IDS = { home: "adSlotHome", market: "adSlotMarket", product: "adSlotProduct", feeds: "adSlotFeeds", profiles: "adSlotProfiles", delivery: "adSlotDelivery", messages: "adSlotMessages", orders: "adSlotOrders", account: "adSlotAccount", settings: "adSlotSettings", admin: "adSlotAdmin", search: "adSlotSearch", showcase: "adSlotShowcase" };
+var BANNER_HTML = { home: '<div data-mndbanid="65a70319-454a-4726-bca3-aab633595f2e"></div>', market: '<div data-mndbanid="f0e94276-8852-47d0-bfb3-42ff4b25813d"></div>', product: '<div data-mndbanid="7682a20b-6db5-4dac-8f94-4fde98a8cade"></div>' };
+function bannerHTMLFor(pos){ return BANNER_HTML[pos] || MONDIAD_BANNER_HTML; }
+var VIEW_AD_POS = { shop: "home", marketplace: "market", feeds: "feeds", profiles: "profiles", delivery: "delivery", messages: "messages", orders: "orders", account: "account", settings: "settings", admin: "admin", search: "search", showcase: "showcase" };
+var PAGE_AD_VIEWS = ["feeds","profiles","delivery","messages","orders","account","settings","admin","search","showcase"];
+function mountPageAdSlots(){
+  PAGE_AD_VIEWS.forEach(function(v){
+    var sec = $("view-" + v); if (!sec) return;
+    if ($(BANNER_SLOT_IDS[v])) return;
+    var d = document.createElement("div");
+    d.className = "adslot adslot-bottom";
+    d.id = BANNER_SLOT_IDS[v];
+    d.innerHTML = MONDIAD_BANNER_HTML;
+    sec.appendChild(d);
+  });
+}
+/* Ad rotation (owner 2026-12-01): every 30s, if the current page's ad is
+   filled AND visible on screen, swap in a fresh ad. 30s is the safe
+   standard — faster risks the network flagging the traffic. */
+function rotateBanner(pos){
+  var el = $(BANNER_SLOT_IDS[pos]); if (!el) return;
+  var inner = el.querySelector("[data-mndbanid]"); if (!inner) return;
+  if (!el.querySelector("iframe")) return; /* nothing to rotate yet */
+  var r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > window.innerHeight) return;
+  el.innerHTML = bannerHTMLFor(pos);
+  reloadBannerScript();
+}
+function rotateNative(){
+  var el = $("earnRewardSlot"); if (!el) return;
+  var inner = el.querySelector("[data-mndazid]"); if (!inner) return;
+  if (!el.querySelector("iframe") && !inner.children.length) return;
+  var r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > window.innerHeight) return;
+  el.innerHTML = MONDIAD_NATIVE_HTML;
+  reloadNativeScript();
+}
 function renderAdSlot(pos){
-  var map = { home: "adSlotHome", market: "adSlotMarket", product: "adSlotProduct" };
-  var el = $(map[pos]); if (!el) return;
+  var el = $(BANNER_SLOT_IDS[pos]); if (!el) return;
   var a = adFor(pos);
   if (!a) {
     /* No in-house banner: fall back to the Mondiad banner unit. The static
        div is already in the slot; re-insert it only if an in-house card
        replaced it earlier. The Mondiad script fills it; an empty div takes
        no space, so nothing looks broken if the network is slow. */
-    if (!el.querySelector("[data-mndbanid]")) el.innerHTML = MONDIAD_BANNER_HTML;
+    if (!el.querySelector("[data-mndbanid]")) el.innerHTML = bannerHTMLFor(pos);
     el.classList.remove("hidden");
     return;
   }
   el.innerHTML = adCardHTML(a);
   el.classList.remove("hidden");
 }
-function renderAdSlots(){ renderAdSlot("home"); renderAdSlot("market"); renderAdSlot("product"); }
+function renderAdSlots(){ ["home","market","product","feeds","profiles","delivery","messages","orders","account","settings","admin","search","showcase"].forEach(function(p){ renderAdSlot(p); }); }
 /* Banner refresh (owner 2026-12-01): Mondiad banner.js scans placements once
    at load, while this SPA's views are still hidden — so it skips them and
    never fills them, even after the view opens. When a view with a banner slot
@@ -3199,12 +3240,33 @@ function reloadBannerScript(){
   document.head.appendChild(sc);
 }
 function refreshBanner(pos){
-  var map = { home: "adSlotHome", market: "adSlotMarket", product: "adSlotProduct" };
-  var el = $(map[pos]); if (!el) return;
+  var el = $(BANNER_SLOT_IDS[pos]); if (!el) return;
   if (el.querySelector("iframe")) return; /* already filled */
   if (!el.querySelector("[data-mndbanid]")) return; /* in-house banner — leave it */
-  el.innerHTML = MONDIAD_BANNER_HTML; /* fresh placement div for the new scan */
+  el.innerHTML = bannerHTMLFor(pos); /* fresh placement div for the new scan */
   reloadBannerScript();
+}
+/* Native refresh (owner 2026-12-01): same hidden-at-load bug as the banner —
+   the Earn page is hidden when native.js first scans, so its slot never
+   fills. Re-run native.js when the Earn view opens, if the slot is empty. */
+var lastNativeReload = 0;
+function reloadNativeScript(){
+  var now = Date.now();
+  if (now - lastNativeReload < 2000) return;
+  lastNativeReload = now;
+  var sc = document.createElement("script");
+  sc.async = true;
+  sc.src = "https://ss.mrmnd.com/native.js";
+  document.head.appendChild(sc);
+}
+function refreshNative(){
+  var el = $("earnRewardSlot"); if (!el) return;
+  if (el.querySelector("iframe")) return; /* already filled */
+  var inner = el.querySelector("[data-mndazid]");
+  if (!inner) return; /* no placement — nothing to refresh */
+  if (inner.children.length) return; /* native filled it */
+  el.innerHTML = MONDIAD_NATIVE_HTML; /* fresh placement div for the new scan */
+  reloadNativeScript();
 }
 async function loadAds(force){
   /* force=true: re-fetch even if already loaded (menu-tap refresh) */
@@ -5829,6 +5891,13 @@ if (earnWf) earnWf.addEventListener("submit", async function(e){
 
   try { var sl = localStorage.getItem("esc_lang"); if (sl && I18N[sl]) lang = sl; } catch(e){}
   buildNav(); renderLegal();
+  mountPageAdSlots(); /* small bottom ad slot on every main page */
+  setInterval(function(){
+    if (document.hidden) return;
+    var apos2 = VIEW_AD_POS[curView];
+    if (apos2) rotateBanner(apos2);
+    if (curView === "earn") rotateNative();
+  }, 30000); /* ad rotation: fresh ad every 30s for a visible filled slot */
   bindGuestTabScroll(); /* guest mode: floating Sign in tab appears on scroll */
   var gt = $("guestTab"); if (gt) gt.onclick = function(){ goto("account"); };
   bindSettings();
