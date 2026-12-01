@@ -764,7 +764,7 @@ img,video,iframe{max-width:100%}
 
 <main>
 <!-- ============ SHOP ============ -->
-<section class="view" id="view-shop">
+<section class="view on" id="view-shop">
   <div class="wrap">
     <div class="hero-card2">
       <div class="hero-top">
@@ -2189,6 +2189,8 @@ function goto(view, opts){
   closeWatch(); /* the Watch feed overlay is not a view — always close it on a section switch */
   var vs = document.querySelectorAll(".view");
   for (var i=0;i<vs.length;i++) vs[i].classList.toggle("on", vs[i].id === "view-" + view);
+  if (view === "shop") refreshBanner("home");
+  if (view === "marketplace") refreshBanner("market");
   buildNav();
   document.body.classList.toggle("in-chat", view === "chat");
   var mb = $("mobilebar"); if (mb) document.documentElement.style.setProperty("--barH", mb.offsetHeight + "px");
@@ -2484,7 +2486,7 @@ function renderAll(){
     var n = (prodMeta.length ? prodMeta : products).filter(function(p){ return countryOf(p).en === c.en; }).length;
     return '<button class="country" data-country="' + c.cur + '"><span class="flag">' + c.flag + '</span><b>' + esc(cName(c)) + '</b><span>' + n + ' ' + t("statProducts") + '</span></button>';
   }).join("");
-  renderShop(); renderCatStrip(); renderMarket(); renderProfiles(""); renderAdSlots(); loadAds();
+  renderShop(); renderCatStrip(); renderMarket(); renderProfiles(""); renderAdSlots(); loadAds(); setTimeout(function(){ refreshBanner("home"); }, 4000);
   var rec = recent.map(function(id){ return products.filter(function(p){ return p.id === id; })[0]; }).filter(Boolean);
   $("recentSec").classList.toggle("hidden", !rec.length);
   if (rec.length) renderGrid($("recentGrid"), rec.slice(0, 4));
@@ -2729,7 +2731,7 @@ async function openProduct(id, opts){
     + '<h3 style="margin-top:18px">' + t("relatedProducts") + '</h3><div class="grid" id="relGrid"></div>'
     + '<div class="adslot" id="adSlotProduct" style="margin-top:18px"><div data-mndbanid="98261217-43ce-4b5c-bd6d-1b93583c1e6e"></div></div>';
   openModal(html, { modal: "product", id: id }, opts);
-  renderAdSlot("product"); loadAds();
+  renderAdSlot("product"); loadAds(); refreshBanner("product");
   (function(){
     var rel = products.filter(function(x){ return x.id !== p.id && String(x.category_id) === String(p.category_id) && x.status !== "removed"; })
       .sort(function(a,b){ return (b.views || 0) - (a.views || 0); }).slice(0, 4);
@@ -3180,6 +3182,30 @@ function renderAdSlot(pos){
   el.classList.remove("hidden");
 }
 function renderAdSlots(){ renderAdSlot("home"); renderAdSlot("market"); renderAdSlot("product"); }
+/* Banner refresh (owner 2026-12-01): Mondiad banner.js scans placements once
+   at load, while this SPA's views are still hidden — so it skips them and
+   never fills them, even after the view opens. When a view with a banner slot
+   becomes visible, if the slot has no ad yet, give it a fresh placement div
+   and run banner.js again so it scans the now-visible slot. In-house banners
+   are never touched (no [data-mndbanid] inside means an in-house card won). */
+var lastBannerReload = 0;
+function reloadBannerScript(){
+  var now = Date.now();
+  if (now - lastBannerReload < 2000) return;
+  lastBannerReload = now;
+  var sc = document.createElement("script");
+  sc.async = true;
+  sc.src = "https://ss.mrmnd.com/banner.js";
+  document.head.appendChild(sc);
+}
+function refreshBanner(pos){
+  var map = { home: "adSlotHome", market: "adSlotMarket", product: "adSlotProduct" };
+  var el = $(map[pos]); if (!el) return;
+  if (el.querySelector("iframe")) return; /* already filled */
+  if (!el.querySelector("[data-mndbanid]")) return; /* in-house banner — leave it */
+  el.innerHTML = MONDIAD_BANNER_HTML; /* fresh placement div for the new scan */
+  reloadBannerScript();
+}
 async function loadAds(force){
   /* force=true: re-fetch even if already loaded (menu-tap refresh) */
   if ((!force && adsLoaded) || adsLoading || !sb) return;
