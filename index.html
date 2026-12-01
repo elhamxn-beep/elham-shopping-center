@@ -784,7 +784,7 @@ img,video,iframe{max-width:100%}
         <button type="button" class="btn btn-useapp app-dl-use hidden" data-useapp>📱 <span data-i18n="useApp">Use App</span></button>
       </div>
     </div>
-    <div class="adslot hidden" id="adSlotHome"><div data-mndbanid="98261217-43ce-4b5c-bd6d-1b93583c1e6e"></div></div>
+    <div class="adslot" id="adSlotHome"><div data-mndbanid="98261217-43ce-4b5c-bd6d-1b93583c1e6e"></div></div>
     <!-- Earn page ("وګټئ", owner 2026-12-01): prominent gold card. Guests tapping it get the sign-in prompt, like other account actions. -->
     <button type="button" class="earn-card" id="earnCard">
       <span class="earn-ic">💰</span>
@@ -998,7 +998,7 @@ img,video,iframe{max-width:100%}
         </form>
       </div>
       
-      <div class="adslot hidden" id="adSlotMarket"><div data-mndbanid="98261217-43ce-4b5c-bd6d-1b93583c1e6e"></div></div>
+      <div class="adslot" id="adSlotMarket"><div data-mndbanid="98261217-43ce-4b5c-bd6d-1b93583c1e6e"></div></div>
       <p class="pcount" id="mkCount" style="margin-top:14px"></p>
       <div class="grid" id="mkGrid"></div>
       <div style="text-align:center;margin:14px 0"><button class="btn btn-brand hidden" id="mkMoreBtn" data-i18n="loadMore">Load more</button></div>
@@ -2727,7 +2727,7 @@ async function openProduct(id, opts){
     + '</div>'
     + '<h3 style="margin-top:18px">' + t("reviews") + '</h3><div id="revList"><p style="color:var(--muted)">' + t("loading") + '</p></div>'
     + '<h3 style="margin-top:18px">' + t("relatedProducts") + '</h3><div class="grid" id="relGrid"></div>'
-    + '<div class="adslot hidden" id="adSlotProduct" style="margin-top:18px"><div data-mndbanid="98261217-43ce-4b5c-bd6d-1b93583c1e6e"></div></div>';
+    + '<div class="adslot" id="adSlotProduct" style="margin-top:18px"><div data-mndbanid="98261217-43ce-4b5c-bd6d-1b93583c1e6e"></div></div>';
   openModal(html, { modal: "product", id: id }, opts);
   renderAdSlot("product"); loadAds();
   (function(){
