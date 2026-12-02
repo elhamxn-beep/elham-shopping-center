@@ -131,6 +131,21 @@ a{color:var(--brand)} button,select,input,textarea{font:inherit;min-height:44px}
 .adslot{margin:14px 0}
 .adslot.hidden{display:none}
 .adslot-bottom{margin:10px auto 8px;max-width:320px;text-align:center}
+/* Adsterra slots (owner, 2026-12-03 — Deploy 26): one slot each.
+   Wrappers carry no margin until filled, so an unfilled slot leaves
+   no gap; the JS fill check adds .filled (margin) or .hidden. The
+   728x90 leaderboard is desktop-only (hidden below 768px). Mondiad
+   slots are untouched. */
+.adslot-adsterra{margin:0 auto;max-width:300px;text-align:center}
+.adslot-adsterra.filled{margin:14px auto}
+.adslot-adsterra.hidden{display:none}
+.adslot-adsterra-wide{margin:0 auto;max-width:728px;text-align:center}
+.adslot-adsterra-wide.filled{margin:14px auto}
+.adslot-adsterra-wide.hidden{display:none}
+@media(max-width:767px){.adslot-adsterra-wide{display:none}}
+.adsterra-native{margin:0 auto;max-width:600px}
+.adsterra-native.filled{margin:14px auto}
+.adsterra-native.hidden{display:none}
 /* In-feed Mondiad ads (owner 2026-12-02): Market after every 4th product,
    Feeds after every 4th post, Watch after every 6th card. An unfilled slot
    is an empty div — no height and no margin, so it leaves no gap; margin
@@ -859,6 +874,18 @@ img,video,iframe{max-width:100%}
       <div class="grid rail" id="featuredGrid"><div class="loading"><div class="spin"></div><span data-i18n="loading">Loading…</span></div></div>
     </div>
 
+    <!-- Adsterra 300x250 (owner, 2026-12-03 — Deploy 26): in-content slot after Featured. Collapses when unfilled. -->
+    <div class="adslot-adsterra" data-adsterra="300x250" aria-label="Advertisement"><script>
+  atOptions = {
+    'key' : '09d7d2dea309e43911ced6d3064d2bd4',
+    'format' : 'iframe',
+    'height' : 250,
+    'width' : 300,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://bauval.org/22/09d7d2dea309e43911ced6d3064d2bd4"></script></div>
+
     <div class="section hidden" id="recentSec">
       <h2 data-i18n="recentlyViewed">Recently viewed</h2>
       <div class="grid" id="recentGrid"></div>
@@ -871,12 +898,36 @@ img,video,iframe{max-width:100%}
       <div style="text-align:center;margin:14px 0"><button class="btn btn-brand hidden" id="shopMoreBtn" data-i18n="loadMore">Load more</button></div>
     </div>
 
+    <!-- Adsterra 320x50 mobile banner (owner, 2026-12-03 — Deploy 26): after the All products list. Collapses when unfilled. -->
+    <div class="adslot-adsterra" data-adsterra="320x50" aria-label="Advertisement"><script>
+  atOptions = {
+    'key' : '2c8e91f9a88050e9cdd6c04f6f76fee7',
+    'format' : 'iframe',
+    'height' : 50,
+    'width' : 320,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://bauval.org/22/2c8e91f9a88050e9cdd6c04f6f76fee7"></script></div>
+
     <div class="section">
       <details class="home-details"><summary><h2 data-i18n="shopByCountry">Shop by country</h2></summary>
       <p class="lead" data-i18n="shopByCountryLead">Tap a country to see only its sellers' products.</p>
       <div class="countries" id="countryGrid"></div>
       </details>
     </div>
+
+    <!-- Adsterra 728x90 leaderboard, desktop-only (owner, 2026-12-03 — Deploy 26): after Shop by country. Hidden below 768px; collapses when unfilled. -->
+    <div class="adslot-adsterra-wide" data-adsterra="728x90" aria-label="Advertisement"><script>
+  atOptions = {
+    'key' : '72428e18b3fc433c1a0f697f24b6db0c',
+    'format' : 'iframe',
+    'height' : 90,
+    'width' : 728,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://bauval.org/22/72428e18b3fc433c1a0f697f24b6db0c"></script></div>
 
     <div class="section cols">
       <div class="panel">
@@ -3634,11 +3685,54 @@ function renderGridInfeed(el, list, every, prefix){
   for (var i = 0; i < list.length; i++){
     out.push(productCard(list[i]));
     if ((i + 1) % every === 0) out.push(infeedSlotHTML(prefix + "-" + (++infeedSlotSeq)));
+    if (i === 5) out.push('<div class="adsterra-native" data-adsterra="native" aria-label="Advertisement"><div id="container-6650f4f9f1bf8efcc58dcc41e8560767"></div></div>'); /* Adsterra Native Banner (owner, 2026-12-03 — Deploy 26): in the Marketplace list after the 6th product, between the Mondiad in-feed slots after the 4th and 8th. */
   }
   el.innerHTML = out.join("");
+  loadAdsterraNative();
   observeInfeedAds(el);
   setTimeout(function(){ markInfeedFilled(el); }, 6000);
 }
+/* Adsterra ads (owner, 2026-12-03 — Deploy 26): 300x250 after Featured,
+   320x50 after All products, 728x90 leaderboard (desktop-only) after Shop
+   by country, Native Banner in the Marketplace list after the 6th product.
+   The native loader fills #container-<key> by id; it is (re)loaded after
+   every Marketplace render because innerHTML rebuilds wipe the container.
+   Slots carry no margin until filled, so an unfilled slot leaves no gap;
+   the fill check below adds .filled (margin) or .hidden as a final
+   cleanup. Mondiad slots are untouched. */
+var ADSTERRA_NATIVE_ID = "container-6650f4f9f1bf8efcc58dcc41e8560767";
+var ADSTERRA_NATIVE_SRC = "https://bauval.org/21/6650f4f9f1bf8efcc58dcc41e8560767";
+function adsterraSlotFilled(el){
+  if (!el) return false;
+  var f = el.querySelector("iframe");
+  if (f && f.offsetHeight > 10) return true;
+  var c = el.querySelector("#" + ADSTERRA_NATIVE_ID);
+  if (c && c.children.length) return true;
+  return false;
+}
+function adsterraMarkFilled(){
+  document.querySelectorAll("[data-adsterra]").forEach(function(el){
+    if (adsterraSlotFilled(el)) el.classList.add("filled");
+    else el.classList.add("hidden");
+  });
+}
+function loadAdsterraNative(){
+  var c = document.getElementById(ADSTERRA_NATIVE_ID);
+  if (!c) return;
+  if (c.children.length) return; /* already filled */
+  var old = document.getElementById("adsterra-native-script");
+  if (old) old.remove();
+  var s = document.createElement("script");
+  s.id = "adsterra-native-script";
+  s.async = true;
+  s.setAttribute("fetchpriority", "high");
+  s.setAttribute("data-cfasync", "false");
+  s.src = ADSTERRA_NATIVE_SRC;
+  document.head.appendChild(s);
+  setTimeout(adsterraMarkFilled, 10000);
+}
+setTimeout(adsterraMarkFilled, 10000);
+setTimeout(adsterraMarkFilled, 25000);
 async function loadAds(force){
   /* force=true: re-fetch even if already loaded (menu-tap refresh) */
   if ((!force && adsLoaded) || adsLoading || !sb) return;
