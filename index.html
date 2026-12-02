@@ -1871,13 +1871,34 @@ function heartSVG(on){
 function waGlyph(){
   return '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>';
 }
+/* Own thumbnails (Deploy 22, FREE route — no Supabase image transforms):
+   a thumbnail is a ~300px-wide JPEG in the SAME product-images bucket at
+   thumbs/<original-object-path>. Its public URL is derived from the photo
+   URL by inserting "thumbs/" right after "product-images/". NO database
+   schema change. Lists try the thumb first and fall back to the full photo
+   when no thumb exists yet. Storage RLS (migration 028) allows an
+   authenticated user to upload thumbs under thumbs/<their-own-uid>/... —
+   the APP uses this exact same convention. */
+function thumbUrl(url){
+  if (!url || typeof url !== "string") return url;
+  var m = "/product-images/";
+  var i = url.indexOf(m);
+  if (i < 0) return url;
+  return url.slice(0, i + m.length) + "thumbs/" + url.slice(i + m.length);
+}
+function thumbFallback(el){ if (el.dataset && el.dataset.full && el.src !== el.dataset.full) el.src = el.dataset.full; }
+function thumbImgHTML(url, alt, extra){
+  var th = thumbUrl(url);
+  if (!th || th === url) return '<img loading="lazy" decoding="async" src="' + esc(url) + '" alt="' + esc(alt || "") + '"' + (extra || "") + '>';
+  return '<img loading="lazy" decoding="async" src="' + esc(th) + '" data-full="' + esc(url) + '" onerror="thumbFallback(this)" alt="' + esc(alt || "") + '"' + (extra || "") + '>';
+}
 /* Product card — same layout as the app's card: photo, title, big price,
    seller · city, stock line, Order now + WhatsApp pill buttons. */
 function productCard(p){
   var img = (imgMap[p.id] || [])[0];
   var s = sellerOf(p), wa = waLink(p);
-  var thumb = p.video_url ? '<div class="thumb-in"><video controls preload="none"' + (img ? ' poster="' + esc(img) + '"' : '') + ' src="' + esc(p.video_url) + '"></video></div>'
-    : img ? '<div class="thumb-in"><img loading="lazy" decoding="async" src="' + esc(img) + '" alt="' + esc(p.title) + '"></div>'
+  var thumb = p.video_url ? '<div class="thumb-in"><video controls preload="none"' + (img ? ' poster="' + esc(thumbUrl(img)) + '"' : '') + ' src="' + esc(p.video_url) + '"></video></div>'
+    : img ? '<div class="thumb-in">' + thumbImgHTML(img, p.title) + '</div>'
     : '<div class="thumb-in" style="background:' + (CAT_COLORS[p.category_id] || "#64748b") + '">' + (CAT_ICONS[p.category_id] || "📦") + '</div>';
   var corner = Number(p.quantity) <= 0 ? '<span class="badge oos cornerbadge">' + t("outStock") + '</span>'
     : (Number(p.discount_percent) > 0 ? '<span class="badge disc cornerbadge">−' + p.discount_percent + '%</span>' : '');
@@ -2497,7 +2518,7 @@ function renderAll(){
   if (spot) {
     var img = (imgMap[spot.id] || [])[0];
     $("spotlight").innerHTML = '<button class="spotlight" data-open="' + spot.id + '">'
-      + (img ? '<span class="thumb"><span class="thumb-in"><img decoding="async" src="' + esc(img) + '" alt=""></span></span>' : '')
+      + (img ? '<span class="thumb"><span class="thumb-in">' + thumbImgHTML(img, "") + '</span></span>' : '')
       + '<span class="s-body"><span class="s-tag">' + t("featuredToday") + '</span><b class="s-name">' + esc(spot.title) + '</b>'
       + priceHTML(spot) + '</span>'
       + '<span class="s-cta">' + t("shopNow") + '</span></button>';
@@ -3141,6 +3162,18 @@ async function compressImage(file){
   } catch(e){}
   return file;
 }
+async function makeThumbBlob(file, width){
+  try {
+    var bmp = await createImageBitmap(file);
+    var scale = Math.min(1, width / bmp.width);
+    var w = Math.max(1, Math.round(bmp.width * scale)), h = Math.max(1, Math.round(bmp.height * scale));
+    var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    cv.getContext("2d").drawImage(bmp, 0, 0, w, h);
+    if (bmp.close) bmp.close();
+    var blob = await new Promise(function(res){ cv.toBlob(res, "image/jpeg", 0.8); });
+    return (blob && blob.size > 0) ? blob : null;
+  } catch(e){ return null; }
+}
 async function uploadPhoto(file, folder, bucketOverride){
   var bucket = bucketOverride || (folder === "avatar" ? "avatars" : "product-images");
   try {
@@ -3148,6 +3181,16 @@ async function uploadPhoto(file, folder, bucketOverride){
     var path = me.id + "/" + folder + "-" + Date.now() + "-" + Math.floor(Math.random() * 1000000) + ".jpg";
     var up = await sb.storage.from(bucket).upload(path, small, { contentType: "image/jpeg", upsert: true });
     if (up.error) throw up.error;
+    /* Own thumbnail (Deploy 22): ~300px JPEG at thumbs/<same path>,
+       uploaded alongside the full photo. Best-effort only — a failed thumb
+       upload must NEVER fail the product photo (lists fall back to the
+       full photo, and the backfill creates missing thumbs later). */
+    if (bucket === "product-images" && folder === "product") {
+      try {
+        var tb = await makeThumbBlob(file, 300);
+        if (tb) await sb.storage.from(bucket).upload("thumbs/" + path, tb, { contentType: "image/jpeg", upsert: true });
+      } catch(e){}
+    }
     return sb.storage.from(bucket).getPublicUrl(path).data.publicUrl;
   } catch(err){ throw new Error(t("photoFail")); }
 }
@@ -5515,7 +5558,7 @@ function updateSugg(input, box){
       box.innerHTML = list.map(function(p){
         var img = (imgMap[p.id] || [])[0];
         return '<button type="button" class="sugg-row" data-open="' + p.id + '">'
-          + (img ? '<img loading="lazy" decoding="async" src="' + esc(img) + '" alt="">' : '<span class="sugg-ico">' + (CAT_ICONS[p.category_id] || "📦") + '</span>')
+          + (img ? thumbImgHTML(img, "") : '<span class="sugg-ico">' + (CAT_ICONS[p.category_id] || "📦") + '</span>')
           + '<span class="sugg-tx"><b>' + esc(p.title) + '</b><small>' + fmt(effPrice(p)) + ' ' + esc(p.currency) + '</small></span></button>';
       }).join("") + '<button type="button" class="sugg-row sugg-all" data-searchall="1">🔍 ' + esc(t("seeAllResults")) + ' "' + esc(q) + '"</button>';
       var all = box.querySelector("[data-searchall]");
@@ -5559,8 +5602,8 @@ function watchCardHTML(p){
   var img = (imgMap[p.id] || [])[0];
   var s = sellerOf(p);
   var media = p.video_url
-    ? '<video muted loop playsinline preload="' + vidPreload() + '"' + (img ? ' poster="' + esc(img) + '"' : '') + ' src="' + esc(p.video_url) + '"></video>'
-    : (img ? '<img loading="lazy" src="' + esc(img) + '" alt="' + esc(p.title) + '">' : '');
+    ? '<video muted loop playsinline preload="' + vidPreload() + '"' + (img ? ' poster="' + esc(thumbUrl(img)) + '"' : '') + ' src="' + esc(p.video_url) + '"></video>'
+    : (img ? thumbImgHTML(img, p.title) : '');
   var sellerLine = s ? '<div class="watch-seller"><span data-profile="' + esc(s.id) + '">' + esc(s.name || "") + (s.verified ? " \u2713" : "") + '</span>' + (p.city ? " \u00b7 " + esc(p.city) : "") + '</div>'
     : (p.city ? '<div class="watch-seller">' + esc(p.city) + '</div>' : '');
   return '<div class="watchcard"><div class="watch-media" data-open="' + p.id + '">' + media + '</div>'
