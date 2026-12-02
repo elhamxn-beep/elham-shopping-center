@@ -146,6 +146,11 @@ a{color:var(--brand)} button,select,input,textarea{font:inherit;min-height:44px}
 .adsterra-native{margin:0 auto;max-width:600px}
 .adsterra-native.filled{margin:14px auto}
 .adsterra-native.hidden{display:none}
+/* Mondiad → Adsterra fallback (owner, 2026-12-03): a fallback host lives
+   inside a Mondiad slot. The 320x50 fallback needs the full 320px width,
+   and a filled fallback inside .adslot must not double the slot's margin. */
+.adslot-adsterra[data-adsterra-format="320x50"]{max-width:320px}
+.adslot .adslot-adsterra.filled{margin:0 auto}
 /* In-feed Mondiad ads (owner 2026-12-02): Market after every 4th product,
    Feeds after every 4th post, Watch after every 6th card. An unfilled slot
    is an empty div — no height and no margin, so it leaves no gap; margin
@@ -2338,8 +2343,8 @@ function goto(view, opts){
   if (view === "marketplace") refreshVisibleInfeedAds($("mkGrid")); /* in-feed ads: refresh-on-view-open */
   if (view === "feeds") refreshVisibleInfeedAds($("postList"));
   if (view === "earn") refreshNative();
-  if (prevView === "earn" && view !== "earn") clearEarnAdsterraNative(); /* Earn native container is view-local (Deploy 27) — remove it so the Marketplace native can fill */
-  if (view === "earn") mountEarnAdsterraNative();
+  if (prevView === "earn" && view !== "earn") { clearEarnAdsterraNative(); clearEarnMondiadFallbackNative(); clearEarnFallbackTimer(); } /* Earn native containers are view-local (Deploy 27 + Mondiad fallback) — remove them so the Marketplace native can fill */
+  if (view === "earn") armEarnNativeDecision(); /* Mondiad first: the Deploy 27 Earn native mounts only once Mondiad's fill window has passed and it filled; if Mondiad stayed empty the Adsterra Native fallback takes the Mondiad position instead */
   buildNav();
   document.body.classList.toggle("in-chat", view === "chat");
   var mb = $("mobilebar"); if (mb) document.documentElement.style.setProperty("--barH", mb.offsetHeight + "px");
@@ -3488,10 +3493,11 @@ var BOTTOM_SLOT_IDS = { shop: "adSlotBottomHome", marketplace: "adSlotBottomMark
 function refreshBottomSlot(view){
   var id = BOTTOM_SLOT_IDS[view]; if (!id) return;
   var el = $(id); if (!el) return;
-  if (el.querySelector("iframe")) return; /* already filled */
+  if (el.querySelector("[data-mndbanid] iframe")) return; /* already filled — scoped to the placement div so a fallback Adsterra iframe in the same slot is never mistaken for a Mondiad fill */
   if (!el.querySelector("[data-mndbanid]")) return;
   el.innerHTML = MONDIAD_BANNER_HTML; /* fresh placement div for the new scan */
   reloadBannerScript();
+  armMondiadFallback(el, "banner"); /* fallback check ~12s later if Mondiad still hasn't filled */
 }
 /* Ad rotation (owner 2026-12-01): every 30s, if the current page's ad is
    filled AND visible on screen, swap in a fresh ad. 30s is the safe
@@ -3499,7 +3505,7 @@ function refreshBottomSlot(view){
 function rotateBanner(pos){
   var el = $(BANNER_SLOT_IDS[pos]); if (!el) return;
   var inner = el.querySelector("[data-mndbanid]"); if (!inner) return;
-  if (!el.querySelector("iframe")) return; /* nothing to rotate yet */
+  if (!inner.querySelector("iframe")) return; /* nothing to rotate yet — scoped to the placement div so a fallback-filled slot is never rotated away */
   var r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > window.innerHeight) return;
   el.innerHTML = bannerHTMLFor(pos);
   reloadBannerScript();
@@ -3507,7 +3513,7 @@ function rotateBanner(pos){
 function rotateNative(){
   var el = $("earnRewardSlot"); if (!el) return;
   var inner = el.querySelector("[data-mndazid]"); if (!inner) return;
-  if (!el.querySelector("iframe") && !inner.children.length) return;
+  if (!inner.querySelector("iframe") && !inner.children.length) return;
   var r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > window.innerHeight) return;
   el.innerHTML = MONDIAD_NATIVE_HTML;
   reloadNativeScript();
@@ -3554,10 +3560,11 @@ function reloadBannerScript(){
 }
 function refreshBanner(pos){
   var el = $(BANNER_SLOT_IDS[pos]); if (!el) return;
-  if (el.querySelector("iframe")) return; /* already filled */
+  if (el.querySelector("[data-mndbanid] iframe")) return; /* already filled — scoped to the placement div so a fallback Adsterra iframe in the same slot is never mistaken for a Mondiad fill */
   if (!el.querySelector("[data-mndbanid]")) return; /* in-house banner — leave it */
   el.innerHTML = bannerHTMLFor(pos); /* fresh placement div for the new scan */
   reloadBannerScript();
+  armMondiadFallback(el, "banner"); /* fallback check ~12s later if Mondiad still hasn't filled */
 }
 /* Native refresh (owner 2026-12-01): same hidden-at-load bug as the banner —
    the Earn page is hidden when native.js first scans, so its slot never
@@ -3580,9 +3587,9 @@ function reloadNativeScript(){
 }
 function refreshNative(){
   var el = $("earnRewardSlot"); if (!el) return;
-  if (el.querySelector("iframe")) return; /* already filled */
   var inner = el.querySelector("[data-mndazid]");
   if (!inner) return; /* no placement — nothing to refresh */
+  if (inner.querySelector("iframe")) return; /* already filled — scoped to the placement div so a fallback Adsterra iframe in the same slot is never mistaken for a Mondiad fill */
   if (inner.children.length) return; /* native filled it */
   el.innerHTML = MONDIAD_NATIVE_HTML; /* fresh placement div for the new scan */
   reloadNativeScript();
@@ -3787,6 +3794,7 @@ function refreshAdsterraBanners(view){
   sec.querySelectorAll("[data-adsterra]").forEach(function(el){
     var fmt = el.getAttribute("data-adsterra-format") || el.getAttribute("data-adsterra");
     if (!ADSTERRA_IFRAME_SPECS[fmt]) return; /* native — not a banner */
+    if (el.hasAttribute("data-mondiad-fallback")) return; /* fallback hosts are managed by the fallback timer, not the view-open refresh */
     if (el.querySelector("iframe")) return; /* already filled — Mondiad parity: refresh only empty slots */
     reloaded = true;
     refreshAdsterraSlot(el);
@@ -3837,6 +3845,122 @@ function loadAdsterraNative(){
 }
 setTimeout(adsterraMarkFilled, 10000);
 setTimeout(adsterraMarkFilled, 25000);
+/* ============ Mondiad → Adsterra fallback (owner, 2026-12-03) ============
+   Mondiad fill has stopped entirely since 2026-12-02 ~20:30 (all zones
+   Active, no suspension — a Mondiad-side problem; Sergey emailed). Until
+   it recovers, a Mondiad slot would sit empty forever. So: after a
+   Mondiad slot's fill window (MONDIAD_FALLBACK_DELAY after its last
+   refresh), if it is STILL empty, an Adsterra ad loads in the SAME
+   position instead — never both at once, never an empty box (the
+   fallback collapses too if Adsterra doesn't fill, via adsterraMarkFilled).
+   Format mapping: home/market/product banners → 300x250; every shared
+   bottom slot (max 320px) → 320x50; Earn native → Adsterra Native.
+   Mondiad keeps priority on every view open: refreshBanner wipes the
+   slot to a fresh Mondiad placement (fallback gone with it) and the
+   timer re-arms — so if Mondiad fills on a later visit it takes the
+   slot back; the fallback only returns if Mondiad stays empty again.
+   The 30s rotation only touches filled Mondiad slots, so a fallback
+   is never rotated away. Native container-id rule: only one live
+   #container-<key> may exist — the Earn fallback native mounts only
+   while Earn is open, and the Deploy 27 Earn native stays unmounted
+   while the fallback is active (see armEarnNativeDecision). */
+var MONDIAD_FALLBACK_DELAY = 12000;
+var mondiadFallbackTimers = {};
+function mondiadSlotMondiadFilled(el, kind){
+  if (kind === "native") {
+    var nz = el.querySelector("[data-mndazid]");
+    return !!(nz && (nz.children.length || nz.querySelector("iframe")));
+  }
+  var b = el.querySelector("[data-mndbanid]");
+  return !!(b && b.querySelector("iframe"));
+}
+function mondiadFallbackVisible(el){
+  if (!document.body.contains(el)) return false;
+  var v = el.closest(".view");
+  if (v && !v.classList.contains("on")) return false;
+  var sh = el.closest("#sheet");
+  if (sh && !$("modal").classList.contains("on")) return false;
+  return true;
+}
+function mondiadFallbackFormatFor(el){
+  if (el.id === "adSlotHome" || el.id === "adSlotMarket" || el.id === "adSlotProduct") return "300x250";
+  return "320x50";
+}
+function clearMondiadFallbackTimer(el){
+  var t = mondiadFallbackTimers[el.id];
+  if (t) { clearTimeout(t); delete mondiadFallbackTimers[el.id]; }
+}
+function armMondiadFallback(el, kind){
+  if (!el || !el.id) return;
+  clearMondiadFallbackTimer(el);
+  mondiadFallbackTimers[el.id] = setTimeout(function(){ checkMondiadFallback(el, kind); }, MONDIAD_FALLBACK_DELAY);
+}
+function mountMondiadFallback(el, fmt){
+  var host = el.querySelector("[data-mondiad-fallback]");
+  if (!host) {
+    host = document.createElement("div");
+    host.className = "adslot-adsterra";
+    host.setAttribute("data-mondiad-fallback", "banner");
+    host.setAttribute("data-adsterra", "fallback-" + el.id);
+    host.setAttribute("data-adsterra-format", fmt);
+    host.setAttribute("aria-label", "Advertisement");
+    el.appendChild(host);
+  }
+  if (host.querySelector("iframe")) return; /* already filled */
+  refreshAdsterraSlot(host); /* serialized queue — never races window.atOptions */
+}
+function checkMondiadFallback(el, kind){
+  delete mondiadFallbackTimers[el.id];
+  if (!mondiadFallbackVisible(el)) return;
+  var host = el.querySelector("[data-mondiad-fallback]");
+  if (mondiadSlotMondiadFilled(el, kind)) { if (host) host.remove(); return; } /* Mondiad won — fallback (if any) goes */
+  if (!el.querySelector(kind === "native" ? "[data-mndazid]" : "[data-mndbanid]")) { if (host) host.remove(); return; } /* in-house banner won the slot */
+  mountMondiadFallback(el, mondiadFallbackFormatFor(el));
+}
+/* Earn native decision (owner, 2026-12-03 — fallback): the Deploy 27 Earn
+   native and the Mondiad-position fallback native share one container
+   id, so only one may exist at a time. The decision is made once per
+   Earn visit, ~12s after entering (Mondiad's fill window): Mondiad
+   filled → the Deploy 27 native mounts as normal; Mondiad empty →
+   the fallback native mounts in the Mondiad position and the Deploy 27
+   native stays unmounted this visit. */
+var earnFallbackTimer = 0;
+function clearEarnFallbackTimer(){ if (earnFallbackTimer) { clearTimeout(earnFallbackTimer); earnFallbackTimer = 0; } }
+function armEarnNativeDecision(){
+  clearEarnFallbackTimer();
+  var slot = $("earnRewardSlot"); if (!slot) return;
+  var inner = slot.querySelector("[data-mndazid]");
+  if (inner && (inner.children.length || inner.querySelector("iframe"))) { mountEarnAdsterraNative(); return; } /* Mondiad already filled — normal Deploy 27 native */
+  earnFallbackTimer = setTimeout(checkEarnNativeFallback, MONDIAD_FALLBACK_DELAY);
+}
+function checkEarnNativeFallback(){
+  earnFallbackTimer = 0;
+  if (curView !== "earn") return;
+  var slot = $("earnRewardSlot"); if (!slot) return;
+  var inner = slot.querySelector("[data-mndazid]");
+  if (!inner) { mountEarnAdsterraNative(); return; }
+  if (inner.children.length || inner.querySelector("iframe")) { mountEarnAdsterraNative(); return; } /* Mondiad filled — normal Deploy 27 native */
+  /* Mondiad still empty — Adsterra Native in the Mondiad position. The
+     Deploy 27 Earn native stays unmounted: only one live container id. */
+  var host = slot.querySelector("[data-mondiad-fallback]");
+  if (!host) {
+    host = document.createElement("div");
+    host.className = "adsterra-native";
+    host.setAttribute("data-mondiad-fallback", "native");
+    host.setAttribute("data-adsterra", "native-earn-fallback");
+    host.setAttribute("aria-label", "Advertisement");
+    slot.appendChild(host);
+  }
+  var c = host.querySelector("#" + ADSTERRA_NATIVE_ID);
+  if (c && c.children.length) return; /* already filled */
+  host.innerHTML = '<div id="' + ADSTERRA_NATIVE_ID + '"></div>';
+  loadAdsterraNative();
+}
+function clearEarnMondiadFallbackNative(){
+  var slot = $("earnRewardSlot"); if (!slot) return;
+  var host = slot.querySelector("[data-mondiad-fallback]");
+  if (host) host.remove();
+}
 async function loadAds(force){
   /* force=true: re-fetch even if already loaded (menu-tap refresh) */
   if ((!force && adsLoaded) || adsLoading || !sb) return;
