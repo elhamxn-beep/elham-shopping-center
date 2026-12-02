@@ -2237,12 +2237,17 @@ function memberSinceText(p){
    chat / create-post / edit-profile must never wipe what the user typed. */
 var lastViewRefreshAt = {};
 function refreshViewOnReturn(view){
-  if (Date.now() - (lastViewRefreshAt[view] || 0) < 60000) return;
+  if (Date.now() - (lastViewRefreshAt[view] || 0) < 60000) return null;
   lastViewRefreshAt[view] = Date.now();
-  if (view === "shop" || view === "marketplace" || view === "profiles") loadAll(); /* loadAll() itself also keeps its 60s cache */
-  else if (view === "feeds") { loadFeeds(); loadWants(); }
-  else if (view === "delivery") loadCouriers();
+  /* Returns the refresh promise (or null): Deploy 25 rotation advances
+     only after a refresh actually succeeds — a failed/offline refresh
+     must not burn a cycle step. loadAll()/loadFeeds() resolve true on a
+     fresh fetch (or a fresh cache paint) and false on failure. */
+  if (view === "shop" || view === "marketplace" || view === "profiles") return loadAll(); /* loadAll() itself also keeps its 60s cache */
+  else if (view === "feeds") { if (typeof feedsHasDraft === "function" && feedsHasDraft()) return null; loadWants(); return loadFeeds(); }
+  else if (view === "delivery") { loadCouriers(); return null; }
   /* messages / orders / earn / account / admin already re-fetch inside goto() */
+  return null;
 }
 function goto(view, opts){
   var push = !opts || opts.push !== false;
@@ -2273,8 +2278,11 @@ function goto(view, opts){
   updateGuestTab(); /* guest tab hides on view change (new view starts at top) */
   if (push) pushNavState({ view: view });
   var rvBefore = lastViewRefreshAt[view] || 0;
-  if (view !== prevView) refreshViewOnReturn(view); /* return-refresh: a genuine switch to a main list view reloads it */
+  var rvPromise = null;
+  if (view !== prevView) rvPromise = refreshViewOnReturn(view); /* return-refresh: a genuine switch to a main list view reloads it */
   if (view === "shop" && view !== prevView && (lastViewRefreshAt[view] || 0) !== rvBefore) { advanceFeatured(); renderFeatured(); } /* return-refresh rotated the spotlight too — only when a refresh actually fired (60s guard inside refreshViewOnReturn); the lists keep their stable order, only the spotlight + featured-strip window move */
+  if (view === "marketplace" && view !== prevView && rvPromise) { Promise.resolve(rvPromise).then(function(ok){ if (ok) { advanceMarketLead(); renderMarket(); } }); } /* Deploy 25: return-refresh rotates the Marketplace lead too — only after the refresh succeeds */
+  if (view === "feeds" && view !== prevView && rvPromise) { Promise.resolve(rvPromise).then(function(ok){ if (ok) { advanceFeedLead(); renderPosts(); } }); } /* Deploy 25: return-refresh rotates the Feeds lead too — only after the refresh succeeds */
   if (view === "messages") loadConvs();
   if (view === "orders") loadOrders();
   if (view === "earn") loadEarn();
@@ -2299,10 +2307,13 @@ function refreshMenuView(nv){
        same-view refreshes, so justRefreshed is false then. */
     var justRefreshed = Date.now() - (lastViewRefreshAt[nv] || 0) < 5000;
     if (!justRefreshed) {
-      if (nv === "shop" || nv === "marketplace" || nv === "profiles") loadAll();
-      else if (nv === "feeds") { loadFeeds(); loadWants(); }
+      var menuPromise = null;
+      if (nv === "shop" || nv === "marketplace" || nv === "profiles") menuPromise = loadAll();
+      else if (nv === "feeds") { loadWants(); menuPromise = loadFeeds(); }
       else if (nv === "delivery") loadCouriers();
       if (nv === "shop") { advanceFeatured(); renderFeatured(); } /* menu-tap refresh rotates the spotlight too (goto() above already skipped its own rotation when it just refreshed — the 5s guard keeps this to one rotation per tap) */
+      if (nv === "marketplace" && menuPromise) { Promise.resolve(menuPromise).then(function(ok){ if (ok) { advanceMarketLead(); renderMarket(); } }); } /* Deploy 25: menu-tap refresh rotates the Marketplace lead too — only after the refresh succeeds */
+      if (nv === "feeds" && menuPromise) { Promise.resolve(menuPromise).then(function(ok){ if (ok) { advanceFeedLead(); renderPosts(); } }); } /* Deploy 25: menu-tap refresh rotates the Feeds lead too — only after the refresh succeeds */
     }
     /* menu-tap refresh also re-fetches ads (sponsored banners/listings) on
        shop + marketplace — plain loadAds() only loads once (adsLoaded guard) */
@@ -2505,25 +2516,34 @@ async function loadFirstPage(myToken){
   renderAll(); loadFeeds(); loadWants(); loadCouriers();
   if (!lowDataOn()) loadRestInBackground(myToken); /* low-bandwidth mode: no background catalog prefetch (P11) */
 }
+/* loadAll() resolves true when fresh data was fetched (or the cache paint
+   was fresh) and false when the fetch failed / fell back to the offline
+   cache — Deploy 25 rotation callers advance only on true, so a failed
+   or offline refresh never burns a cycle step. A superseded load (a newer
+   loadAll started while this one was in flight) also resolves false; the
+   newer load owns the rotation step. */
 async function loadAll(force){
   if (!sb) {
     if (force) sbFallbackTried = false; /* a manual Retry re-attempts the fallback CDN (P12) */
     var ok = await ensureSb();
-    if (!ok) { if (loadOfflineCache() || products.length) { usingCache = true; renderAll(); showConnError(false); showOfflineNote(true); } else { showConnError(true); showLoadError(true); } return; }
+    if (!ok) { if (loadOfflineCache() || products.length) { usingCache = true; renderAll(); showConnError(false); showOfflineNote(true); } else { showConnError(true); showLoadError(true); } return false; }
   }
   /* Menu-tap cache (speed fix 2026-12-01): every shop/marketplace/profiles
      tap used to throw away all products and re-fetch the first page from
      the server — on slow mobile data that was a blank wait on every tap.
      If the data is younger than 60s, paint instantly from the cache;
      anything older (or a forced reload after a change) fetches fresh. */
-  if (!force && products.length && Date.now() - lastLoadAt < 60000) { renderAll(); return; }
+  if (!force && products.length && Date.now() - lastLoadAt < 60000) { renderAll(); return true; }
   var myToken = ++loadToken;
   prodDone = false; prodLoading = false; pagePromise = null; prodTotal = 0; prodMeta = [];
   imgMap = {};
   try {
     await withTimeout(loadFirstPage(myToken), 25000);
+    if (myToken !== loadToken) return false; /* superseded — a newer load owns the rotation step */
+    return true;
   } catch (e) {
     if (myToken === loadToken){ if (loadOfflineCache() || products.length) { usingCache = true; renderAll(); showConnError(false); showOfflineNote(true); } else { showConnError(true); showLoadError(true); } }
+    return false;
   }
 }
 /* Category chips — the app's chip row above the shop grid; the chips drive
@@ -2707,8 +2727,40 @@ function marketFiltered(){
   if (q) sorted.sort(function(a, b){ return searchScore(b, q) - searchScore(a, q); }); /* closest matches first; chosen sort breaks ties */
   return sorted;
 }
+/* Marketplace lead rotation (owner 2026-12-02, Deploy 25): Marketplace
+   got pull-to-refresh in Deploy 24 but NO rotation — the list order is
+   stable (newest first), so the same product stayed first on every visit.
+   The lead now cycles through the SAME top-10 most-viewed pool as the
+   Shop spotlight (featPool: photo, in stock, never a sample; views desc,
+   newest breaks ties). mkLeadId is session-level and is NEVER reset by
+   renderAll/renderMarket, so consecutive genuine refreshes/visits always
+   show a different first product and a product only repeats after the
+   full 10-cycle. Only the FIRST product moves — the rest of the list
+   keeps its stable order, and when a search/filter is active the lead
+   does not move at all (relevance order wins). Advance happens only
+   after a refresh succeeds (goto / refreshMenuView / refreshMarketplace);
+   a failed/offline refresh never advances it. */
+var mkLeadId = null;
+function advanceMarketLead(){
+  var pool = featPool();
+  if (pool.length < 2) return;
+  var pos = -1;
+  for (var i = 0; i < pool.length; i++) if (pool[i].id === mkLeadId) { pos = i; break; }
+  mkLeadId = pool[(pos + 1) % pool.length].id; /* next after the one leading now; wraps to the start after the cycle */
+}
+function marketLeadFirst(list){
+  if (!mkLeadId) return list;
+  var idx = -1;
+  for (var i = 0; i < list.length; i++) if (list[i].id === mkLeadId) { idx = i; break; }
+  if (idx <= 0) return list;
+  var out = list.slice();
+  var lead = out.splice(idx, 1)[0];
+  out.unshift(lead);
+  return out;
+}
 function renderMarket(){
   var list = marketFiltered();
+  if (!mkHasFilter()) list = marketLeadFirst(list); /* unfiltered Marketplace only: the rotated lead goes first, the rest keeps stable order */
   $("mkCount").textContent = list.length + " " + t("results");
   if (!list.length && !prodDone && mkHasFilter()) { $("mkGrid").innerHTML = '<div class="loading"><div class="spin"></div><span>' + esc(t("loading")) + '</span></div>'; }
   else renderGridInfeed($("mkGrid"), list.slice(0, mkShown), 4, "infeed-mk"); /* in-feed Mondiad ad after every 4th product (owner 2026-12-02) */
@@ -3615,9 +3667,55 @@ async function uploadVideo(file){
   return sb.storage.from("post-videos").getPublicUrl(path).data.publicUrl;
 }
 
+/* Feeds lead rotation (owner 2026-12-02, Deploy 25): Feeds got
+   return-refresh in Deploy 23 but NO rotation and NO pull-to-refresh,
+   so the same old post stayed first on every visit. The lead now cycles
+   through the 10 NEWEST posts (posts arrive newest-first from the
+   server). feedLeadId is session-level and is NEVER reset by renderPosts,
+   so consecutive genuine refreshes/visits always show a different first
+   post and a post only repeats after the full 10-cycle. Only the FIRST
+   post moves — the full feed below keeps its stable newest-first order,
+   and the in-feed ad still lands after every 4th post. Advance happens
+   only after a refresh succeeds (goto / refreshMenuView / refreshFeeds);
+   a failed/offline refresh never advances it. */
+var FEED_LEAD_POOL_N = 10;
+var feedLeadId = null;
+function feedLeadPool(){ return posts.slice(0, FEED_LEAD_POOL_N); }
+function advanceFeedLead(){
+  var pool = feedLeadPool();
+  if (pool.length < 2) return;
+  var pos = -1;
+  for (var i = 0; i < pool.length; i++) if (pool[i].id === feedLeadId) { pos = i; break; }
+  feedLeadId = pool[(pos + 1) % pool.length].id; /* next after the one leading now; wraps to the start after the cycle */
+}
+function feedLeadFirst(list){
+  if (!feedLeadId) return list;
+  var idx = -1;
+  for (var i = 0; i < list.length; i++) if (list[i].id === feedLeadId) { idx = i; break; }
+  if (idx <= 0) return list;
+  var out = list.slice();
+  var lead = out.splice(idx, 1)[0];
+  out.unshift(lead);
+  return out;
+}
+/* A typed comment/answer inside the feed must never be wiped by a
+   refresh: renderPosts()/renderWants() replace the lists, so a
+   pull-to-refresh (or a return-refresh) is skipped while any comment or
+   answer box in the feed holds typed text. The want form itself lives
+   outside both lists, so its typed text is never touched either way. */
+function feedsHasDraft(){
+  var els = document.querySelectorAll("#postList input, #postList textarea, #wantList input, #wantList textarea");
+  for (var i = 0; i < els.length; i++) if ((els[i].value || "").trim()) return true;
+  return false;
+}
+function refreshFeeds(){
+  if (feedsHasDraft()) return Promise.resolve(false); /* never wipe a typed comment/answer on refresh */
+  loadWants();
+  return Promise.resolve(loadFeeds()).then(function(ok){ if (ok) { advanceFeedLead(); renderPosts(); } return ok; });
+}
 /* ================= feeds & wants ================= */
 async function loadFeeds(){
-  if (!sb) return;
+  if (!sb) return false;
   try {
     var res = await sb.from("posts").select("*").order("created_at", { ascending: false }).limit(40);
     posts = res.data || [];
@@ -3636,10 +3734,11 @@ async function loadFeeds(){
     }
     if (me) { try { var sv = await sb.from("saved_posts").select("post_id").eq("user_id", me.id); savedPosts = {}; (sv.data || []).forEach(function(r){ savedPosts[r.post_id] = 1; }); } catch(e){} }
     renderPosts();
-  } catch(e){}
+    return true;
+  } catch(e){ return false; }
 }
 function renderPosts(){
-  var _pcards = posts.map(function(p){
+  var _pcards = feedLeadFirst(posts).map(function(p){
     var a = profMap[p.user_id] || {};
     var liked = me && (p._likes || []).some(function(x){ return x.user_id === me.id; });
     var attached = p.product_id ? products.filter(function(x){ return x.id === p.product_id; })[0] : null;
@@ -5696,14 +5795,31 @@ function renderSearch(){
    the video itself is impossible). */
 var watchOpen = false;
 var watchIO = null;
+var watchStartIdx = 0; /* Deploy 25: session-level rotating start point for the Watch feed */
+var watchOpenedOnce = false;
 function watchFeedList(){
   /* No cap (owner 2026-12-02): EVERY product with a photo appears in the
      feed, most-viewed first. Performance stays sane — Watch cards use
      ~300px thumbnails with loading="lazy", and videos preload metadata
      only (vidPreload). The full catalog is already on the phone:
      openWatch pages it in with loadAllForSearch when it is not
-     complete yet. */
-  return sortList(products.filter(function(p){ return (imgMap[p.id] || []).length; }), "views");
+     complete yet.
+     Deploy 25 rotating start point: the feed order itself NEVER changes
+     (same most-viewed order, so swiping through still covers everything
+     in order) — only the entry point rotates. watchStartIdx advances by
+     one on every genuine open / successful pull-to-refresh and is NEVER
+     reset by renderWatch, so each visit begins with a different product
+     and the start only repeats after the full cycle through the list. */
+  var sorted = sortList(products.filter(function(p){ return (imgMap[p.id] || []).length; }), "views");
+  if (!sorted.length || watchStartIdx <= 0) return sorted;
+  var start = watchStartIdx % sorted.length;
+  if (!start) return sorted;
+  return sorted.slice(start).concat(sorted.slice(0, start));
+}
+function advanceWatchStart(){
+  var n = watchFeedList().length;
+  if (n < 2) return;
+  watchStartIdx = (watchStartIdx + 1) % n; /* next start product; wraps to the head after the full cycle */
 }
 function watchCardHTML(p){
   var img = (imgMap[p.id] || [])[0];
@@ -5773,19 +5889,30 @@ function setupWatchIO(){
    the instant paint from the cache is already fresh then. Otherwise a
    background re-fetch (fresh first page, then the rest of the catalog)
    and a re-render while Watch is still open; the old feed stays visible
-   until the fresh one is ready, so there is never a blank wait. */
+   until the fresh one is ready, so there is never a blank wait.
+   Deploy 25 PTR fix: the pull-to-refresh used to call this with no
+   argument, so on a fresh catalog it hit the no-op above and the pull
+   visibly did NOTHING — that is why the owner reported pull-to-refresh
+   does not work on Watch. refreshWatchData(true) (forced, from the pull
+   gesture) bypasses the no-op and always re-fetches, so a pull genuinely
+   refreshes. Resolves true only when fresh data arrived (or the catalog
+   was fresh but incomplete and the rest was paged in); a failed/offline
+   refresh resolves false and the caller must not advance the start. */
 var watchRefreshing = false;
-async function refreshWatchData(){
-  if (watchRefreshing) return;
+async function refreshWatchData(force){
+  if (watchRefreshing) return false;
   var stale = Date.now() - lastLoadAt >= 60000;
-  if (!stale && prodDone) return;
+  if (!force && !stale && prodDone) return false;
   watchRefreshing = true;
+  var ok = false;
   try {
-    if (stale) await loadAll(true);
-    await loadAllForSearch();
-  } catch(e){}
+    if (stale || force) ok = !!(await loadAll(true));
+    else ok = true; /* catalog fresh but incomplete: just page the rest in below */
+    if (ok) { try { await loadAllForSearch(); } catch(e){} }
+  } catch(e){ ok = false; }
   watchRefreshing = false;
   if (watchOpen) renderWatch();
+  return ok;
 }
 /* Pull-to-refresh on Watch (owner 2026-12-02, TikTok-style): pulling down
    from the very top of the feed shows the indicator and reloads the feed
@@ -5816,7 +5943,12 @@ function bindWatchPtr(){
     var pulled = ptrPull; ptrPull = 0;
     if (pulled >= 70) {
       ptrBusy = true; watchPtrSet(0, true);
-      refreshWatchData().then(function(){ ptrBusy = false; watchPtrSet(0, false); if (watchOpen) { var ww = $("watchWrap"); if (ww) ww.scrollTop = 0; } });
+      /* Deploy 25: forced refresh (bypasses the fresh-catalog no-op in
+         refreshWatchData, so a pull genuinely refetches) and, only when
+         it succeeds, advance the rotating start point by one — the next
+         card up is a different product. A failed/offline pull never
+         advances: the feed stays exactly as it was. */
+      refreshWatchData(true).then(function(ok){ ptrBusy = false; watchPtrSet(0, false); if (ok) { advanceWatchStart(); renderWatch(); } if (watchOpen) { var ww = $("watchWrap"); if (ww) ww.scrollTop = 0; } });
     } else watchPtrSet(0, false);
   }
   w.addEventListener("touchend", ptrEnd, { passive: true });
@@ -5826,6 +5958,13 @@ function openWatch(opts){
   var ov = $("watchOverlay"); if (!ov) return;
   closeModal(); /* product/cart/share sheets sit above the feed (z-80); close any open sheet first */
   if (!watchOpen) {
+    /* Deploy 25: a genuine re-open starts the feed at a different
+       product (first-ever open starts at the most-viewed one). The
+       advance happens before the first paint, so the new start is what
+       the owner sees immediately; the background refresh below re-renders
+       with the same start and never advances twice. */
+    if (watchOpenedOnce) advanceWatchStart();
+    watchOpenedOnce = true;
     renderWatch();
     ov.classList.add("on");
     watchOpen = true;
@@ -5845,14 +5984,15 @@ function closeWatch(){
 }
 $("watchBtn").onclick = function(){ openWatch(); };
 bindWatchPtr(); /* pull-to-refresh on the Watch feed */
-/* Pull-to-refresh on Shop home + Marketplace (owner 2026-12-02): the two
-   main lists scroll with the window, so this listens on window touch
-   events instead of a scroll container (unlike Watch, which has its own
-   #watchWrap). Same pattern as Watch PTR: armed only at scrollY 0 while
-   pulling down, the #homePtr indicator follows the finger, release past
-   70px triggers a real forced refetch — loadAll(true) bypasses the 60s
-   cache guard, so products added since the last load actually appear.
-   Below the threshold it springs back. Never blocks vertical scrolling:
+/* Pull-to-refresh on Shop home + Marketplace + Feeds (owner 2026-12-02;
+   Feeds added Deploy 25): the three main lists scroll with the window,
+   so this listens on window touch events instead of a scroll container
+   (unlike Watch, which has its own #watchWrap). Same pattern as Watch
+   PTR: armed only at scrollY 0 while pulling down, the #homePtr
+   indicator follows the finger, release past 70px triggers a real forced
+   refetch — loadAll(true) bypasses the 60s cache guard, so products
+   added since the last load actually appear. Below the threshold it
+   springs back. Never blocks vertical scrolling:
    the move is only intercepted while pulling DOWN at the very top, where
    there is nothing to scroll to; every other swipe is untouched. Never
    armed while a sheet/modal is open, while Watch is open, or while
@@ -5866,12 +6006,12 @@ function homePtrSet(pull, busy){
   else el.style.height = "0";
 }
 function refreshShopHome(){ advanceFeatured(); renderFeatured(); return loadAll(true); } /* PTR on Shop home: rotate the spotlight first (instant), then force-refetch */
-function refreshMarketplace(){ return loadAll(true); } /* PTR on Marketplace: force-refetch, newest products appear */
+function refreshMarketplace(){ return Promise.resolve(loadAll(true)).then(function(ok){ if (ok) { advanceMarketLead(); renderMarket(); } return ok; }); } /* PTR on Marketplace: force-refetch, then rotate the lead — only after the refetch succeeds */
 function bindHomePtr(){
   if (window._homePtrBound) return; window._homePtrBound = true;
   window.addEventListener("touchstart", function(e){
     if (homePtrBusy) return;
-    if ((curView === "shop" || curView === "marketplace") && window.scrollY <= 0 && e.touches.length === 1 && !watchOpen) {
+    if ((curView === "shop" || curView === "marketplace" || curView === "feeds") && window.scrollY <= 0 && e.touches.length === 1 && !watchOpen) {
       var t = e.target;
       if (t && t.closest && t.closest("input,textarea,select,.modal,.sugg")) { homePtrActive = false; return; }
       var m = $("modal"); if (m && m.classList.contains("on")) { homePtrActive = false; return; }
@@ -5889,14 +6029,14 @@ function bindHomePtr(){
     var pulled = homePtrPull; homePtrPull = 0;
     if (pulled >= 70) {
       homePtrBusy = true; homePtrSet(0, true);
-      var p = (curView === "shop") ? refreshShopHome() : refreshMarketplace();
+      var p = (curView === "shop") ? refreshShopHome() : (curView === "feeds" ? refreshFeeds() : refreshMarketplace());
       Promise.resolve(p).then(function(){ homePtrBusy = false; homePtrSet(0, false); window.scrollTo({ top: 0 }); });
     } else homePtrSet(0, false);
   }
   window.addEventListener("touchend", homePtrEnd, { passive: true });
   window.addEventListener("touchcancel", function(){ homePtrActive = false; homePtrPull = 0; homePtrSet(0, false); }, { passive: true });
 }
-bindHomePtr(); /* pull-to-refresh on Shop home + Marketplace */
+bindHomePtr(); /* pull-to-refresh on Shop home + Marketplace + Feeds (Deploy 25: Feeds added) */
 /* Marketplace filters page: open the separate Filters view; Apply just goes
    back (filters apply live via onMkFilter); Clear all resets every control. */
 $("mkFiltersBtn").onclick = function(){ goto("mkfilters"); };
