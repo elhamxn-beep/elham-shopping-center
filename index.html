@@ -131,6 +131,22 @@ a{color:var(--brand)} button,select,input,textarea{font:inherit;min-height:44px}
 .adslot{margin:14px 0}
 .adslot.hidden{display:none}
 .adslot-bottom{margin:10px auto 8px;max-width:320px;text-align:center}
+/* In-feed Mondiad ads (owner 2026-12-02): Market after every 4th product,
+   Feeds after every 4th post, Watch after every 6th card. An unfilled slot
+   is an empty div — no height and no margin, so it leaves no gap; margin
+   appears only once the slot is filled (.infeed-filled, added by JS when an
+   iframe / native content is detected; :has() does the same instantly). */
+.infeed-ad{margin:0 auto;max-width:360px;text-align:center}
+.infeed-ad.infeed-filled,.infeed-ad:has(iframe),.infeed-ad:has([data-mndazid]>*){margin:14px auto}
+.infeed-ad iframe{max-width:100%}
+/* Watch ad card: collapsed (height 0, not a snap point) until filled, then
+   a full-height .watchcard snap element. touch-action pan-x pan-y lets a
+   vertical drag starting on the ad still scroll the feed, and a horizontal
+   swipe still works. */
+.watchcard.watch-ad{height:0;min-height:0;overflow:hidden;scroll-snap-align:none;scroll-snap-stop:normal;touch-action:pan-x pan-y}
+.watchcard.watch-ad.infeed-filled,.watchcard.watch-ad:has(iframe),.watchcard.watch-ad:has([data-mndazid]>*){height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center}
+.watch-ad-inner{width:100%;max-width:360px;margin:auto;text-align:center;padding:20px 12px}
+.watch-ad-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:8px}
 .adcard{display:block;position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);box-shadow:var(--shadow);text-decoration:none;color:var(--text)}
 .adcard img{width:100%;max-height:180px;object-fit:cover;display:block}
 .adcard .adbody{padding:10px 12px}
@@ -2192,6 +2208,8 @@ function goto(view, opts){
   for (var i=0;i<vs.length;i++) vs[i].classList.toggle("on", vs[i].id === "view-" + view);
   var apos = VIEW_AD_POS[view]; if (apos) refreshBanner(apos);
   refreshBottomSlot(view); /* home/marketplace small bottom slot */
+  if (view === "marketplace") refreshVisibleInfeedAds($("mkGrid")); /* in-feed ads: refresh-on-view-open */
+  if (view === "feeds") refreshVisibleInfeedAds($("postList"));
   if (view === "earn") refreshNative();
   buildNav();
   document.body.classList.toggle("in-chat", view === "chat");
@@ -2576,7 +2594,7 @@ function renderMarket(){
   var list = marketFiltered();
   $("mkCount").textContent = list.length + " " + t("results");
   if (!list.length && !prodDone && mkHasFilter()) { $("mkGrid").innerHTML = '<div class="loading"><div class="spin"></div><span>' + esc(t("loading")) + '</span></div>'; }
-  else renderGrid($("mkGrid"), list.slice(0, mkShown));
+  else renderGridInfeed($("mkGrid"), list.slice(0, mkShown), 4, "infeed-mk"); /* in-feed Mondiad ad after every 4th product (owner 2026-12-02) */
   updateMoreBtn($("mkMoreBtn"), list.length, mkShown);
   paintMkFilterBadge();
 }
@@ -3306,6 +3324,130 @@ function refreshNative(){
   el.innerHTML = MONDIAD_NATIVE_HTML; /* fresh placement div for the new scan */
   reloadNativeScript();
 }
+/* ================= in-feed Mondiad ads (owner 2026-12-02) =================
+   Market: one slot after every 4th product. Feeds: after every 4th post.
+   Watch: after every 6th card, as a full-height .watchcard snap element.
+   LIMIT: Mondiad fills each zone at most once per page, so in-feed slots
+   CYCLE through 6 zones, never repeating one zone for every slot (a repeat
+   stays empty and collapses). Existing home/market/product/bottom/Earn
+   slots are untouched. Patterns reused: refresh-on-view-open (goto),
+   throttled reload with one ~2.1s retry (reloadBannerScript /
+   reloadNativeScript), and WildWorld-style IntersectionObserver
+   scroll-triggered refresh, max 3 tries per slot. Empty slots collapse:
+   an unfilled slot is an empty div (no height, no margin until filled —
+   see .infeed-ad CSS + .infeed-filled class). */
+var INFEED_ZONE_CYCLE = [
+  { kind: "banner", html: '<div data-mndbanid="f0e94276-8852-47d0-bfb3-42ff4b25813d"></div>' }, /* 85336 Shop Banner Market */
+  { kind: "native", html: '<div data-mndazid="96494bcd-59d5-4341-864f-7b6d36e4c014"></div>' }, /* 85333 WildWorld Native 2 */
+  { kind: "banner", html: '<div data-mndbanid="7682a20b-6db5-4dac-8f94-4fde98a8cade"></div>' }, /* 85337 Shop Banner Product */
+  { kind: "native", html: '<div data-mndazid="054cd0f6-e6c1-40fb-83f1-96357071b886"></div>' }, /* 85334 WildWorld Native 3 */
+  { kind: "banner", html: '<div data-mndbanid="98261217-43ce-4b5c-bd6d-1b93583c1e6e"></div>' }, /* 85308 shared banner */
+  { kind: "native", html: '<div data-mndazid="df227822-c47b-4534-8ddf-5396780a9897"></div>' }  /* 85307 shared native */
+];
+var infeedSlotSeq = 0;
+var infeedCycleIdx = 0;
+var infeedTries = {};
+var infeedIO = null;
+var infeedWatchIO = null;
+var watchAdTimer = 0;
+function infeedSlotInnerHTML(el){
+  var z = INFEED_ZONE_CYCLE[Number(el.getAttribute("data-infeed-zone")) || 0];
+  if (el.getAttribute("data-infeed-watch") === "1") return '<div class="watch-ad-inner"><div class="watch-ad-label">' + esc(t("adSponsored")) + '</div>' + z.html + '</div>';
+  return z.html;
+}
+function infeedSlotHTML(slotId, isWatch){
+  var zi = infeedCycleIdx % INFEED_ZONE_CYCLE.length; infeedCycleIdx++;
+  var z = INFEED_ZONE_CYCLE[zi];
+  if (isWatch) return '<div class="watchcard infeed-ad watch-ad" id="' + slotId + '" data-infeed-zone="' + zi + '" data-infeed-watch="1"><div class="watch-ad-inner"><div class="watch-ad-label">' + esc(t("adSponsored")) + '</div>' + z.html + '</div></div>';
+  return '<div class="infeed-ad" id="' + slotId + '" data-infeed-zone="' + zi + '">' + z.html + '</div>';
+}
+function infeedIsFilled(el){
+  if (el.querySelector("iframe")) return true;
+  var nz = el.querySelector("[data-mndazid]");
+  return !!(nz && nz.children.length);
+}
+function markInfeedFilled(root){
+  if (!root) return;
+  var slots = root.querySelectorAll(".infeed-ad");
+  for (var i = 0; i < slots.length; i++) if (infeedIsFilled(slots[i])) slots[i].classList.add("infeed-filled");
+}
+function refreshInfeedSlot(el){
+  if (!el) return;
+  if (infeedIsFilled(el)) { el.classList.add("infeed-filled"); return; }
+  var tries = infeedTries[el.id] || 0;
+  if (tries >= 3) return; /* max 3 tries per slot, WildWorld-style */
+  infeedTries[el.id] = tries + 1;
+  el.innerHTML = infeedSlotInnerHTML(el); /* fresh placement div for the new scan */
+  var z = INFEED_ZONE_CYCLE[Number(el.getAttribute("data-infeed-zone")) || 0];
+  if (z.kind === "banner") reloadBannerScript(); else reloadNativeScript();
+}
+function refreshVisibleInfeedAds(root){
+  if (!root) return;
+  var slots = root.querySelectorAll(".infeed-ad");
+  for (var i = 0; i < slots.length; i++){
+    var el = slots[i];
+    if (infeedIsFilled(el)) { el.classList.add("infeed-filled"); continue; }
+    var r = el.getBoundingClientRect();
+    if (r.bottom >= -400 && r.top <= window.innerHeight + 400) refreshInfeedSlot(el);
+  }
+  markInfeedFilled(root);
+}
+function observeInfeedAds(root, isWatch){
+  if (!root || !("IntersectionObserver" in window)) return;
+  if (isWatch && !infeedWatchIO){
+    infeedWatchIO = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (!en.isIntersecting) return;
+        var el = en.target;
+        refreshInfeedSlot(el);
+        if (infeedIsFilled(el) || (infeedTries[el.id] || 0) >= 3) { try { infeedWatchIO.unobserve(el); } catch(e){} }
+      });
+    }, { root: $("watchWrap"), rootMargin: "200px", threshold: [0] });
+  }
+  if (!isWatch && !infeedIO){
+    infeedIO = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (!en.isIntersecting) return;
+        var el = en.target;
+        refreshInfeedSlot(el);
+        if (infeedIsFilled(el) || (infeedTries[el.id] || 0) >= 3) { try { infeedIO.unobserve(el); } catch(e){} }
+      });
+    }, { rootMargin: "200px", threshold: [0] });
+  }
+  var io = isWatch ? infeedWatchIO : infeedIO;
+  var slots = root.querySelectorAll(".infeed-ad");
+  for (var i = 0; i < slots.length; i++) { try { io.observe(slots[i]); } catch(e){} }
+}
+/* Watch ads: Mondiad only fills a slot it can see, and an unfilled full-height
+   card would be a black gap — so the card stays collapsed (height 0, not a
+   snap point) until the fill is detected, then .infeed-filled expands it to
+   a full-height snap card. This timer polls while Watch is open. */
+function startWatchAdTimer(){
+  stopWatchAdTimer();
+  watchAdTimer = setInterval(function(){
+    var w = $("watchWrap"); if (!w || !watchOpen) { stopWatchAdTimer(); return; }
+    var slots = w.querySelectorAll(".watch-ad");
+    for (var i = 0; i < slots.length; i++){
+      var el = slots[i];
+      if (infeedIsFilled(el)) { el.classList.add("infeed-filled"); continue; }
+      refreshInfeedSlot(el);
+    }
+  }, 4000);
+}
+function stopWatchAdTimer(){ if (watchAdTimer) { clearInterval(watchAdTimer); watchAdTimer = 0; } }
+/* Market grid with in-feed ads: same as renderGrid, plus one ad slot after
+   every `every`-th product. Shop home / search keep plain renderGrid. */
+function renderGridInfeed(el, list, every, prefix){
+  if (!list.length) { el.innerHTML = '<p style="color:var(--muted)">' + t("noProducts") + '</p>'; return; }
+  var out = [];
+  for (var i = 0; i < list.length; i++){
+    out.push(productCard(list[i]));
+    if ((i + 1) % every === 0) out.push(infeedSlotHTML(prefix + "-" + (++infeedSlotSeq)));
+  }
+  el.innerHTML = out.join("");
+  observeInfeedAds(el);
+  setTimeout(function(){ markInfeedFilled(el); }, 6000);
+}
 async function loadAds(force){
   /* force=true: re-fetch even if already loaded (menu-tap refresh) */
   if ((!force && adsLoaded) || adsLoading || !sb) return;
@@ -3358,7 +3500,7 @@ async function loadFeeds(){
   } catch(e){}
 }
 function renderPosts(){
-  $("postList").innerHTML = posts.length ? posts.map(function(p){
+  var _pcards = posts.map(function(p){
     var a = profMap[p.user_id] || {};
     var liked = me && (p._likes || []).some(function(x){ return x.user_id === me.id; });
     var attached = p.product_id ? products.filter(function(x){ return x.id === p.product_id; })[0] : null;
@@ -3374,7 +3516,13 @@ function renderPosts(){
       + '<button class="btn btn-ghost btn-sm" data-save-post="' + p.id + '">' + (savedPosts[p.id] ? "\uD83D\uDD16 " + t("savedPost") : "\uD83D\uDD16 " + t("savePost")) + '</button>'
       + '<button class="btn btn-ghost btn-sm" data-report-post="' + p.id + '">' + t("report") + '</button></div>'
       + '<div id="pc-' + p.id + '"></div></article>';
-  }).join("") : '<p style="color:var(--muted)">' + t("noPosts") + '</p>';
+  });
+  /* In-feed Mondiad ad after every 4th post (owner 2026-12-02). */
+  var _pout = [];
+  for (var _pi = 0; _pi < _pcards.length; _pi++){ _pout.push(_pcards[_pi]); if ((_pi + 1) % 4 === 0) _pout.push(infeedSlotHTML("infeed-fd-" + (++infeedSlotSeq))); }
+  $("postList").innerHTML = _pcards.length ? _pout.join("") : '<p style="color:var(--muted)">' + t("noPosts") + '</p>';
+  observeInfeedAds($("postList"));
+  setTimeout(function(){ markInfeedFilled($("postList")); }, 6000);
 }
 async function toggleComments(pid, box){
   var res = await sb.from("post_comments").select("*").eq("post_id", pid).order("created_at");
@@ -5428,8 +5576,18 @@ function watchCardHTML(p){
 function renderWatch(){
   var w = $("watchWrap"); if (!w) return;
   var list = watchFeedList();
-  w.innerHTML = list.length ? list.map(watchCardHTML).join("") : '<p style="padding:24px;color:#fff">' + esc(t("watchEmpty")) + '</p>';
+  if (!list.length) { w.innerHTML = '<p style="padding:24px;color:#fff">' + esc(t("watchEmpty")) + '</p>'; }
+  else {
+    /* In-feed Mondiad ad after every 6th card (owner 2026-12-02): the ad is
+       a full-height .watchcard snap element, collapsed until filled. */
+    var _wcards = list.map(watchCardHTML);
+    var _wout = [];
+    for (var _wi = 0; _wi < _wcards.length; _wi++){ _wout.push(_wcards[_wi]); if ((_wi + 1) % 6 === 0) _wout.push(infeedSlotHTML("infeed-w-" + (++infeedSlotSeq), true)); }
+    w.innerHTML = _wout.join("");
+  }
   setupWatchIO();
+  observeInfeedAds(w, true);
+  startWatchAdTimer();
 }
 function pauseWatchVideos(){ var vs = document.querySelectorAll("#watchWrap video"); for (var i = 0; i < vs.length; i++) { try { vs[i].pause(); } catch(e){} } }
 function setupWatchIO(){
@@ -5462,6 +5620,7 @@ function closeWatch(){
   ov.classList.remove("on");
   watchOpen = false;
   document.body.style.overflow = "";
+  stopWatchAdTimer(); /* stop the in-feed ad poll */
   pauseWatchVideos();
 }
 $("watchBtn").onclick = function(){ openWatch(); };
