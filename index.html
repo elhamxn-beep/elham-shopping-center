@@ -8,13 +8,13 @@
 <meta name="keywords" content="online shopping Afghanistan, buy online Afghanistan, Afghanistan online store, online shopping Khost, آنلاین شاپینګ افغانستان, خرید آنلاین افغانستان, Elham Shopping Center">
 <meta name="google-site-verification" content="snGAR0ZvQ9phBHnOEsehrxYCSVetB2ro8eknQZ-GaP8">
 <meta property="og:title" content="Online Shopping Afghanistan — Elham Shopping Center">
-<meta property="og:description" content="Online shopping in Afghanistan — buy mobiles, clothes and furniture from real sellers. Cash on delivery, order on WhatsApp.">>
+<meta property="og:description" content="Online shopping in Afghanistan — buy mobiles, clothes and furniture from real sellers. Cash on delivery, order on WhatsApp.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://elhamxn-beep.github.io/elham-shopping-center/">
 <meta property="og:image" content="https://elhamxn-beep.github.io/elham-shopping-center/assets/icon-512.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Online Shopping Afghanistan — Elham Shopping Center">
-<meta name="twitter:description" content="Online shopping in Afghanistan — buy mobiles, clothes and furniture from real sellers. Cash on delivery, order on WhatsApp.">>
+<meta name="twitter:description" content="Online shopping in Afghanistan — buy mobiles, clothes and furniture from real sellers. Cash on delivery, order on WhatsApp.">
 <meta name="twitter:image" content="https://elhamxn-beep.github.io/elham-shopping-center/assets/icon-512.png">
 <link rel="canonical" href="https://elhamxn-beep.github.io/elham-shopping-center/">
 <link rel="sitemap" type="application/xml" title="Sitemap" href="sitemap.xml">
@@ -671,6 +671,12 @@ body.in-chat .guest-tab{display:none!important}
 #watchOverlay{position:fixed;inset:0;z-index:75;background:#000;display:none}
 #watchOverlay.on{display:block}
 #watchWrap{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+/* Pull-to-refresh indicator (owner 2026-12-02): sits above the feed, grows
+   with the pull, spinner while the feed reloads. pointer-events:none so
+   it can never block a swipe or a tap. */
+#watchPtr{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;justify-content:center;gap:8px;height:0;overflow:hidden;color:#fff;background:linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,0));pointer-events:none}
+#watchPtr .spin{width:22px;height:22px;margin:0;border-width:3px;border-color:rgba(255,255,255,.35);border-top-color:#fff}
+#watchPtr span{font-size:14px;font-weight:600}
 #watchWrap::-webkit-scrollbar{display:none}
 .watchcard{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#111;color:#fff;overflow:hidden}
 .watch-media{position:absolute;inset:0;cursor:pointer}
@@ -1626,6 +1632,7 @@ img,video,iframe{max-width:100%}
 <!-- TikTok-style Watch feed (inside Marketplace; the old global Showcase menu stays removed) -->
 <div id="watchOverlay">
   <button id="watchClose" type="button" aria-label="Close">✕</button>
+  <div id="watchPtr"><div class="spin"></div><span data-i18n="loading">Loading…</span></div>
   <div id="watchWrap"></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -2211,6 +2218,21 @@ function memberSinceText(p){
 /* Back-button support: every section switch and every modal pushes one history
    entry, so the phone back button walks back through pages/modals instead of
    leaving the site. popstate re-applies the stored state without pushing. */
+/* Refresh on return (owner 2026-12-02): leaving a main list view (Shop,
+   Marketplace, Profiles, Feeds, Delivery) and coming back reloads it, so
+   new products/posts show without a manual tap. One fresh fetch per view
+   per 60s — a quick hop back does not re-fetch. Forms, chat threads,
+   drafts and detail views are deliberately NOT in this list: returning to
+   chat / create-post / edit-profile must never wipe what the user typed. */
+var lastViewRefreshAt = {};
+function refreshViewOnReturn(view){
+  if (Date.now() - (lastViewRefreshAt[view] || 0) < 60000) return;
+  lastViewRefreshAt[view] = Date.now();
+  if (view === "shop" || view === "marketplace" || view === "profiles") loadAll(); /* loadAll() itself also keeps its 60s cache */
+  else if (view === "feeds") { loadFeeds(); loadWants(); }
+  else if (view === "delivery") loadCouriers();
+  /* messages / orders / earn / account / admin already re-fetch inside goto() */
+}
 function goto(view, opts){
   var push = !opts || opts.push !== false;
   hideSuggs(); /* switching pages always closes any open search dropdown */
@@ -2219,6 +2241,7 @@ function goto(view, opts){
   if (view === "earn" && !me) { afterLogin = { type: "earn" }; view = "account"; } /* Earn needs sign-in — guests are sent to sign in, then resume here */
   if (view === "chat" && !activeChat) { view = "messages"; } /* a chat page needs a conversation — otherwise show the list */
   if (push && view === curView) push = false;
+  var prevView = curView;
   curView = view;
   if (view === "editprofile") fillEditProfile();
   if (view === "createpost") fillCreatePost();
@@ -2238,6 +2261,7 @@ function goto(view, opts){
   window.scrollTo({ top: 0 });
   updateGuestTab(); /* guest tab hides on view change (new view starts at top) */
   if (push) pushNavState({ view: view });
+  if (view !== prevView) refreshViewOnReturn(view); /* return-refresh: a genuine switch to a main list view reloads it */
   if (view === "messages") loadConvs();
   if (view === "orders") loadOrders();
   if (view === "earn") loadEarn();
@@ -2256,9 +2280,16 @@ function goto(view, opts){
    because goto() is also called internally (showProfile, backToMyProfile). */
 function refreshMenuView(nv){
   try {
-    if (nv === "shop" || nv === "marketplace" || nv === "profiles") loadAll();
-    else if (nv === "feeds") { loadFeeds(); loadWants(); }
-    else if (nv === "delivery") loadCouriers();
+    /* goto() already refreshed this view a moment ago on a view change —
+       skip the duplicate fetch (the ad re-fetch below still runs). A
+       re-tap of the already-active menu still re-fetches: goto() skips
+       same-view refreshes, so justRefreshed is false then. */
+    var justRefreshed = Date.now() - (lastViewRefreshAt[nv] || 0) < 5000;
+    if (!justRefreshed) {
+      if (nv === "shop" || nv === "marketplace" || nv === "profiles") loadAll();
+      else if (nv === "feeds") { loadFeeds(); loadWants(); }
+      else if (nv === "delivery") loadCouriers();
+    }
     /* menu-tap refresh also re-fetches ads (sponsored banners/listings) on
        shop + marketplace — plain loadAds() only loads once (adsLoaded guard) */
     if (nv === "shop" || nv === "marketplace") loadAds(true);
@@ -5592,17 +5623,28 @@ function renderSearch(){
 /* ---------- TikTok-style Watch feed inside Marketplace ----------
    The old global Showcase menu/view stays removed. The feed lives in a
    full-screen overlay opened from the Marketplace "Watch" button: one
-   product at a time, swipe up/down, video autoplays when present. */
+   product at a time, swipe up/down, video autoplays when present.
+   Videos do NOT loop (owner 2026-12-02): a video has an end, so when it
+   finishes the feed advances to the next card — and to the ad card when
+   one follows — the closest real end-of-video ad Mondiad allows
+   (display/native only, no video/VAST format, so a true mid-roll inside
+   the video itself is impossible). */
 var watchOpen = false;
 var watchIO = null;
 function watchFeedList(){
-  return sortList(products.filter(function(p){ return (imgMap[p.id] || []).length; }), "views").slice(0, 30);
+  /* No cap (owner 2026-12-02): EVERY product with a photo appears in the
+     feed, most-viewed first. Performance stays sane — Watch cards use
+     ~300px thumbnails with loading="lazy", and videos preload metadata
+     only (vidPreload). The full catalog is already on the phone:
+     openWatch pages it in with loadAllForSearch when it is not
+     complete yet. */
+  return sortList(products.filter(function(p){ return (imgMap[p.id] || []).length; }), "views");
 }
 function watchCardHTML(p){
   var img = (imgMap[p.id] || [])[0];
   var s = sellerOf(p);
   var media = p.video_url
-    ? '<video muted loop playsinline preload="' + vidPreload() + '"' + (img ? ' poster="' + esc(thumbUrl(img)) + '"' : '') + ' src="' + esc(p.video_url) + '"></video>'
+    ? '<video muted playsinline preload="' + vidPreload() + '"' + (img ? ' poster="' + esc(thumbUrl(img)) + '"' : '') + ' src="' + esc(p.video_url) + '"></video>'
     : (img ? thumbImgHTML(img, p.title) : '');
   var sellerLine = s ? '<div class="watch-seller"><span data-profile="' + esc(s.id) + '">' + esc(s.name || "") + (s.verified ? " \u2713" : "") + '</span>' + (p.city ? " \u00b7 " + esc(p.city) : "") + '</div>'
     : (p.city ? '<div class="watch-seller">' + esc(p.city) + '</div>' : '');
@@ -5633,8 +5675,23 @@ function renderWatch(){
   startWatchAdTimer();
 }
 function pauseWatchVideos(){ var vs = document.querySelectorAll("#watchWrap video"); for (var i = 0; i < vs.length; i++) { try { vs[i].pause(); } catch(e){} } }
+function onWatchVideoEnded(e){
+  /* End-of-video ad (owner 2026-12-02): when a video finishes, advance to
+     the next card. The feed already places a Mondiad ad card after every
+     6th card, so when the next card is an ad the user lands on the ad the
+     moment the video ends. Collapsed (unfilled) ad cards are skipped —
+     they have no height and are not snap points. */
+  var v = (e && (e.target || e.currentTarget)) || null; if (!v) return;
+  var card = v.closest ? v.closest(".watchcard") : null; if (!card) return;
+  var next = card.nextElementSibling;
+  while (next && next.offsetHeight === 0) next = next.nextElementSibling;
+  if (!next) return;
+  try { next.scrollIntoView({ behavior: "smooth", block: "start" }); } catch(err){ next.scrollIntoView(); }
+}
 function setupWatchIO(){
   if (watchIO) { try { watchIO.disconnect(); } catch(e){} watchIO = null; }
+  var vids0 = document.querySelectorAll("#watchWrap video");
+  for (var j = 0; j < vids0.length; j++) vids0[j].addEventListener("ended", onWatchVideoEnded);
   if (!("IntersectionObserver" in window)) return;
   watchIO = new IntersectionObserver(function(entries){
     entries.forEach(function(en){
@@ -5646,6 +5703,60 @@ function setupWatchIO(){
   var cards = document.querySelectorAll("#watchWrap .watchcard");
   for (var i = 0; i < cards.length; i++) watchIO.observe(cards[i]);
 }
+/* Watch refresh (owner 2026-12-02): returning to Watch reloads fresh
+   content. No-op while the catalog is younger than 60s and complete —
+   the instant paint from the cache is already fresh then. Otherwise a
+   background re-fetch (fresh first page, then the rest of the catalog)
+   and a re-render while Watch is still open; the old feed stays visible
+   until the fresh one is ready, so there is never a blank wait. */
+var watchRefreshing = false;
+async function refreshWatchData(){
+  if (watchRefreshing) return;
+  var stale = Date.now() - lastLoadAt >= 60000;
+  if (!stale && prodDone) return;
+  watchRefreshing = true;
+  try {
+    if (stale) await loadAll(true);
+    await loadAllForSearch();
+  } catch(e){}
+  watchRefreshing = false;
+  if (watchOpen) renderWatch();
+}
+/* Pull-to-refresh on Watch (owner 2026-12-02, TikTok-style): pulling down
+   from the very top of the feed shows the indicator and reloads the feed
+   on release. Only active at scrollTop 0 while pulling down — every other
+   swipe or scroll is untouched, so the snap-scroll never breaks. */
+var ptrStartY = 0, ptrPull = 0, ptrActive = false, ptrBusy = false;
+function watchPtrSet(pull, busy){
+  var el = $("watchPtr"); var w = $("watchWrap"); if (!el || !w) return;
+  if (busy) { el.style.height = "56px"; w.style.transform = ""; }
+  else if (pull > 0) { el.style.height = Math.min(pull, 80) + "px"; w.style.transform = "translateY(" + Math.min(pull * 0.5, 40) + "px)"; }
+  else { el.style.height = "0"; w.style.transform = ""; }
+}
+function bindWatchPtr(){
+  var w = $("watchWrap"); if (!w || w._ptrBound) return; w._ptrBound = true;
+  w.addEventListener("touchstart", function(e){
+    if (ptrBusy) return;
+    if (w.scrollTop <= 0 && e.touches.length === 1) { ptrStartY = e.touches[0].clientY; ptrPull = 0; ptrActive = true; }
+    else ptrActive = false;
+  }, { passive: true });
+  w.addEventListener("touchmove", function(e){
+    if (!ptrActive || ptrBusy) return;
+    var dy = e.touches[0].clientY - ptrStartY;
+    if (dy > 0 && w.scrollTop <= 0) { e.preventDefault(); ptrPull = dy; watchPtrSet(ptrPull, false); }
+    else if (dy <= 0) { ptrPull = 0; watchPtrSet(0, false); }
+  }, { passive: false });
+  function ptrEnd(){
+    if (!ptrActive) return; ptrActive = false;
+    var pulled = ptrPull; ptrPull = 0;
+    if (pulled >= 70) {
+      ptrBusy = true; watchPtrSet(0, true);
+      refreshWatchData().then(function(){ ptrBusy = false; watchPtrSet(0, false); if (watchOpen) { var ww = $("watchWrap"); if (ww) ww.scrollTop = 0; } });
+    } else watchPtrSet(0, false);
+  }
+  w.addEventListener("touchend", ptrEnd, { passive: true });
+  w.addEventListener("touchcancel", function(){ ptrActive = false; ptrPull = 0; watchPtrSet(0, false); }, { passive: true });
+}
 function openWatch(opts){
   var ov = $("watchOverlay"); if (!ov) return;
   closeModal(); /* product/cart/share sheets sit above the feed (z-80); close any open sheet first */
@@ -5654,7 +5765,8 @@ function openWatch(opts){
     ov.classList.add("on");
     watchOpen = true;
     document.body.style.overflow = "hidden";
-    if (!prodDone) loadAllForSearch().then(function(){ if (watchOpen) renderWatch(); });
+    var w = $("watchWrap"); if (w) w.scrollTop = 0; /* return to Watch always starts at the top of the feed */
+    refreshWatchData(); /* fresh content on return — instant paint above, background re-fetch when the catalog is stale or incomplete */
   }
   if (!opts || opts.push !== false) pushNavState({ watch: 1 });
 }
@@ -5667,6 +5779,7 @@ function closeWatch(){
   pauseWatchVideos();
 }
 $("watchBtn").onclick = function(){ openWatch(); };
+bindWatchPtr(); /* pull-to-refresh on the Watch feed */
 /* Marketplace filters page: open the separate Filters view; Apply just goes
    back (filters apply live via onMkFilter); Clear all resets every control. */
 $("mkFiltersBtn").onclick = function(){ goto("mkfilters"); };
