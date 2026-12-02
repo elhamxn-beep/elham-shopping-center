@@ -2191,6 +2191,7 @@ function goto(view, opts){
   var vs = document.querySelectorAll(".view");
   for (var i=0;i<vs.length;i++) vs[i].classList.toggle("on", vs[i].id === "view-" + view);
   var apos = VIEW_AD_POS[view]; if (apos) refreshBanner(apos);
+  refreshBottomSlot(view); /* home/marketplace small bottom slot */
   if (view === "earn") refreshNative();
   buildNav();
   document.body.classList.toggle("in-chat", view === "chat");
@@ -2487,7 +2488,7 @@ function renderAll(){
     var n = (prodMeta.length ? prodMeta : products).filter(function(p){ return countryOf(p).en === c.en; }).length;
     return '<button class="country" data-country="' + c.cur + '"><span class="flag">' + c.flag + '</span><b>' + esc(cName(c)) + '</b><span>' + n + ' ' + t("statProducts") + '</span></button>';
   }).join("");
-  renderShop(); renderCatStrip(); renderMarket(); renderProfiles(""); renderAdSlots(); loadAds(); setTimeout(function(){ refreshBanner("home"); }, 4000);
+  renderShop(); renderCatStrip(); renderMarket(); renderProfiles(""); renderAdSlots(); loadAds(); setTimeout(function(){ refreshBanner("home"); refreshBottomSlot("shop"); }, 4000);
   var rec = recent.map(function(id){ return products.filter(function(p){ return p.id === id; })[0]; }).filter(Boolean);
   $("recentSec").classList.toggle("hidden", !rec.length);
   if (rec.length) renderGrid($("recentGrid"), rec.slice(0, 4));
@@ -3187,6 +3188,29 @@ function mountPageAdSlots(){
     d.innerHTML = MONDIAD_BANNER_HTML;
     sec.appendChild(d);
   });
+  /* Home + Marketplace (2026-12-02): they were left out of PAGE_AD_VIEWS,
+     so the small bottom slot never appeared there — the probe found it
+     missing on both. Their dedicated top banners stay as they are. */
+  [["shop", "adSlotBottomHome"], ["marketplace", "adSlotBottomMarket"]].forEach(function(pair){
+    var sec = $("view-" + pair[0]); if (!sec) return;
+    if ($(pair[1])) return;
+    var d = document.createElement("div");
+    d.className = "adslot adslot-bottom";
+    d.id = pair[1];
+    d.innerHTML = MONDIAD_BANNER_HTML;
+    sec.appendChild(d);
+  });
+}
+/* Bottom-slot refresh for home/marketplace: goto() refreshes the dedicated
+   banner (home/market) only, so the bottom slot gets its own refresh here. */
+var BOTTOM_SLOT_IDS = { shop: "adSlotBottomHome", marketplace: "adSlotBottomMarket" };
+function refreshBottomSlot(view){
+  var id = BOTTOM_SLOT_IDS[view]; if (!id) return;
+  var el = $(id); if (!el) return;
+  if (el.querySelector("iframe")) return; /* already filled */
+  if (!el.querySelector("[data-mndbanid]")) return;
+  el.innerHTML = MONDIAD_BANNER_HTML; /* fresh placement div for the new scan */
+  reloadBannerScript();
 }
 /* Ad rotation (owner 2026-12-01): every 30s, if the current page's ad is
    filled AND visible on screen, swap in a fresh ad. 30s is the safe
@@ -3230,9 +3254,17 @@ function renderAdSlots(){ ["home","market","product","feeds","profiles","deliver
    and run banner.js again so it scans the now-visible slot. In-house banners
    are never touched (no [data-mndbanid] inside means an in-house card won). */
 var lastBannerReload = 0;
+var bannerReloadTimer = 0;
 function reloadBannerScript(){
   var now = Date.now();
-  if (now - lastBannerReload < 2000) return;
+  if (now - lastBannerReload < 2000) {
+    /* Throttled: a refresh just gave a slot a fresh placement div, but no
+       scan will follow — retry once the window passes, or the new div
+       stays unscanned forever. This is what left the product banner
+       empty when a product was opened soon after another view's refresh. */
+    if (!bannerReloadTimer) bannerReloadTimer = setTimeout(function(){ bannerReloadTimer = 0; reloadBannerScript(); }, 2100);
+    return;
+  }
   lastBannerReload = now;
   var sc = document.createElement("script");
   sc.async = true;
@@ -3250,9 +3282,15 @@ function refreshBanner(pos){
    the Earn page is hidden when native.js first scans, so its slot never
    fills. Re-run native.js when the Earn view opens, if the slot is empty. */
 var lastNativeReload = 0;
+var nativeReloadTimer = 0;
 function reloadNativeScript(){
   var now = Date.now();
-  if (now - lastNativeReload < 2000) return;
+  if (now - lastNativeReload < 2000) {
+    /* Same throttle trap as the banner: retry once the window passes
+       instead of silently dropping the scan. */
+    if (!nativeReloadTimer) nativeReloadTimer = setTimeout(function(){ nativeReloadTimer = 0; reloadNativeScript(); }, 2100);
+    return;
+  }
   lastNativeReload = now;
   var sc = document.createElement("script");
   sc.async = true;
