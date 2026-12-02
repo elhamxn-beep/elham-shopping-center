@@ -1024,6 +1024,18 @@ img,video,iframe{max-width:100%}
       <p id="earnMsg" style="color:var(--muted);font-size:13px"></p>
     </div>
 
+    <!-- Adsterra 300x250 (owner, 2026-12-03 — Deploy 27): Earn page, after the watch panel (below the Mondiad native 85307 in the panel above — never adjacent). Collapses when unfilled; re-judged when the Earn view opens. -->
+    <div class="adslot-adsterra" data-adsterra="300x250-earn" data-adsterra-format="300x250" aria-label="Advertisement"><script>
+  atOptions = {
+    'key' : '09d7d2dea309e43911ced6d3064d2bd4',
+    'format' : 'iframe',
+    'height' : 250,
+    'width' : 300,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://bauval.org/22/09d7d2dea309e43911ced6d3064d2bd4"></script></div>
+
     <div class="panel" id="earnWithdrawPanel">
       <h3 data-i18n="earnWithdrawTitle">Withdraw money</h3>
       <p style="color:var(--muted)" data-i18n="earnMinWithdraw">Minimum $1. The owner reviews every request before paying.</p>
@@ -1035,6 +1047,9 @@ img,video,iframe{max-width:100%}
         <button class="btn btn-brand" type="submit" data-i18n="earnWithdrawBtn">Request withdrawal</button>
       </form>
     </div>
+
+    <!-- Adsterra Native Banner (owner, 2026-12-03 — Deploy 27): Earn page, below the withdraw panel — far from the Mondiad native 85307 at the top and from the 300x250 above. The container is mounted only while the Earn view is open (see mountEarnAdsterraNative) so the Marketplace native (same container id) can still fill. Collapses when unfilled. -->
+    <div class="adsterra-native" data-adsterra="native-earn" id="earnNativeHost" aria-label="Advertisement"></div>
   </div></div>
 </section>
 
@@ -2318,10 +2333,13 @@ function goto(view, opts){
   var vs = document.querySelectorAll(".view");
   for (var i=0;i<vs.length;i++) vs[i].classList.toggle("on", vs[i].id === "view-" + view);
   var apos = VIEW_AD_POS[view]; if (apos) refreshBanner(apos);
+  refreshAdsterraBanners(view); /* Adsterra banner refresh on view open (Deploy 27) — mirrors refreshBanner: empty banner slots in the newly opened view get a fresh load */
   refreshBottomSlot(view); /* home/marketplace small bottom slot */
   if (view === "marketplace") refreshVisibleInfeedAds($("mkGrid")); /* in-feed ads: refresh-on-view-open */
   if (view === "feeds") refreshVisibleInfeedAds($("postList"));
   if (view === "earn") refreshNative();
+  if (prevView === "earn" && view !== "earn") clearEarnAdsterraNative(); /* Earn native container is view-local (Deploy 27) — remove it so the Marketplace native can fill */
+  if (view === "earn") mountEarnAdsterraNative();
   buildNav();
   document.body.classList.toggle("in-chat", view === "chat");
   var mb = $("mobilebar"); if (mb) document.documentElement.style.setProperty("--barH", mb.offsetHeight + "px");
@@ -2967,11 +2985,14 @@ async function openProduct(id, opts){
     + '<button class="btn btn-ghost" id="mShare">↗ ' + t("share") + '</button>'
     + (s ? '<button class="btn btn-ghost" id="mSeller">' + t("viewShowcase") + ': ' + esc(s.name || "") + '</button>' : '')
     + '</div>'
+    + '<!-- Adsterra 300x250 (owner, 2026-12-03 — Deploy 27): product page, below the product details / action buttons and before Reviews — far from the Mondiad product banner 85337 at the very bottom (reviews + seller reviews + contact card in between). Loaded fresh on every product open by loadAdsterraProductSlot(); collapses when unfilled. -->'
+    + '<div class="adslot-adsterra" data-adsterra="300x250-product" data-adsterra-format="300x250" id="adSlotAdsterraProduct" aria-label="Advertisement"></div>'
     + '<h3 style="margin-top:18px">' + t("reviews") + '</h3><div id="revList"><p style="color:var(--muted)">' + t("loading") + '</p></div>'
     + '<h3 style="margin-top:18px">' + t("relatedProducts") + '</h3><div class="grid" id="relGrid"></div>'
     + '<div class="adslot" id="adSlotProduct" style="margin-top:18px"><div data-mndbanid="7682a20b-6db5-4dac-8f94-4fde98a8cade"></div></div>';
   openModal(html, { modal: "product", id: id }, opts);
   renderAdSlot("product"); loadAds(); refreshBanner("product");
+  loadAdsterraProductSlot(); /* Adsterra 300x250 below the product details — fresh load on every product open (Deploy 27) */
   (function(){
     var rel = products.filter(function(x){ return x.id !== p.id && String(x.category_id) === String(p.category_id) && x.status !== "removed"; })
       .sort(function(a,b){ return (b.views || 0) - (a.views || 0); }).slice(0, 4);
@@ -3692,14 +3713,15 @@ function renderGridInfeed(el, list, every, prefix){
   observeInfeedAds(el);
   setTimeout(function(){ markInfeedFilled(el); }, 6000);
 }
-/* Adsterra ads (owner, 2026-12-03 — Deploy 26): 300x250 after Featured,
-   320x50 after All products, 728x90 leaderboard (desktop-only) after Shop
-   by country, Native Banner in the Marketplace list after the 6th product.
-   The native loader fills #container-<key> by id; it is (re)loaded after
-   every Marketplace render because innerHTML rebuilds wipe the container.
-   Slots carry no margin until filled, so an unfilled slot leaves no gap;
-   the fill check below adds .filled (margin) or .hidden as a final
-   cleanup. Mondiad slots are untouched. */
+/* Adsterra ads (owner, 2026-12-03 — Deploy 26 + Deploy 27): 300x250 after
+   Featured, 320x50 after All products, 728x90 leaderboard (desktop-only)
+   after Shop by country, Native Banner in the Marketplace list after the
+   6th product; Deploy 27 adds 300x250 + Native on the Earn page and
+   300x250 on the product page. The native loader fills #container-<key>
+   by id; it is (re)loaded after every Marketplace render because innerHTML
+   rebuilds wipe the container. Slots carry no margin until filled, so an
+   unfilled slot leaves no gap; the fill check below adds .filled (margin)
+   or .hidden as a final cleanup. Mondiad slots are untouched. */
 var ADSTERRA_NATIVE_ID = "container-6650f4f9f1bf8efcc58dcc41e8560767";
 var ADSTERRA_NATIVE_SRC = "https://bauval.org/21/6650f4f9f1bf8efcc58dcc41e8560767";
 function adsterraSlotFilled(el){
@@ -3712,9 +3734,91 @@ function adsterraSlotFilled(el){
 }
 function adsterraMarkFilled(){
   document.querySelectorAll("[data-adsterra]").forEach(function(el){
-    if (adsterraSlotFilled(el)) el.classList.add("filled");
+    /* Deploy 27: a slot inside a still-hidden view has offsetHeight 0 by
+       construction — judging it now would wrongly hide an ad that already
+       loaded (e.g. the Earn 300x250). Judge it when its view opens. */
+    var view = el.closest(".view");
+    if (view && !view.classList.contains("on")) return;
+    if (adsterraSlotFilled(el)) { el.classList.add("filled"); el.classList.remove("hidden"); }
     else el.classList.add("hidden");
   });
+}
+/* Adsterra banner refresh on view open (owner, 2026-12-03 — Deploy 27):
+   same fill-if-empty behaviour as Mondiad's refreshBanner — when a view
+   opens, any Adsterra banner slot in it that has no ad yet gets a fresh
+   load, so an ad shows on every view open (including returning to it).
+   Static snippets run once at parse (page load); this covers navigation.
+   The three iframe formats share window.atOptions, so on-demand reloads
+   are serialized through one promise chain — each loader reads the
+   atOptions set immediately before it (same pattern as the app's
+   adsterraQueue). Native slots are NOT refreshed here — the native loader
+   fills #container-<key> by id and is re-run by loadAdsterraNative(). */
+var ADSTERRA_IFRAME_SPECS = {
+  "300x250": { key: "09d7d2dea309e43911ced6d3064d2bd4", width: 300, height: 250 },
+  "320x50": { key: "2c8e91f9a88050e9cdd6c04f6f76fee7", width: 320, height: 50 },
+  "728x90": { key: "72428e18b3fc433c1a0f697f24b6db0c", width: 728, height: 90 }
+};
+var adsterraRefreshQueue = Promise.resolve();
+function refreshAdsterraSlot(el){
+  if (!el) return;
+  var fmt = el.getAttribute("data-adsterra-format") || el.getAttribute("data-adsterra");
+  var spec = ADSTERRA_IFRAME_SPECS[fmt];
+  if (!spec) return; /* native slot — handled by loadAdsterraNative */
+  el.classList.remove("filled", "hidden");
+  adsterraRefreshQueue = adsterraRefreshQueue.then(function(){
+    return new Promise(function(resolve){
+      el.innerHTML = ""; /* drops the old script tag + iframe, if any */
+      window.atOptions = { key: spec.key, format: "iframe", height: spec.height, width: spec.width, params: {} };
+      var s = document.createElement("script");
+      s.setAttribute("data-cfasync", "false");
+      s.src = "https://bauval.org/22/" + spec.key;
+      var done = false;
+      var finish = function(){ if (!done) { done = true; resolve(); } };
+      s.onload = finish; s.onerror = finish;
+      el.appendChild(s);
+      setTimeout(finish, 8000); /* safety net: resolve even if onload never fires */
+      setTimeout(adsterraMarkFilled, 4000); /* re-judge once the ad had time to arrive */
+    });
+  });
+}
+function refreshAdsterraBanners(view){
+  var sec = $("view-" + view); if (!sec) return;
+  var reloaded = false;
+  sec.querySelectorAll("[data-adsterra]").forEach(function(el){
+    var fmt = el.getAttribute("data-adsterra-format") || el.getAttribute("data-adsterra");
+    if (!ADSTERRA_IFRAME_SPECS[fmt]) return; /* native — not a banner */
+    if (el.querySelector("iframe")) return; /* already filled — Mondiad parity: refresh only empty slots */
+    reloaded = true;
+    refreshAdsterraSlot(el);
+  });
+  /* Re-judge the view's slots now that it is visible: un-hides a slot
+     whose ad loaded while the view was hidden, hides one that is
+     genuinely still empty. */
+  setTimeout(adsterraMarkFilled, reloaded ? 4000 : 800);
+}
+/* Product page slot (Deploy 27): the product modal is rebuilt by innerHTML
+   on every open, so the host is fresh each time — loading it here is both
+   the first load and the refresh on every product open. */
+function loadAdsterraProductSlot(){
+  refreshAdsterraSlot($("adSlotAdsterraProduct"));
+}
+/* Earn page native (Deploy 27): the native loader fills #container-<key>
+   by id, and the Marketplace list uses the same container id — two live
+   containers would make the loader fill the first in DOM order (Earn) and
+   starve Marketplace. So the Earn container exists ONLY while the Earn
+   view is open: mounted on entering Earn, removed on leaving it. */
+function mountEarnAdsterraNative(){
+  var host = $("earnNativeHost"); if (!host) return;
+  var c = host.querySelector("#" + ADSTERRA_NATIVE_ID);
+  if (c && c.children.length) return; /* already filled */
+  host.classList.remove("hidden", "filled");
+  host.innerHTML = '<div id="' + ADSTERRA_NATIVE_ID + '"></div>';
+  loadAdsterraNative();
+}
+function clearEarnAdsterraNative(){
+  var host = $("earnNativeHost"); if (!host) return;
+  host.innerHTML = "";
+  host.classList.remove("filled");
 }
 function loadAdsterraNative(){
   var c = document.getElementById(ADSTERRA_NATIVE_ID);
