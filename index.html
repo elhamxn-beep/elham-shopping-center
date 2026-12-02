@@ -677,6 +677,15 @@ body.in-chat .guest-tab{display:none!important}
 #watchPtr{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;justify-content:center;gap:8px;height:0;overflow:hidden;color:#fff;background:linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,0));pointer-events:none}
 #watchPtr .spin{width:22px;height:22px;margin:0;border-width:3px;border-color:rgba(255,255,255,.35);border-top-color:#fff}
 #watchPtr span{font-size:14px;font-weight:600}
+/* Pull-to-refresh indicator for Shop home + Marketplace (owner 2026-12-02):
+   fixed at the top of the viewport — these views scroll with the window,
+   so there is no scroll container to attach it to (unlike Watch, which
+   has #watchWrap). Grows with the pull, spinner while the list reloads.
+   pointer-events:none so it can never block a tap or a scroll. z-index 65
+   sits above the sticky topbar (40) but below sheets/modals (80). */
+#homePtr{position:fixed;top:0;left:0;right:0;z-index:65;display:flex;align-items:center;justify-content:center;gap:8px;height:0;overflow:hidden;color:#fff;background:linear-gradient(rgba(5,58,43,.92),rgba(5,58,43,0));pointer-events:none}
+#homePtr .spin{width:22px;height:22px;margin:0;border-width:3px;border-color:rgba(255,255,255,.35);border-top-color:#fff}
+#homePtr span{font-size:14px;font-weight:600}
 #watchWrap::-webkit-scrollbar{display:none}
 .watchcard{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:#111;color:#fff;overflow:hidden}
 .watch-media{position:absolute;inset:0;cursor:pointer}
@@ -784,6 +793,8 @@ img,video,iframe{max-width:100%}
     <button class="acct-chip" id="acctChip"><span class="av" id="acctAv">👤</span><span id="acctName" data-i18n="signIn">Sign in</span></button>
   </div>
 </div></header>
+
+<div id="homePtr"><div class="spin"></div><span data-i18n="loading">Loading…</span></div>
 
 <main>
 <!-- ============ SHOP ============ -->
@@ -2261,7 +2272,9 @@ function goto(view, opts){
   window.scrollTo({ top: 0 });
   updateGuestTab(); /* guest tab hides on view change (new view starts at top) */
   if (push) pushNavState({ view: view });
+  var rvBefore = lastViewRefreshAt[view] || 0;
   if (view !== prevView) refreshViewOnReturn(view); /* return-refresh: a genuine switch to a main list view reloads it */
+  if (view === "shop" && view !== prevView && (lastViewRefreshAt[view] || 0) !== rvBefore) { advanceFeatured(); renderFeatured(); } /* return-refresh rotated the spotlight too — only when a refresh actually fired (60s guard inside refreshViewOnReturn); the lists keep their stable order, only the spotlight + featured-strip window move */
   if (view === "messages") loadConvs();
   if (view === "orders") loadOrders();
   if (view === "earn") loadEarn();
@@ -2289,6 +2302,7 @@ function refreshMenuView(nv){
       if (nv === "shop" || nv === "marketplace" || nv === "profiles") loadAll();
       else if (nv === "feeds") { loadFeeds(); loadWants(); }
       else if (nv === "delivery") loadCouriers();
+      if (nv === "shop") { advanceFeatured(); renderFeatured(); } /* menu-tap refresh rotates the spotlight too (goto() above already skipped its own rotation when it just refreshed — the 5s guard keeps this to one rotation per tap) */
     }
     /* menu-tap refresh also re-fetches ads (sponsored banners/listings) on
        shop + marketplace — plain loadAds() only loads once (adsLoaded guard) */
@@ -2541,19 +2555,70 @@ function renderCatChips(){
   }).join("");
   el.innerHTML = html;
 }
+/* Featured rotation (owner 2026-12-02): there are NO sales yet, so
+   most-sold ranking is empty and must not be used at all. The spotlight
+   ranks purely by MOST-VIEWED in the shop (views data exists); equal
+   views break newest-first. The pool is the top 10 eligible products —
+   with a photo, in stock, never a sample (samples never reach the
+   catalog: the product query already filters status="active" and
+   is_sample=false). featIdx is a session-level cycle index that advances
+   by one on every Shop-home refresh and is NEVER reset by renderAll, so
+   consecutive refreshes always show a different featured product and a
+   product only repeats after the full cycle. Only the spotlight and the
+   featured-strip window move — the Shop/Marketplace lists keep their
+   stable order, so a product can always be found again. */
+var FEAT_POOL_N = 10;
+var featIdx = 0;
+var featSpotId = null;
+function featPool(){
+  var pool = sortList(products.filter(function(p){
+    return (imgMap[p.id] || []).length && Number(p.quantity) > 0;
+  }), "views");
+  pool.sort(function(a, b){
+    var d = (b.views || 0) - (a.views || 0);
+    if (d) return d;
+    return new Date(b.created_at) - new Date(a.created_at); /* equal views -> newest first */
+  });
+  return pool.slice(0, FEAT_POOL_N);
+}
+function advanceFeatured(){
+  var pool = featPool();
+  if (pool.length < 2) return;
+  var pos = -1;
+  for (var i = 0; i < pool.length; i++) if (pool[i].id === featSpotId) { pos = i; break; }
+  featIdx = (pos + 1) % pool.length; /* next after the one showing now; wraps to the start after the cycle */
+  featSpotId = pool[featIdx].id;
+}
+function renderFeatured(){
+  var ranked = sortList(products, "views");
+  var pool = featPool();
+  if (pool.length && featSpotId == null) featSpotId = pool[0].id;
+  var spot = null;
+  for (var i = 0; i < pool.length; i++) if (pool[i].id === featSpotId) { spot = pool[i]; break; }
+  if (!spot) spot = pool[0] || null;
+  if (spot) featSpotId = spot.id;
+  /* Featured-strip window moves with the cycle: the same most-viewed
+     order, but the window starts at featIdx, so a refresh shows different
+     products first instead of the identical strip every time. Wraps to
+     the head when fewer than 12 remain. */
+  var strip = ranked.slice(featIdx, featIdx + 12);
+  if (strip.length < 12 && ranked.length > strip.length) strip = strip.concat(ranked.slice(0, 12 - strip.length));
+  renderGrid($("featuredGrid"), strip);
+  var sp = $("spotlight");
+  if (sp) {
+    if (spot) {
+      var img = (imgMap[spot.id] || [])[0];
+      sp.innerHTML = '<button class="spotlight" data-open="' + spot.id + '">'
+        + (img ? '<span class="thumb"><span class="thumb-in">' + thumbImgHTML(img, "") + '</span></span>' : '')
+        + '<span class="s-body"><span class="s-tag">' + t("featuredToday") + '</span><b class="s-name">' + esc(spot.title) + '</b>'
+        + priceHTML(spot) + '</span>'
+        + '<span class="s-cta">' + t("shopNow") + '</span></button>';
+    } else sp.innerHTML = "";
+  }
+}
 function renderAll(){
   fillCatSelects(); renderCatChips();
-  var feat = sortList(products, "views").slice(0, 12); /* 12 most-viewed, so the swipe strip keeps bringing new products */
-  renderGrid($("featuredGrid"), feat);
-  var spot = feat[0];
-  if (spot) {
-    var img = (imgMap[spot.id] || [])[0];
-    $("spotlight").innerHTML = '<button class="spotlight" data-open="' + spot.id + '">'
-      + (img ? '<span class="thumb"><span class="thumb-in">' + thumbImgHTML(img, "") + '</span></span>' : '')
-      + '<span class="s-body"><span class="s-tag">' + t("featuredToday") + '</span><b class="s-name">' + esc(spot.title) + '</b>'
-      + priceHTML(spot) + '</span>'
-      + '<span class="s-cta">' + t("shopNow") + '</span></button>';
-  }
+  renderFeatured(); /* spotlight rotates through the top-10 most-viewed; the strip window moves with it */
   $("countryGrid").innerHTML = COUNTRIES.map(function(c){
     var n = (prodMeta.length ? prodMeta : products).filter(function(p){ return countryOf(p).en === c.en; }).length;
     return '<button class="country" data-country="' + c.cur + '"><span class="flag">' + c.flag + '</span><b>' + esc(cName(c)) + '</b><span>' + n + ' ' + t("statProducts") + '</span></button>';
@@ -5780,6 +5845,58 @@ function closeWatch(){
 }
 $("watchBtn").onclick = function(){ openWatch(); };
 bindWatchPtr(); /* pull-to-refresh on the Watch feed */
+/* Pull-to-refresh on Shop home + Marketplace (owner 2026-12-02): the two
+   main lists scroll with the window, so this listens on window touch
+   events instead of a scroll container (unlike Watch, which has its own
+   #watchWrap). Same pattern as Watch PTR: armed only at scrollY 0 while
+   pulling down, the #homePtr indicator follows the finger, release past
+   70px triggers a real forced refetch — loadAll(true) bypasses the 60s
+   cache guard, so products added since the last load actually appear.
+   Below the threshold it springs back. Never blocks vertical scrolling:
+   the move is only intercepted while pulling DOWN at the very top, where
+   there is nothing to scroll to; every other swipe is untouched. Never
+   armed while a sheet/modal is open, while Watch is open, or while
+   typing in a field — a refresh must never wipe typed text, chat
+   threads, forms or drafts. */
+var homePtrStartY = 0, homePtrPull = 0, homePtrActive = false, homePtrBusy = false;
+function homePtrSet(pull, busy){
+  var el = $("homePtr"); if (!el) return;
+  if (busy) el.style.height = "56px";
+  else if (pull > 0) el.style.height = Math.min(pull, 80) + "px";
+  else el.style.height = "0";
+}
+function refreshShopHome(){ advanceFeatured(); renderFeatured(); return loadAll(true); } /* PTR on Shop home: rotate the spotlight first (instant), then force-refetch */
+function refreshMarketplace(){ return loadAll(true); } /* PTR on Marketplace: force-refetch, newest products appear */
+function bindHomePtr(){
+  if (window._homePtrBound) return; window._homePtrBound = true;
+  window.addEventListener("touchstart", function(e){
+    if (homePtrBusy) return;
+    if ((curView === "shop" || curView === "marketplace") && window.scrollY <= 0 && e.touches.length === 1 && !watchOpen) {
+      var t = e.target;
+      if (t && t.closest && t.closest("input,textarea,select,.modal,.sugg")) { homePtrActive = false; return; }
+      var m = $("modal"); if (m && m.classList.contains("on")) { homePtrActive = false; return; }
+      homePtrStartY = e.touches[0].clientY; homePtrPull = 0; homePtrActive = true;
+    } else homePtrActive = false;
+  }, { passive: true });
+  window.addEventListener("touchmove", function(e){
+    if (!homePtrActive || homePtrBusy) return;
+    var dy = e.touches[0].clientY - homePtrStartY;
+    if (dy > 0 && window.scrollY <= 0) { e.preventDefault(); homePtrPull = dy; homePtrSet(homePtrPull, false); }
+    else if (dy <= 0) { homePtrPull = 0; homePtrSet(0, false); }
+  }, { passive: false });
+  function homePtrEnd(){
+    if (!homePtrActive) return; homePtrActive = false;
+    var pulled = homePtrPull; homePtrPull = 0;
+    if (pulled >= 70) {
+      homePtrBusy = true; homePtrSet(0, true);
+      var p = (curView === "shop") ? refreshShopHome() : refreshMarketplace();
+      Promise.resolve(p).then(function(){ homePtrBusy = false; homePtrSet(0, false); window.scrollTo({ top: 0 }); });
+    } else homePtrSet(0, false);
+  }
+  window.addEventListener("touchend", homePtrEnd, { passive: true });
+  window.addEventListener("touchcancel", function(){ homePtrActive = false; homePtrPull = 0; homePtrSet(0, false); }, { passive: true });
+}
+bindHomePtr(); /* pull-to-refresh on Shop home + Marketplace */
 /* Marketplace filters page: open the separate Filters view; Apply just goes
    back (filters apply live via onMkFilter); Clear all resets every control. */
 $("mkFiltersBtn").onclick = function(){ goto("mkfilters"); };
