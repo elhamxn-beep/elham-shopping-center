@@ -187,6 +187,9 @@ a{color:var(--brand)} button,select,input,textarea{font:inherit;min-height:44px}
 .earn-ad .adcard{margin:0}
 .badge.sample{background:#fee4e2;color:var(--danger)}
 .badge.verified{background:#dcfae6;color:#067647}
+/* Facebook-style verified badge: blue circle (#1877F2) + white checkmark, no text. Scales with surrounding font size. */
+.fb-verified{display:inline-flex;align-items:center;justify-content:center;width:1em;height:1em;min-width:15px;min-height:15px;background:#1877F2;border-radius:50%;vertical-align:-0.16em;margin-inline-start:3px;flex:none}
+.fb-verified svg{width:72%;height:72%;fill:#fff;display:block}
 .badge.disc{background:#053a2b;color:#fff}
 .badge.used{background:var(--accent2);color:var(--accent)}
 .price{font-weight:800;font-size:18px}
@@ -1958,7 +1961,8 @@ function avatarHTML(prof, cls){
   var ch = prof && prof.name ? esc(prof.name.charAt(0)) : "👤";
   return '<span class="avatar ' + (cls||"") + '">' + ch + '</span>';
 }
-function verifiedBadge(prof){ return prof && prof.verified ? ' <span class="badge verified">✓ ' + t("verified") + '</span>' : ''; }
+function fbBadge(){ return '<span class="fb-verified" title="' + esc(t("verified")) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>'; }
+function verifiedBadge(prof){ return prof && prof.verified ? ' ' + fbBadge() : ''; }
 function stockLine(p){
   var q = Number(p.quantity) || 0;
   if (q <= 0) return '<div class="stock out">' + t("outStock") + '</div>';
@@ -2004,7 +2008,7 @@ function productCard(p){
   var corner = Number(p.quantity) <= 0 ? '<span class="badge oos cornerbadge">' + t("outStock") + '</span>'
     : (Number(p.discount_percent) > 0 ? '<span class="badge disc cornerbadge">−' + p.discount_percent + '%</span>' : '');
   var bareCity = String(p.city || "").split(",")[0].trim();
-  var sellerLine = s ? '<div class="sellerline">' + t("seller") + ': <span data-profile="' + esc(s.id) + '" style="cursor:pointer">' + esc(s.name || "") + (s.verified ? ' ✓' : '') + '</span>' + (p.city && (!bareCity || String(s.name || "").toLowerCase().indexOf(bareCity.toLowerCase()) === -1) ? ' · ' + esc(p.city) : '') + '</div>'
+  var sellerLine = s ? '<div class="sellerline">' + t("seller") + ': <span data-profile="' + esc(s.id) + '" style="cursor:pointer">' + esc(s.name || "") + (s.verified ? ' ' + fbBadge() : '') + '</span>' + (p.city && (!bareCity || String(s.name || "").toLowerCase().indexOf(bareCity.toLowerCase()) === -1) ? ' · ' + esc(p.city) : '') + '</div>'
     : (p.city ? '<div class="sellerline">' + esc(p.city) + '</div>' : '');
   return '<div class="cardwrap"><button class="favbtn" data-fav="' + p.id + '" aria-label="' + t("favAdd") + '">' + heartSVG(!!favs[p.id]) + '</button>' + corner
     + '<article class="card"><div class="thumb" data-open="' + p.id + '" style="cursor:pointer">' + thumb + '</div><div class="body">'
@@ -4550,7 +4554,7 @@ async function loadCouriers(){
     }
     $("courierGrid").innerHTML = note + (shown.length ? shown.map(function(c){
       var wa = String(c.whatsapp || c.phone || "").replace(/\D/g, "");
-      return '<div class="seller"><b style="font-size:17px">' + esc(c.company_name || c.contact_name || "") + '</b> <span class="badge verified">✓ ' + t("verified") + '</span>'
+      return '<div class="seller"><b style="font-size:17px">' + esc(c.company_name || c.contact_name || "") + '</b> ' + fbBadge()
         + '<p style="margin:6px 0;color:var(--muted)">' + esc(c.contact_name || "") + '<br>' + esc(c.city || "") + (c.regions ? ' · ' + esc(c.regions) : '') + (c.vehicle ? '<br>🚚 ' + esc(c.vehicle) : '') + '</p>'
         + (wa ? '<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/' + wa + '?text=' + encodeURIComponent('Hello, I would like to arrange a delivery through Elham Shopping Center.') + '">WhatsApp</a>' : '') + '</div>';
     }).join("") : '<p style="color:var(--muted)">' + t("noCouriers") + '</p>');
@@ -5293,7 +5297,7 @@ function renderAdmUsers(q){
   var el = $("admUserList"); if (!el) return;
   el.innerHTML = list.length ? list.map(function(u){
     var c = admCounts(u.id), isSelf = me && u.id === me.id;
-    return '<div class="listrow"><div class="grow"><b>' + esc(u.name || "—") + (u.verified ? ' ✓' : '') + (isSelf ? ' · ' + esc(t("adminYou")) : '') + '</b>'
+    return '<div class="listrow"><div class="grow"><b>' + esc(u.name || "—") + (u.verified ? ' ' + fbBadge() : '') + (isSelf ? ' · ' + esc(t("adminYou")) : '') + '</b>'
       + '<small>' + esc([u.phone || u.whatsapp || "", locLine(u)].filter(Boolean).join(" · ")) + ' · ' + esc(t("adminRole")) + ': ' + esc(u.role) + ' · ' + esc(t("status")) + ': ' + (u.status === "suspended" ? esc(t("adminSuspended")) : esc(t("active"))) + ' · ' + c.pc + ' ' + esc(t("adminProductsCount")) + ' · ' + c.oc + ' ' + esc(t("adminOrdersCount")) + '</small></div>'
       + '<button class="btn btn-ghost btn-sm" data-adm-verify="' + u.id + '">' + esc(t(u.verified ? "adminUnverify" : "adminVerify")) + '</button>'
       + (isSelf ? '' : '<button class="btn btn-danger btn-sm" data-adm-suspend="' + u.id + '">' + esc(t(u.status === "suspended" ? "adminReactivate" : "adminSuspend")) + '</button>')
@@ -5363,7 +5367,7 @@ function renderAdmVerify(){
   var reqs = admVerifyReqs.filter(function(v){ return v.status === "pending"; });
   var reqHtml = reqs.length ? reqs.map(function(v){
     var u = profMap[v.user_id] || admUsers.filter(function(x){ return x.id === v.user_id; })[0] || {};
-    return '<div class="listrow"><div class="grow"><b>' + esc(u.name || v.user_id) + (u.verified ? ' ✓' : '') + '</b>'
+    return '<div class="listrow"><div class="grow"><b>' + esc(u.name || v.user_id) + (u.verified ? ' ' + fbBadge() : '') + '</b>'
       + '<small>' + esc(locLine(u)) + ' · ' + (admTazkira[v.user_id] ? esc(t("adminTazkira")) : esc(t("adminVerifyNoTazkira"))) + ' · ' + new Date(v.created_at).toLocaleDateString() + '</small></div>'
       + (admTazkira[v.user_id] ? '<button class="btn btn-ghost btn-sm" data-view-tazkira="' + esc(v.user_id) + '">' + esc(t("viewId")) + '</button> ' : '')
       + '<button class="btn btn-brand btn-sm" data-adm-verify-ok="' + v.id + '" data-uid="' + esc(v.user_id) + '">' + esc(t("adminApprove")) + '</button> '
