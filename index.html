@@ -847,7 +847,7 @@ img,video,iframe{max-width:100%}
       <span class="chev">›</span>
     </button>
     <div class="actions-grid">
-      <button class="act act-sell sell" data-nav="marketplace"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="sellYours">Sell your product</span></button>
+      <button class="act act-sell sell" data-nav="sell"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="sellYours">Sell your product</span></button>
     </div>
     <form class="searchpill" id="shopSearch" role="search">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -1071,11 +1071,30 @@ img,video,iframe{max-width:100%}
       </form>
       <div class="mk-toprow">
         <button class="btn btn-accent btn-sm" id="watchBtn" type="button">▶ <span data-i18n="watch">Watch</span></button>
-        <button class="btn btn-brand btn-sm" id="sellToggle" type="button" data-i18n="sellTitle">Sell a product</button>
+        <button class="btn btn-brand btn-sm" id="sellToggle" type="button" data-nav="sell" data-i18n="sellTitle">Sell a product</button>
       </div>
 
 
-      <div class="section panel hidden" id="sellPanel">
+
+      
+      <div class="adslot" id="adSlotMarket"><div data-mndbanid="f0e94276-8852-47d0-bfb3-42ff4b25813d"></div></div>
+      <p class="pcount" id="mkCount" style="margin-top:14px"></p>
+      <div class="grid" id="mkGrid"></div>
+      <div style="text-align:center;margin:14px 0"><button class="btn btn-brand hidden" id="mkMoreBtn" data-i18n="loadMore">Load more</button></div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ============ SELL A PRODUCT (separate page — Sell-flow rework 2026-12-03):
+     the form used to sit inline inside the Marketplace view (#sellPanel);
+     it is now its own view/route "sell" with a back button to Market.
+     All fields, ids, submit handler and upload logic are unchanged. -->
+<section class="view" id="view-sell">
+  <div class="wrap"><div class="section">
+    <button class="btn btn-ghost btn-sm" data-nav="marketplace" style="margin-bottom:10px">← <span data-i18n="back">Back</span></button>
+      <div class="section panel" id="sellPanel">
         <h2 data-i18n="sellTitle">Sell a product</h2>
         <div id="sellGate"></div>
         <form id="sellForm" class="hidden">
@@ -1102,14 +1121,7 @@ img,video,iframe{max-width:100%}
           <p style="color:var(--muted);font-size:13px" data-i18n="sellFeeNote">When your product sells, the shop keeps a 10% platform fee and you receive 90% — shown clearly on every order.</p>
         </form>
       </div>
-      
-      <div class="adslot" id="adSlotMarket"><div data-mndbanid="f0e94276-8852-47d0-bfb3-42ff4b25813d"></div></div>
-      <p class="pcount" id="mkCount" style="margin-top:14px"></p>
-      <div class="grid" id="mkGrid"></div>
-      <div style="text-align:center;margin:14px 0"><button class="btn btn-brand hidden" id="mkMoreBtn" data-i18n="loadMore">Load more</button></div>
-    </div>
-
-  </div>
+  </div></div>
 </section>
 
 
@@ -1249,7 +1261,7 @@ img,video,iframe{max-width:100%}
     <div class="panel st-sec" id="stMyProdSec">
       <h3 data-i18n="myProducts">My products</h3>
       <div id="myProdList"></div>
-      <button class="btn btn-brand sell" data-nav="marketplace" data-i18n="sellTitle" style="margin-top:10px">Sell a product</button>
+      <button class="btn btn-brand sell" data-nav="sell" data-i18n="sellTitle" style="margin-top:10px">Sell a product</button>
     </div>
     <div class="panel st-sec" id="stFavSec">
       <h3 data-i18n="myFavs">My wishlist</h3>
@@ -2048,7 +2060,7 @@ var BAR_ICONS = {
 };
 var BAR_TABS = ["shop","marketplace","feeds","sell","profiles","delivery","messages","orders"];
 function barLabel(s){ if (s === "feeds") return t("feedsShort"); if (s === "sell") return t("sellShort"); if (s === "marketplace") return t("marketShort"); if (s === "messages") return t("messagesShort"); if (s === "delivery") return t("deliveryShort"); if (s === "profiles") return t("profilesShort"); return t(s); }
-function barTarget(s){ return s === "sell" ? "marketplace" : s; }
+function barTarget(s){ return s; } /* Sell is its own route/view now (was: marketplace + inline panel) */
 function barActive(s){
   if (s === "shop") return curView === "shop";
   if (s === "marketplace") return curView === "marketplace" || curView === "mkfilters";
@@ -2057,7 +2069,7 @@ function barActive(s){
   if (s === "messages") return curView === "messages" || curView === "chat";
   if (s === "orders") return curView === "orders";
   if (s === "admin") return curView === "admin";
-  if (s === "sell") return false;
+  if (s === "sell") return curView === "sell";
   return curView === s;
 }
 /* ---- Settings hub (Deploy 11): theme, menu bar, notifications, account,
@@ -2284,7 +2296,7 @@ function buildNav(){
   if (isAdminUser() && tabs.indexOf("admin") === -1) tabs.push("admin");
   $("mobilebar").innerHTML = '<div class="mobilebar-in">' + tabs.map(function(s){
     var badge = s === "messages" ? '<span class="cnt hidden" id="msgCntBar"></span>' : '';
-    if (s === "sell") return '<button data-create-sheet class="sell"><span class="ic">' + BAR_ICONS[s] + '</span><span class="lb">' + barLabel(s) + '</span></button>'; /* raised + opens the create sheet */
+    if (s === "sell") return '<button data-nav="sell" class="sell' + (barActive(s) ? " active" : "") + '"><span class="ic">' + BAR_ICONS[s] + '</span><span class="lb">' + barLabel(s) + '</span></button>'; /* raised + goes to the Sell page (was: opened the create sheet) */
     return '<button data-nav="' + barTarget(s) + '" class="' + (barActive(s) ? "active" : "") + '"><span class="ic">' + BAR_ICONS[s] + badge + '</span><span class="lb">' + barLabel(s) + '</span></button>';
   }).join("") + '</div>';
 }
@@ -2325,6 +2337,7 @@ function goto(view, opts){
   hideSuggs(); /* switching pages always closes any open search dropdown */
   if (view === "admin" && !isAdminUser()) { view = "shop"; }
   if (view === "createpost" && !me) { view = "account"; } /* create-post needs sign-in — the composer sends guests to sign in */
+  if (view === "sell" && !me) { afterLogin = { type: "sell" }; view = "account"; } /* Sell needs sign-in — guests are sent to sign in, then resume on the Sell page */
   if (view === "earn" && !me) { afterLogin = { type: "earn" }; view = "account"; } /* Earn needs sign-in — guests are sent to sign in, then resume here */
   if (view === "chat" && !activeChat) { view = "messages"; } /* a chat page needs a conversation — otherwise show the list */
   if (push && view === curView) push = false;
@@ -2967,17 +2980,25 @@ async function openProduct(id, opts){
   if (me && sb) { try { sb.from("recently_viewed").upsert({ user_id: me.id, product_id: id, viewed_at: new Date().toISOString() }, { onConflict: "user_id,product_id" }).then(function(){}, function(){}); } catch(e){} }
   try { sb.from("products").update({ views: (p.views || 0) + 1 }).eq("id", id).then(function(){}); } catch(e){}
   var s = sellerOf(p), imgs = imgMap[p.id] || [], c = countryOf(p), wa = waLink(p);
+  /* Seller not in the loaded page yet (paginated lists) — fetch them so the
+     seller name/photo/Verified badge never render blank on the detail page. */
+  if (!s && sb) { try { var _sr = await sb.from("profiles").select("id,name,username,city,avatar_url,verified").eq("id", p.seller_id).maybeSingle(); if (_sr.data) { s = _sr.data; profMap[p.seller_id] = s; } } catch(e){} }
   var gal = imgs.length ? '<div class="gal' + (imgs.length > 1 ? " multi" : "") + '">' + imgs.map(function(u){ return '<img src="' + esc(u) + '" alt="' + esc(p.title) + '">'; }).join("") + '</div>'
     : '<div class="thumb" style="height:180px"><div class="thumb-in" style="background:' + (CAT_COLORS[p.category_id]||"#64748b") + '">' + (CAT_ICONS[p.category_id]||"📦") + '</div></div>';
   if (p.video_url) gal += '<video controls preload="' + vidPreload() + '" src="' + esc(p.video_url) + '" style="width:100%;max-height:380px;border-radius:12px;margin:6px 0"></video>';
   var catName = (cats.filter(function(x){ return x.id === p.category_id; })[0] || {}).name || "";
   var html = gal + '<h2 style="margin:8px 0 4px">' + esc(p.title) + '</h2>'
-    + '<div>' + (Number(p.discount_percent) > 0 ? '<span class="badge disc">−' + p.discount_percent + '%</span> ' : '') + '<span class="badge">' + esc(catName) + '</span> <span class="badge">' + (p.condition === "used" ? t("condUsed") : t("condNew")) + '</span> <span class="badge">' + c.flag + ' ' + esc(cName(c)) + '</span></div>'
+    + '<div>' + (Number(p.discount_percent) > 0 ? '<span class="badge disc">−' + p.discount_percent + '%</span> ' : '') + (catName ? '<span class="badge">' + esc(catName) + '</span> ' : '') + '<span class="badge">' + (p.condition === "used" ? t("condUsed") : t("condNew")) + '</span> <span class="badge">' + c.flag + ' ' + esc(cName(c)) + '</span></div>'
     + priceHTML(p) + stockLine(p)
+    + '<p style="color:var(--muted);font-size:13px">👁 ' + fmt(p.views || 0) + (p.created_at ? ' · ' + safeDateStr(p.created_at) : '') + '</p>'
     + (p.description ? '<p style="white-space:pre-wrap">' + esc(p.description) + '</p>' : '')
     + ((p.brand || p.model) ? '<p style="color:var(--muted)">' + esc(p.brand || "") + ' ' + esc(p.model || "") + '</p>' : '')
     + (p.specs ? '<p style="white-space:pre-wrap;color:var(--muted)">' + esc(p.specs) + '</p>' : '')
     + '<div class="panel" style="margin:12px 0"><div class="prohead">' + (s ? '<span data-profile="' + esc(s.id) + '" style="cursor:pointer">' + avatarHTML(s, "sm") + '</span>' : avatarHTML(s, "sm")) + '<div><b' + (s ? ' data-profile="' + esc(s.id) + '" style="cursor:pointer"' : '') + '>' + esc(s ? (s.name || "") : "") + '</b>' + verifiedBadge(s) + '<br><small style="color:var(--muted)">' + esc(p.city || "") + (p.location ? ' · ' + esc(p.location) : '') + (p.delivery ? '<br>' + esc(p.delivery) : '') + '</small></div></div></div>'
+    + '<div class="panel" style="margin:12px 0"><div class="feeline"><span>' + t("fQty") + '</span><b>' + fmt(Number(p.quantity) || 0) + '</b></div>'
+    + '<div class="feeline"><span>' + t("fCity") + '</span><b>' + esc(p.city || "—") + (p.location ? ' · ' + esc(p.location) : '') + '</b></div>'
+    + (p.delivery ? '<div class="feeline"><span>' + esc(t("delivery")) + '</span><b>' + esc(p.delivery) + '</b></div>' : '')
+    + (p.country ? '<div class="feeline"><span>' + esc(t("country")) + '</span><b>' + c.flag + ' ' + esc(cName(c)) + '</b></div>' : '') + '</div>'
     + '<div class="qtyrow"><button id="qMinus" aria-label="−">−</button><b id="qVal">1</b><button id="qPlus" aria-label="+">+</button><span style="color:var(--muted)">' + t("qty") + '</span></div>'
     + '<div id="feeBox" style="margin:10px 0"></div>'
     + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'
@@ -2992,7 +3013,7 @@ async function openProduct(id, opts){
     + '</div>'
     + '<!-- Adsterra 300x250 (owner, 2026-12-03 — Deploy 27): product page, below the product details / action buttons and before Reviews — far from the Mondiad product banner 85337 at the very bottom (reviews + seller reviews + contact card in between). Loaded fresh on every product open by loadAdsterraProductSlot(); collapses when unfilled. -->'
     + '<div class="adslot-adsterra" data-adsterra="300x250-product" data-adsterra-format="300x250" id="adSlotAdsterraProduct" aria-label="Advertisement"></div>'
-    + '<h3 style="margin-top:18px">' + t("reviews") + '</h3><div id="revList"><p style="color:var(--muted)">' + t("loading") + '</p></div>'
+    + '<h3 style="margin-top:18px" id="revHead">' + t("reviews") + '</h3><div id="revList"><p style="color:var(--muted)">' + t("loading") + '</p></div>'
     + '<h3 style="margin-top:18px">' + t("relatedProducts") + '</h3><div class="grid" id="relGrid"></div>'
     + '<div class="adslot" id="adSlotProduct" style="margin-top:18px"><div data-mndbanid="7682a20b-6db5-4dac-8f94-4fde98a8cade"></div></div>';
   openModal(html, { modal: "product", id: id }, opts);
@@ -3027,6 +3048,8 @@ async function openProduct(id, opts){
   try {
     var rr = await sb.from("product_reviews").select("rating,comment,created_at,reviewer_id").eq("product_id", p.id).order("created_at", { ascending: false }).limit(20);
     var revs = rr.data || [];
+    var _rh = $("revHead");
+    if (_rh && revs.length) { var _avg = revs.reduce(function(a,r){ return a + (Number(r.rating) || 0); }, 0) / revs.length; _rh.innerHTML = esc(t("reviews")) + ' · ' + starsStr(_avg) + ' ' + _avg.toFixed(1) + ' (' + revs.length + ')'; }
     $("revList").innerHTML = revs.length ? revs.map(function(r){
       var rp = profMap[r.reviewer_id];
       return '<div class="comment"><b data-profile="' + esc(r.reviewer_id) + '" style="cursor:pointer">' + esc(rp ? (rp.name || "") : "") + '</b> ' + starsStr(r.rating) + '<br>' + esc(r.comment || "") + '</div>';
@@ -3356,7 +3379,6 @@ function gateHTML(box, ok){
 function renderGates(){
   gateHTML("sellGate", profileComplete());
   $("sellForm").classList.toggle("hidden", !(me && profileComplete()));
-  var sp2 = $("sellPanel"); if (sp2 && !(me && profileComplete())) sp2.classList.add("hidden");
   if (me && profileComplete()) {
     if (!$("sCity").value && myProfile.city) $("sCity").value = String(myProfile.city).split(",")[0].trim();
     if (!$("sWa").value) $("sWa").value = myProfile.whatsapp || myProfile.phone || "";
@@ -4054,6 +4076,21 @@ async function loadFeeds(){
       var missing = Object.keys(authorIds).filter(function(id){ return !profMap[id]; });
       if (missing.length) { var ar = await sb.from("profiles").select("id,name,username,city,avatar_url,verified").in("id", missing); (ar.data || []).forEach(function(x){ profMap[x.id] = x; }); }
     }
+    /* Attached products (posts.product_id, incl. auto-published listings) may
+       not be in the paginated `products` array yet — fetch the missing ones
+       (+ their photos + sellers) so the attached card always renders. */
+    try {
+      var attIds = posts.map(function(pp){ return pp.product_id; }).filter(function(id){ return id && !products.some(function(x){ return x.id === id; }); });
+      if (attIds.length) {
+        var ap = await sb.from("products").select(PROD_COLS).in("id", attIds);
+        (ap.data || []).forEach(function(x){ products.push(x); });
+        var ai = await sb.from("product_images").select("product_id,url,sort_order").in("product_id", attIds).order("sort_order");
+        (ai.data || []).forEach(function(r){ (imgMap[r.product_id] = imgMap[r.product_id] || []).push(r.url); });
+        var asids = {}; (ap.data || []).forEach(function(x){ asids[x.seller_id] = 1; });
+        var amiss = Object.keys(asids).filter(function(id){ return !profMap[id]; });
+        if (amiss.length) { var aar = await sb.from("profiles").select("id,name,username,city,avatar_url,verified").in("id", amiss); (aar.data || []).forEach(function(x){ profMap[x.id] = x; }); }
+      }
+    } catch(e){}
     if (me) { try { var sv = await sb.from("saved_posts").select("post_id").eq("user_id", me.id); savedPosts = {}; (sv.data || []).forEach(function(r){ savedPosts[r.post_id] = 1; }); } catch(e){} }
     renderPosts();
     return true;
@@ -5888,13 +5925,14 @@ function resumeAfterLogin(){
   else if (a.type === "report") { reportItem(a.rtype, a.id); }
   else if (a.type === "profile") { showProfile(a.id); }
   else if (a.type === "createpost") { goto("createpost"); }
+  else if (a.type === "sell") { goto("sell"); }
   else if (a.type === "savepost") { toggleSavedPost(a.id); }
   else if (a.type === "earn") { goto("earn"); }
 }
 document.addEventListener("click", function(e){
   var cs = e.target.closest("[data-create-sheet]"); if (cs) { openCreateSheet(); return; }
-  var nav = e.target.closest("[data-nav]"); if (nav) { var nv = nav.getAttribute("data-nav"); goto(nv); refreshMenuView(nv); if (nav.classList.contains("sell")) { setTimeout(function(){ var sp = $("sellPanel"); if (sp) { sp.classList.remove("hidden"); sp.scrollIntoView({ behavior: "smooth", block: "start" }); } }, 60); } return; }
-  var sa = e.target.closest("[data-sheet-act]"); if (sa) { var act = sa.getAttribute("data-sheet-act"); closeModal(); if (act === "sell") { goto("marketplace"); setTimeout(function(){ var sp = $("sellPanel"); if (sp) { sp.classList.remove("hidden"); sp.scrollIntoView({ behavior: "smooth", block: "start" }); } }, 60); } else if (act === "createpost") { if (!me) { afterLogin = { type: "createpost" }; goto("account", { push: false }); toast(t("needLogin")); } else { goto("createpost"); } } else if (act === "want") { goto("feeds"); setTimeout(function(){ var wf = $("wantForm"); if (wf && wf.parentNode) wf.parentNode.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80); } return; }
+  var nav = e.target.closest("[data-nav]"); if (nav) { var nv = nav.getAttribute("data-nav"); goto(nv); refreshMenuView(nv); return; }
+  var sa = e.target.closest("[data-sheet-act]"); if (sa) { var act = sa.getAttribute("data-sheet-act"); closeModal(); if (act === "sell") { goto("sell"); } else if (act === "createpost") { if (!me) { afterLogin = { type: "createpost" }; goto("account", { push: false }); toast(t("needLogin")); } else { goto("createpost"); } } else if (act === "want") { goto("feeds"); setTimeout(function(){ var wf = $("wantForm"); if (wf && wf.parentNode) wf.parentNode.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80); } return; }
   var cc = e.target.closest("[data-cat]"); if (cc) { var cv = cc.getAttribute("data-cat"); $("fCat").value = cv; onShopFilter(); renderCatChips(); if (cv) scrollToCatStrip(); else scrollToShopGrid(); return; }
   var g = e.target.closest("[data-goto]"); if (g) { goto(g.getAttribute("data-goto")); return; }
   var wfv = e.target.closest("[data-watchfav]"); if (wfv) { var wid = Number(wfv.getAttribute("data-watchfav")); toggleFav(wid).then(function(){ var b = document.querySelector('[data-watchfav="' + wid + '"]'); if (b) b.innerHTML = heartSVG(!!favs[wid]); }); return; }
@@ -5974,7 +6012,7 @@ $("catStripAll").onclick = function(){ scrollToShopGrid(); };
 $("mkMoreBtn").onclick = function(){ onMkMore(); };
 $("langSel").addEventListener("change", function(){ setLang(this.value); });
 $("filtersBtn").onclick = function(){ $("filtersPanel").classList.toggle("hidden"); };
-var st2 = $("sellToggle"); if (st2) st2.onclick = function(){ var sp = $("sellPanel"); if (!sp) return; sp.classList.toggle("hidden"); if (!sp.classList.contains("hidden")) sp.scrollIntoView({ behavior: "smooth", block: "start" }); };
+/* sellToggle is now a plain [data-nav="sell"] button (delegated handler above) — the inline-panel toggle is gone with the inline panel. */
 /* App update check — fetch version.json once per launch with a ~5s timeout.
    Any failure (missing file, timeout, bad data) is silent: the shop never blocks. */
 var CURRENT_VERSION_CODE = 3;
@@ -6633,8 +6671,18 @@ $("sellForm").addEventListener("submit", async function(e){
         if (svUp.error) videoNote = '<div class="err">' + esc(t("videoPending")) + '</div>';
       } catch(e){ videoNote = '<div class="err">' + esc(e.message || t("videoPending")) + '</div>'; }
     }
-    $("sellMsg").innerHTML = '<div class="ok">' + t("productOk") + '</div>' + videoNote;
-    e.target.reset(); loadAll(true);
+    /* Auto-publish to Feeds from the OWNER account (migration 029):
+       SECURITY DEFINER RPC publish_product_to_feed — dedupes on
+       (product_id, owner), checks status='active' + caller-is-seller.
+       A post failure must NEVER block the listing: log it and continue. */
+    var feedNote = "";
+    try {
+      var pub = await sb.rpc("publish_product_to_feed", { p_product_id: newProdId });
+      if (pub && pub.error) console.warn("publish_product_to_feed failed", pub.error);
+      else if (pub && pub.data) feedNote = '<div class="ok">' + esc(t("postOk")) + '</div>';
+    } catch(pubErr){ console.warn("publish_product_to_feed failed", pubErr); }
+    $("sellMsg").innerHTML = '<div class="ok">' + t("productOk") + '</div>' + videoNote + feedNote;
+    e.target.reset(); loadAll(true); loadFeeds();
   } catch(err){ $("sellMsg").innerHTML = '<div class="err">' + esc(err.message || "") + '</div>'; }
 });
 $("postForm").addEventListener("submit", async function(e){
@@ -6854,6 +6902,7 @@ if (earnWf) earnWf.addEventListener("submit", async function(e){
     if (h.indexOf("#showcase/") === 0) { var sid = h.slice(10).split("/")[0].split("?")[0]; setTimeout(function(){ showShowcase(sid, { push: false }); }, 1500); }
     else if (h.indexOf("#profiles/") === 0) { var hid = h.slice(10).split("/")[0].split("?")[0]; setTimeout(function(){ goto("profiles", { push: false }); showProfile(hid, { push: false }); }, 1500); }
     else if (h.indexOf("#post/") === 0) { setTimeout(function(){ goto("feeds", { push: false }); }, 800); }
+    else if (h === "#sell" || h.indexOf("#sell") === 0) { setTimeout(function(){ goto("sell", { push: false }); }, 800); }
     else if (h.indexOf("#product/") === 0) { var pid3 = h.slice(9).split("/")[0].split("?")[0]; setTimeout(function(){ openProduct(Number(pid3), { push: false }); }, 1500); }
   }
   if (sb) bootShop();
