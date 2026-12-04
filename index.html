@@ -332,8 +332,14 @@ footer .app-dl{margin:12px 0}
 .post .prow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .comment{background:var(--chip);border-radius:12px;padding:8px 12px;margin:6px 0;font-size:14px}
 /* WhatsApp-style Messenger: full-screen chat, bubbles, compact input row */
-.chatbox{display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding:10px 8px;background-color:var(--chatbg,#0b141a);background-image:radial-gradient(rgb(255 255 255/.045) 1px,transparent 1.5px);background-size:22px 22px;border-radius:14px}
-html[data-theme="light"] .chatbox{background-image:radial-gradient(rgb(0 0 0/.05) 1px,transparent 1.5px)}
+/* Chat wallpaper — WhatsApp-style doodle pattern (owner, 2026-12-04):
+   a subtle repeating pattern of the Elham name + logo marks, exactly
+   like WhatsApp's chat wallpaper — NOT a plain black page. Light theme
+   gets green/gold doodles on WhatsApp beige (#efeae2); dark theme gets
+   white/gold doodles on WhatsApp dark (#0b141a). Kept faint so message
+   bubbles stay readable. */
+.chatbox{display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding:10px 8px;background-color:var(--chatbg,#0b141a);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg font-family='Verdana,sans-serif' font-weight='700' font-size='16' fill='%23ffffff' fill-opacity='0.07'%3E%3Ctext x='14' y='52' transform='rotate(-16 14 52)'%3EElham%3C/text%3E%3Ctext x='118' y='128' transform='rotate(-16 118 128)'%3EElham%3C/text%3E%3Ctext x='24' y='200' transform='rotate(-16 24 200)'%3EElham%3C/text%3E%3C/g%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.08' stroke-width='1.6'%3E%3Cpath d='M168 36h24l-3 26h-18z'/%3E%3Cpath d='M174 36v-6a6 6 0 0 1 12 0v6'/%3E%3Cpath d='M52 148h24l-3 26H55z'/%3E%3Cpath d='M58 148v-6a6 6 0 0 1 12 0v6'/%3E%3C/g%3E%3Cg fill='%23e9c46a' fill-opacity='0.09'%3E%3Cpath d='M196 168l3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1z'/%3E%3Cpath d='M96 84l2.4 5 5.5.8-4 3.9 1 5.5-4.9-2.6-4.9 2.6 1-5.5-4-3.9 5.5-.8z'/%3E%3C/g%3E%3C/svg%3E");background-size:220px 220px;border-radius:14px}
+html[data-theme="light"] .chatbox{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg font-family='Verdana,sans-serif' font-weight='700' font-size='16' fill='%230a6b4f' fill-opacity='0.08'%3E%3Ctext x='14' y='52' transform='rotate(-16 14 52)'%3EElham%3C/text%3E%3Ctext x='118' y='128' transform='rotate(-16 118 128)'%3EElham%3C/text%3E%3Ctext x='24' y='200' transform='rotate(-16 24 200)'%3EElham%3C/text%3E%3C/g%3E%3Cg fill='none' stroke='%230a6b4f' stroke-opacity='0.10' stroke-width='1.6'%3E%3Cpath d='M168 36h24l-3 26h-18z'/%3E%3Cpath d='M174 36v-6a6 6 0 0 1 12 0v6'/%3E%3Cpath d='M52 148h24l-3 26H55z'/%3E%3Cpath d='M58 148v-6a6 6 0 0 1 12 0v6'/%3E%3C/g%3E%3Cg fill='%23c08a2d' fill-opacity='0.10'%3E%3Cpath d='M196 168l3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1z'/%3E%3Cpath d='M96 84l2.4 5 5.5.8-4 3.9 1 5.5-4.9-2.6-4.9 2.6 1-5.5-4-3.9 5.5-.8z'/%3E%3C/g%3E%3C/svg%3E")}
 .msg{max-width:78%;padding:8px 12px 5px;border-radius:14px;background:var(--chip);align-self:flex-start;white-space:pre-wrap;word-break:break-word;box-shadow:0 1px 1px rgb(0 0 0/.18);border-start-start-radius:4px}
 .msg.me{background:#005c4b;color:#e7ffdb;align-self:flex-end;border-start-start-radius:14px;border-start-end-radius:4px}
 /* WhatsApp own-bubble on light theme: pale green with dark text (same as the app). */
@@ -592,9 +598,13 @@ body.in-chat .guest-tab{display:none!important}
 .spotlight .thumb{width:64px;height:64px;padding:0;background:transparent}
 .spotlight .thumb-in{border-radius:16px;font-size:26px;height:100%}
 .spotlight .s-tag{font-size:11px;color:var(--brass-strong);text-transform:uppercase;letter-spacing:.06em}
-.spotlight b.s-name{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Spotlight title (owner, 2026-12-04): wraps to TWO full lines — never
+   a single-line ellipsis ("HP Android Lapt…"). The dual price sits on
+   its OWN line under the main price, so no price phrase ever wraps
+   awkwardly mid-phrase. */
+.spotlight b.s-name{font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .spotlight .price{font-size:15px;margin-top:0}
-.spotlight .price span{font-size:12px}
+.spotlight .price span{display:block;font-size:12px;margin:1px 0 0}
 .spotlight .s-cta{margin-inline-start:auto;background:#053a2b;color:#fff;border-radius:999px;padding:0 16px;min-height:44px;display:flex;align-items:center;font-weight:800;font-size:14px;white-space:nowrap;flex:0 0 auto}
 /* Action grid — Sell */
 .actions-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px}
@@ -695,23 +705,26 @@ body.in-chat .guest-tab{display:none!important}
 @media(max-width:480px){.spotlight{flex-direction:row;align-items:center}.hero-top h1{font-size:22px}.ib-btn{padding:0 12px}}
 .topbar{padding:0}
 /* Compact the shop's top stack on phones (same order as the app, tighter
-   spacing) so the search, chips and Filters stay clear of the bottom bar. */
+   spacing) so the search, chips and Filters stay clear of the bottom bar.
+   Governing rule (owner, 2026-12-04): PRODUCTS FIRST — the hero, chips,
+   search and categories stay short so the product grid starts early and
+   products are visible in the first viewport. */
 @media(max-width:560px){
-  .hero-card2{padding:10px 12px;margin-bottom:8px}
-  .hero-top img{width:36px;height:36px}
-  .hero-top h1{font-size:18px}
+  .hero-card2{padding:10px 12px;margin-bottom:6px}
+  .hero-top img{width:32px;height:32px}
+  .hero-top h1{font-size:17px}
   .hero-top p{display:block;font-size:12px;line-height:1.45}
-  .goldline{margin-top:8px}
-  .hero-card2 #spotlight{flex-direction:row;align-items:center;margin-top:10px;padding:8px}
-  .hero-card2 #spotlight .thumb{width:56px;height:56px;flex:0 0 auto}
-  .hero-card2 #spotlight .s-cta{min-height:36px;padding:0 12px;font-size:13px}
-  .actions-grid{gap:8px;margin-bottom:8px}
-  .act{min-height:44px;font-size:15px;padding:8px 10px}
+  .goldline{margin-top:6px}
+  .hero-card2 #spotlight{flex-direction:row;align-items:center;margin-top:8px;padding:8px}
+  .hero-card2 #spotlight .thumb{width:48px;height:48px;flex:0 0 auto}
+  .hero-card2 #spotlight .s-cta{min-height:34px;padding:0 12px;font-size:13px}
+  .actions-grid{gap:8px;margin-bottom:6px}
+  .act{min-height:40px;font-size:15px;padding:8px 10px}
   .searchpill input{min-height:44px}
   .catchips{padding:6px 2px 2px}
   .catchip{min-height:36px;padding:0 12px;font-size:13px}
   .filtersrow{margin-top:2px}
-  #view-shop .section{margin-top:20px}
+  #view-shop .section{margin-top:12px}
   #view-shop .section h2{font-size:20px}
   #view-shop .section p.lead{margin-bottom:8px;font-size:13px}
 }
@@ -820,6 +833,7 @@ img,video,iframe{max-width:100%}
 .home-details summary{cursor:pointer;font-weight:700}
 .home-details summary h2{display:inline}
 .support-card{display:flex;gap:10px;align-items:center;width:100%;text-align:start;background:linear-gradient(135deg,#fff7e0,#ffe9a8);border:1px solid #e9c46a;border-radius:14px;padding:12px 14px;cursor:pointer;margin:12px 0;color:#1a1f1c}
+.support-card .earn-bal-mini{font-weight:800;font-size:13px;white-space:nowrap;margin-inline-start:auto}
 .support-card b{font-size:15px}
 .support-card small{display:block;color:#5b5340;font-size:12px}
 .support-card .chev{margin-inline-start:auto;font-size:18px}
@@ -837,14 +851,42 @@ img,video,iframe{max-width:100%}
    like every other product list (rail class removed 2026-11-30 ~23:22).
    This block is last in the stylesheet so
    it beats the 2/3/4-column rules above at every viewport width. */
-.grid:not(.rail){grid-template-columns:repeat(2,1fr)}
+.grid:not(.rail){grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Phone grid overflow (owner, 2026-12-04): plain 1fr tracks are
+   minmax(auto,1fr), so a card's widest unbreakable row (the two action
+   buttons side by side) forced the track wider than the phone and the
+   right column was clipped at the screen edge on Shop AND Market.
+   minmax(0,1fr) + min-width:0 lets both columns shrink to fit, the
+   action row wraps inside the card instead of pushing it wider. */
+.grid:not(.rail)>*{min-width:0}
+.card{min-width:0}
+.card .actions{flex-wrap:wrap}
+.card .actions .btn{min-width:0}
 @media(min-width:640px){.grid:not(.rail){grid-template-columns:repeat(3,1fr)}}
 @media(min-width:1024px){.grid:not(.rail){grid-template-columns:repeat(4,1fr)}}
 /* ---- Audit 2026-12-04 + TikTok Shop finish: compact cards, trust chips,
       skeleton loading, mini order progress, RTL chevrons ---- */
-.trust-chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
-.trust-chips .tchip{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;color:var(--text);box-shadow:var(--shadow)}
+/* Trust chips — ONE compact single row at the very top of home
+   (owner, 2026-12-04): all three chips on one line, never wrapping to
+   a second row; tight spacing so the row stays short and the product
+   grid starts early. nowrap + horizontal scroll is the safety net for
+   longer languages (Pashto/Dari) — nothing is ever clipped. */
+.trust-chips{display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:2px 0 10px}
+.trust-chips::-webkit-scrollbar{display:none}
+.trust-chips .tchip{display:inline-flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 8px;font-size:11px;font-weight:700;color:var(--text);box-shadow:var(--shadow);white-space:nowrap;flex:0 0 auto}
 .trust-chips .tchip .tk{color:var(--brand);font-weight:800}
+/* Trust chips must fit ONE row at 360px (owner, 2026-12-04): smaller
+   text/padding on very narrow phones, and the tick glyphs hide only at
+   ≤360px where even the compact row would not fit — all three chips
+   stay on a single line with no horizontal scroll. */
+@media(max-width:400px){
+  .wrap{padding:0 12px}
+  .trust-chips{gap:3px;margin:2px 0 8px}
+  .trust-chips .tchip{font-size:10px;padding:3px 7px}
+}
+@media(max-width:360px){
+  .trust-chips .tchip .tk{display:none}
+}
 .lowdata-bar{display:flex;align-items:center;gap:8px;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:10px 0;font-size:13px;font-weight:600;cursor:pointer}
 .lowdata-bar input{width:18px;height:18px;accent-color:var(--brand)}
 .cardstars{font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -866,6 +908,17 @@ img,video,iframe{max-width:100%}
   .card .actions{gap:5px;padding-top:8px}
   .card .actions .btn{min-height:34px;font-size:12px;padding:5px 6px}
   .card .actions .btn-wa{font-size:12px}
+  /* Card buttons must never squeeze/clip on phones (owner, 2026-12-04):
+     three text buttons side by side in a ~157px card shrink to ~42px
+     and clip ("View product" wraps, "WhatsApp" cuts mid-word). On phones
+     each action takes its own full-width row — always readable. */
+  .card .actions .btn{flex:1 1 100%}
+  /* Card price must never wrap mid-phrase on phones ("1,584" / "AFN"
+     split across lines): was-price and the dual-currency line each get
+     their own line below the main price. */
+  .price .was{display:block}
+  .price span{display:block}
+}
   .favbtn{top:12px;inset-inline-end:12px;width:30px;height:30px;min-height:30px;font-size:14px}
   .cornerbadge{top:12px;inset-inline-start:12px}
   .hero-card2{padding:10px 12px}
@@ -911,6 +964,24 @@ img,video,iframe{max-width:100%}
 #osPrompt .os-text p[lang="ps"]{color:var(--text)}
 #osPrompt .os-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 #osPrompt .os-actions .btn{flex:1;min-width:120px}
+/* Header wordmark must NEVER truncate (owner, 2026-12-04 — "Elham
+   Shopping Cen…"): on very narrow phones the header chrome shrinks
+   (tighter padding/gaps, smaller logo + controls) so the full two-line
+   name — "Elham" over "Shopping Center" — always fits. This block is
+   LAST in the stylesheet so it beats the APP PARITY header rules above
+   (an earlier copy placed before them was silently overridden). */
+@media(max-width:400px){
+  .topbar-in{padding:8px 10px;gap:6px}
+  .logo{gap:6px}
+  .logo img{width:32px;height:32px}
+  .logo .lt{font-size:14px}
+  .logo .lt small{font-size:9px}
+  .langsel{max-width:58px;font-size:11px}
+  .iconbtn{width:34px;height:34px;min-height:34px}
+  .hgroup{gap:4px}
+  .acct-chip{padding:5px 10px;font-size:12px}
+  .acct-chip:not(.user) #acctName{max-width:48px}
+}
 </style>
 <!-- Mondiad ads (website approved 2026-12-01; zones 85307 Native + 85308 Banner 300x250) -->
 <script async src="https://ss.mrmnd.com/native.js"></script>
@@ -991,6 +1062,13 @@ img,video,iframe{max-width:100%}
 <!-- ============ SHOP ============ -->
 <section class="view on" id="view-shop">
   <div class="wrap">
+    <!-- Trust chips FIRST (owner, 2026-12-04): one compact single row
+         at the very top of home, above the hero, so products start early. -->
+    <div class="trust-chips">
+      <span class="tchip"><span class="tk">✓</span> <span data-i18n="trustCod">Cash on Delivery</span></span>
+      <span class="tchip"><span class="tk">↩</span> <span data-i18n="trustReturns">7-day returns</span></span>
+      <span class="tchip"><span class="tk">✓</span> <span data-i18n="trustNoAdvance">Never pay in advance</span></span>
+    </div>
     <div class="hero-card2">
       <div class="hero-top">
         <img src="assets/logo.png" alt="">
@@ -1002,12 +1080,6 @@ img,video,iframe{max-width:100%}
       <div class="goldline"></div>
       <div id="spotlight"></div>
     </div>
-    <div class="trust-chips">
-      <span class="tchip"><span class="tk">✓</span> <span data-i18n="trustCod">Cash on Delivery</span></span>
-      <span class="tchip"><span class="tk">↩</span> <span data-i18n="trustReturns">7-day returns</span></span>
-      <span class="tchip"><span class="tk">✓</span> <span data-i18n="trustNoAdvance">Never pay in advance</span></span>
-    </div>
-    <label class="lowdata-bar" for="lowDataToggleTop"><input type="checkbox" id="lowDataToggleTop"> <span data-i18n="lowDataOn">Turn on low-bandwidth mode</span></label>
     <form class="searchpill" id="shopSearch" role="search">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input type="search" id="q" data-i18n-ph="searchPh" placeholder="Search phones, clothes, furniture…">
@@ -1039,13 +1111,10 @@ img,video,iframe{max-width:100%}
       <div style="text-align:center;margin:14px 0"><button class="btn btn-brand hidden" id="shopMoreBtn" data-i18n="loadMore">Load more</button></div>
     </div>
 
-    <!-- Earn page ("وګټئ", owner 2026-12-01): prominent gold card. Guests tapping it get the sign-in prompt, like other account actions. -->
-    <button type="button" class="earn-card" id="earnCard">
-      <span class="earn-ic">💰</span>
-      <span class="grow" style="text-align:start"><b data-i18n="earn">وګټئ</b><small data-i18n="earnCardLead">Watch ads, earn dollars</small></span>
-      <span class="earn-bal-mini" id="earnCardBal"></span>
-      <span class="chev">›</span>
-    </button>
+    <!-- Earn moved to the PROFILE (owner, 2026-12-04): the home Earn
+         card is gone entirely — Earn lives on your own profile now
+         (balance, progress, withdraw) and the Earn page itself is
+         unchanged. The "Sell your product" action stays here. -->
     <div class="actions-grid">
       <button class="act act-sell sell" data-nav="sell"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="sellYours">Sell your product</span></button>
     </div>
@@ -1119,11 +1188,9 @@ img,video,iframe{max-width:100%}
         </details>
       </div>
       <div class="panel">
-        <details class="home-details"><summary><h2 data-i18n="lowData">Low-bandwidth mode</h2></summary>
-        <p data-i18n="lowDataText">Turn it on below to save mobile data: the shop stops downloading the rest of the catalog in the background, videos load only when you tap play, and voice waveforms stay simple. Text and photos still load normally.</p>
-        <label style="display:flex;gap:8px;align-items:center;margin-top:10px;cursor:pointer"><input type="checkbox" id="lowDataToggle" style="width:18px;height:18px"> <span data-i18n="lowDataOn">Turn on low-bandwidth mode</span></label>
-        </details>
-        <h2 style="margin-top:14px" data-i18n="contactTitle">Contact &amp; support</h2>
+        <!-- Low-bandwidth mode removed from home (owner, 2026-12-04):
+             it lives in Settings only now. -->
+        <h2 style="margin-top:0" data-i18n="contactTitle">Contact &amp; support</h2>
         <p><span data-i18n="supportPhone">Phone / WhatsApp (support only)</span>: <b dir="ltr">0795238691</b><br>
         <span data-i18n="supportEmail">Email</span>: <a href="mailto:rahmatullahe583@gmail.com">rahmatullahe583@gmail.com</a></p>
         <p data-i18n="supportNote">This number is the shop's support line only — it is never a product seller. For a product, always use the seller's own WhatsApp button on that product.</p>
@@ -4735,6 +4802,11 @@ async function showProfile(id, opts){
   var msText = memberSinceText(p);
   /* Support card ONLY on your own profile: on any other seller's profile it must not appear. */
   var supportCardHtml = isMine ? '<button class="support-card" id="pdSupportCard" type="button"><span style="font-size:22px">💬</span><span style="min-width:0"><b>' + esc(t("supportTitle")) + '</b><small>' + esc(t("supportCardLead")) + '</small></span><span class="chev">›</span></button>' : '';
+  /* Earn card on your OWN profile (owner, 2026-12-04): Earn moved here
+     from home — the Earn page this opens holds the balance, progress to
+     the next point and withdraw. Same gold card style as Support; the
+     live balance fills in via paintEarnCard below. */
+  var earnCardHtml = isMine ? '<button class="support-card" id="pdEarnCard" type="button" data-goto="earn"><span style="font-size:22px">💰</span><span style="min-width:0"><b>' + esc(t("earnTitle")) + '</b><small>' + esc(t("earnCardLead")) + '</small></span><span class="earn-bal-mini" id="earnCardBal"></span><span class="chev">›</span></button>' : '';
   /* Profile ⋮ menu (owner 2026-11-30): on someone else's profile a three-dot
      button sits in the top corner; Report + Block live inside it. The big
      Block/Report buttons in the profile body are gone. Own profile: no ⋮
@@ -4752,7 +4824,7 @@ async function showProfile(id, opts){
     + '<div class="prof-head">' + avatarHTML(p) + '<h2 style="margin:8px 0 2px">' + esc(p.name || "") + verifiedBadge(p) + '</h2>'
     + '<div style="color:var(--muted)">' + (p.username ? "@" + esc(p.username) + " · " : "") + esc(locLine(p)) + (msText ? ' · ' + msText : '') + '</div>'
     + (p.bio ? '<p style="margin:10px 0 0">' + esc(p.bio) + '</p>' : '')
-    + statsHtml + actionsHtml + supportCardHtml
+    + statsHtml + actionsHtml + supportCardHtml + earnCardHtml
     + '<div class="prof-tabs">' + tabs.map(function(tb){ return '<button data-prof-tab="' + tb[0] + '" data-pid="' + esc(id) + '" class="' + (tab === tb[0] ? "active" : "") + '">' + esc(t(tb[1])) + '</button>'; }).join("") + '</div>'
     + '<div class="prof-tabpane" id="profPane"></div>'
     + '</div></div>';
@@ -4769,6 +4841,7 @@ async function showProfile(id, opts){
   var so = $("pdSignOut"); if (so) so.onclick = async function(){ clearSessionBackup(); await sb.auth.signOut(); me = null; myProfile = null; refreshMe(); };
   var spc = $("pdSupportCard"); if (spc) spc.onclick = function(){ goto("set-support"); };
   var pset = $("pdSettings"); if (pset) pset.onclick = function(){ goto("settings"); };
+  if (isMine && typeof paintEarnCard === "function") paintEarnCard(); /* fill the Earn balance on the profile card */
 }
 /* Audit P1 — the seller's Shop/Showcase is its OWN page (view-showcase),
    separate from the normal Profile but linked to it: the profile's
