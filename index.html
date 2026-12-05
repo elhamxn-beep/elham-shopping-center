@@ -341,14 +341,15 @@ footer .app-dl{margin:12px 0}
 .post .prow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .comment{background:var(--chip);border-radius:12px;padding:8px 12px;margin:6px 0;font-size:14px}
 /* WhatsApp-style Messenger: full-screen chat, bubbles, compact input row */
-/* Chat wallpaper — WhatsApp-style doodle pattern (owner, 2026-12-04):
-   a subtle repeating pattern of the Elham name + logo marks, exactly
-   like WhatsApp's chat wallpaper — NOT a plain black page. Light theme
-   gets green/gold doodles on WhatsApp beige (#efeae2); dark theme gets
-   white/gold doodles on WhatsApp dark (#0b141a). Kept faint so message
-   bubbles stay readable. */
-.chatbox{display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding:10px 8px;background-color:var(--chatbg,#0b141a);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg font-family='Verdana,sans-serif' font-weight='700' font-size='16' fill='%23ffffff' fill-opacity='0.07'%3E%3Ctext x='14' y='52' transform='rotate(-16 14 52)'%3EElham%3C/text%3E%3Ctext x='118' y='128' transform='rotate(-16 118 128)'%3EElham%3C/text%3E%3Ctext x='24' y='200' transform='rotate(-16 24 200)'%3EElham%3C/text%3E%3C/g%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.08' stroke-width='1.6'%3E%3Cpath d='M168 36h24l-3 26h-18z'/%3E%3Cpath d='M174 36v-6a6 6 0 0 1 12 0v6'/%3E%3Cpath d='M52 148h24l-3 26H55z'/%3E%3Cpath d='M58 148v-6a6 6 0 0 1 12 0v6'/%3E%3C/g%3E%3Cg fill='%23e9c46a' fill-opacity='0.09'%3E%3Cpath d='M196 168l3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1z'/%3E%3Cpath d='M96 84l2.4 5 5.5.8-4 3.9 1 5.5-4.9-2.6-4.9 2.6 1-5.5-4-3.9 5.5-.8z'/%3E%3C/g%3E%3C/svg%3E");background-size:220px 220px;border-radius:14px}
-html[data-theme="light"] .chatbox{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg font-family='Verdana,sans-serif' font-weight='700' font-size='16' fill='%230a6b4f' fill-opacity='0.08'%3E%3Ctext x='14' y='52' transform='rotate(-16 14 52)'%3EElham%3C/text%3E%3Ctext x='118' y='128' transform='rotate(-16 118 128)'%3EElham%3C/text%3E%3Ctext x='24' y='200' transform='rotate(-16 24 200)'%3EElham%3C/text%3E%3C/g%3E%3Cg fill='none' stroke='%230a6b4f' stroke-opacity='0.10' stroke-width='1.6'%3E%3Cpath d='M168 36h24l-3 26h-18z'/%3E%3Cpath d='M174 36v-6a6 6 0 0 1 12 0v6'/%3E%3Cpath d='M52 148h24l-3 26H55z'/%3E%3Cpath d='M58 148v-6a6 6 0 0 1 12 0v6'/%3E%3C/g%3E%3Cg fill='%23c08a2d' fill-opacity='0.10'%3E%3Cpath d='M196 168l3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1z'/%3E%3Cpath d='M96 84l2.4 5 5.5.8-4 3.9 1 5.5-4.9-2.6-4.9 2.6 1-5.5-4-3.9 5.5-.8z'/%3E%3C/g%3E%3C/svg%3E")}
+/* Chat wallpaper - WhatsApp-style doodle pattern (owner, 2026-12-05):
+   redesigned after the owner called the old one charmless: NO repeating
+   "Elham" text at all - just small elegant line doodles (chat bubble,
+   phone, star, heart, camera, smiley), very faint, like WhatsApp's own
+   wallpaper. Light theme: deep-green doodles on WhatsApp beige (#efeae2);
+   dark theme: white doodles on WhatsApp dark (#0b141a). Kept faint so
+   message bubbles stay readable. */
+.chatbox{display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding:10px 8px;background-color:var(--chatbg,#0b141a);background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27260%27%20height%3D%27260%27%20viewBox%3D%270%200%20260%20260%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%2523ffffff%27%20stroke-opacity%3D%270.055%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%2724%27%20y%3D%2728%27%20width%3D%2746%27%20height%3D%2734%27%20rx%3D%2710%27%2F%3E%3Cpath%20d%3D%27M34%2062%20l-3%2011%20l13%20-11%27%2F%3E%3Crect%20x%3D%27150%27%20y%3D%2724%27%20width%3D%2726%27%20height%3D%2744%27%20rx%3D%276%27%2F%3E%3Cpath%20d%3D%27M159%2032%20h8%27%2F%3E%3Cpath%20d%3D%27M214%2084%20l4.2%209.4%2010.2%201%20-7.4%207.2%201.9%2010.1%20-9%20-4.9%20-9%204.9%201.9%20-10.1%20-7.4%20-7.2%2010.2%20-1z%27%2F%3E%3Cpath%20d%3D%27M60%20172%20C40%20158%2034%20146%2034%20136%20C34%20128%2040%20122%2047%20122%20C52%20122%2056%20125%2060%20130%20C64%20125%2068%20122%2073%20122%20C80%20122%2086%20128%2086%20136%20C86%20146%2080%20158%2060%20172z%27%2F%3E%3Crect%20x%3D%27148%27%20y%3D%27146%27%20width%3D%2748%27%20height%3D%2732%27%20rx%3D%277%27%2F%3E%3Cpath%20d%3D%27M162%20146%20l4%20-6%20h12%20l4%206%27%2F%3E%3Ccircle%20cx%3D%27172%27%20cy%3D%27162%27%20r%3D%278%27%2F%3E%3Ccircle%20cx%3D%2752%27%20cy%3D%27220%27%20r%3D%2716%27%2F%3E%3Cpath%20d%3D%27M42%20220%20q10%208%2020%200%27%2F%3E%3Ccircle%20cx%3D%2746%27%20cy%3D%27215%27%20r%3D%271%27%20fill%3D%27%2523ffffff%27%2F%3E%3Ccircle%20cx%3D%2758%27%20cy%3D%27215%27%20r%3D%271%27%20fill%3D%27%2523ffffff%27%2F%3E%3Ccircle%20cx%3D%27228%27%20cy%3D%27216%27%20r%3D%273%27%2F%3E%3Ccircle%20cx%3D%27120%27%20cy%3D%2736%27%20r%3D%272.4%27%2F%3E%3Ccircle%20cx%3D%27118%27%20cy%3D%27220%27%20r%3D%272.4%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");background-size:260px 260px;border-radius:14px}
+html[data-theme="light"] .chatbox{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27260%27%20height%3D%27260%27%20viewBox%3D%270%200%20260%20260%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%2523075e54%27%20stroke-opacity%3D%270.06%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%2724%27%20y%3D%2728%27%20width%3D%2746%27%20height%3D%2734%27%20rx%3D%2710%27%2F%3E%3Cpath%20d%3D%27M34%2062%20l-3%2011%20l13%20-11%27%2F%3E%3Crect%20x%3D%27150%27%20y%3D%2724%27%20width%3D%2726%27%20height%3D%2744%27%20rx%3D%276%27%2F%3E%3Cpath%20d%3D%27M159%2032%20h8%27%2F%3E%3Cpath%20d%3D%27M214%2084%20l4.2%209.4%2010.2%201%20-7.4%207.2%201.9%2010.1%20-9%20-4.9%20-9%204.9%201.9%20-10.1%20-7.4%20-7.2%2010.2%20-1z%27%2F%3E%3Cpath%20d%3D%27M60%20172%20C40%20158%2034%20146%2034%20136%20C34%20128%2040%20122%2047%20122%20C52%20122%2056%20125%2060%20130%20C64%20125%2068%20122%2073%20122%20C80%20122%2086%20128%2086%20136%20C86%20146%2080%20158%2060%20172z%27%2F%3E%3Crect%20x%3D%27148%27%20y%3D%27146%27%20width%3D%2748%27%20height%3D%2732%27%20rx%3D%277%27%2F%3E%3Cpath%20d%3D%27M162%20146%20l4%20-6%20h12%20l4%206%27%2F%3E%3Ccircle%20cx%3D%27172%27%20cy%3D%27162%27%20r%3D%278%27%2F%3E%3Ccircle%20cx%3D%2752%27%20cy%3D%27220%27%20r%3D%2716%27%2F%3E%3Cpath%20d%3D%27M42%20220%20q10%208%2020%200%27%2F%3E%3Ccircle%20cx%3D%2746%27%20cy%3D%27215%27%20r%3D%271%27%20fill%3D%27%2523075e54%27%2F%3E%3Ccircle%20cx%3D%2758%27%20cy%3D%27215%27%20r%3D%271%27%20fill%3D%27%2523075e54%27%2F%3E%3Ccircle%20cx%3D%27228%27%20cy%3D%27216%27%20r%3D%273%27%2F%3E%3Ccircle%20cx%3D%27120%27%20cy%3D%2736%27%20r%3D%272.4%27%2F%3E%3Ccircle%20cx%3D%27118%27%20cy%3D%27220%27%20r%3D%272.4%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
 .msg{max-width:78%;padding:8px 12px 5px;border-radius:14px;background:var(--chip);align-self:flex-start;white-space:pre-wrap;word-break:break-word;box-shadow:0 1px 1px rgb(0 0 0/.18);border-start-start-radius:4px}
 .msg.me{background:#005c4b;color:#e7ffdb;align-self:flex-end;border-start-start-radius:14px;border-start-end-radius:4px}
 /* WhatsApp own-bubble on light theme: pale green with dark text (same as the app). */
@@ -450,14 +451,19 @@ body.in-chat .chatpage{height:auto}
 .chat-call-btns{display:flex;gap:6px;flex:0 0 auto}
 .chat-call-btns .chat-ic{flex-basis:40px;width:40px;height:40px}
 .chat-call-btns .chat-ic svg{width:20px;height:20px}
-/* Call overlay: full-screen, above everything (modal is z-80). */
-.call-overlay{position:fixed;inset:0;z-index:300;background:#0b141a;color:#e9edef;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+/* Call overlay: full-screen, above everything (modal is z-80). WhatsApp-style
+   (owner, 2026-12-05): a warm dark-green radial glow instead of flat black,
+   a big ringed contact photo, name + status, and a full bottom control row —
+   the old screen was bare (grey initial + only a red End button). */
+.call-overlay{position:fixed;inset:0;z-index:300;background:radial-gradient(130% 75% at 50% 0%,#155e3a 0%,#0d1f16 48%,#0b141a 78%,#071009 100%);color:#e9edef;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
 .call-overlay.hidden{display:none}
-.call-overlay .call-av{width:96px;height:96px;border-radius:50%;object-fit:cover}
-.call-overlay .call-av-fb{width:96px;height:96px;border-radius:50%;background:#2a3942;display:grid;place-items:center;font-size:44px}
-.call-overlay .call-name{font-size:22px;font-weight:700}
-.call-overlay .call-status{font-size:15px;color:#8696a0}
-.call-overlay .call-timer{font-size:15px;color:#8696a0;font-variant-numeric:tabular-nums}
+.call-overlay .call-av{width:128px;height:128px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 4px rgba(255,255,255,.16),0 16px 40px rgba(0,0,0,.55)}
+.call-overlay .call-av-fb{width:128px;height:128px;border-radius:50%;background:linear-gradient(160deg,#3d4e59,#22303a);display:grid;place-items:center;font-size:56px;box-shadow:0 0 0 4px rgba(255,255,255,.16),0 16px 40px rgba(0,0,0,.55)}
+.call-overlay .call-name{font-size:24px;font-weight:700}
+.call-overlay .call-status{font-size:15px;color:#b6c4bd}
+.call-overlay .call-status.calling::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#25d366;margin-inline-end:7px;vertical-align:1px;animation:callpulse 1.6s ease-out infinite}
+@keyframes callpulse{0%{box-shadow:0 0 0 0 rgba(37,211,102,.5)}70%{box-shadow:0 0 0 9px rgba(37,211,102,0)}100%{box-shadow:0 0 0 0 rgba(37,211,102,0)}}
+.call-overlay .call-timer{font-size:15px;color:#b6c4bd;font-variant-numeric:tabular-nums}
 .call-actions{display:flex;gap:28px;margin-top:18px}
 .call-btn{width:64px;height:64px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;color:#fff;box-shadow:0 2px 10px rgb(0 0 0/.4)}
 .call-btn svg{width:28px;height:28px}
@@ -533,7 +539,7 @@ details.legal summary{font-weight:800;cursor:pointer;min-height:32px}
   .logo img{width:36px;height:36px;border-radius:12px}
   .logo .lt small{font-size:10px}
   .hgroup{gap:6px}
-  .langsel{max-width:72px;font-size:11px;height:36px;min-height:36px;padding:0 4px}
+  .langsel{max-width:78px;font-size:11px;height:36px;min-height:36px;padding:0 4px}
   .iconbtn{width:36px;height:36px;min-height:36px}
   .acct-chip{height:36px;min-height:36px}
   .acct-chip.user #acctName{display:none}
@@ -578,8 +584,10 @@ img#acctAv{object-fit:cover;box-shadow:0 0 0 2px rgba(233,196,106,.8)}
 span#acctAv{display:grid;place-items:center;background:var(--accent-soft);color:#053a2b;font-weight:800;box-shadow:0 0 0 2px rgba(233,196,106,.8)}
 .acct-chip.user #acctName{display:none}
 /* Guest mode (owner 2026-12-01): small floating "Sign in" tab for signed-out
-   visitors — appears once they scroll, sits above the bottom bar, never
-   covers content (small pill in the bottom corner only). */
+   visitors. Owner 2026-12-05: the fixed pill covered the right column's
+   "View product" / "WhatsApp" buttons mid-list, so it now appears ONLY
+   near the bottom of the page (over footer space, never over product
+   cards). The header "Sign in" button is always there at the top. */
 .guest-tab{position:fixed;inset-inline-end:12px;bottom:calc(var(--barH,72px) + 12px);z-index:45;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:9px 16px;font-weight:800;font-size:14px;box-shadow:0 8px 20px -6px rgba(0,0,0,.45);cursor:pointer}
 body.in-chat .guest-tab{display:none!important}
 /* Content column: the app's max-w-5xl with 16px sides and top */
@@ -900,9 +908,14 @@ img,video,iframe{max-width:100%}
 .lowdata-bar input{width:18px;height:18px;accent-color:var(--brand)}
 .cardstars{font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cardstars .stars{font-size:12px}
-.del-line{font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Delivery line on a product card (owner, 2026-12-05): the old single
+   nowrap row clipped "Delivery arranged in chat" to "Delivery…" in the
+   ~160px phone card — the Cash on Delivery pill alone fills most of the
+   row. The line now wraps to a second line so the full delivery text is
+   always readable. */
+.del-line{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}
 .del-line b{color:var(--text)}
-.cod-tag{display:inline-block;background:#e8f5ee;color:#0e6b3a;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;margin-top:4px}
+.cod-tag{display:inline-block;background:#e8f5ee;color:#0e6b3a;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800}
 .nophoto-lbl{position:absolute;inset-inline-start:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700}
 @media(max-width:560px){
   .card{border-radius:16px}
@@ -985,11 +998,16 @@ img,video,iframe{max-width:100%}
   .logo img{width:32px;height:32px}
   .logo .lt{font-size:14px}
   .logo .lt small{font-size:9px}
-  .langsel{max-width:58px;font-size:11px}
+  .langsel{max-width:70px;font-size:11px}
   .iconbtn{width:34px;height:34px;min-height:34px}
   .hgroup{gap:4px}
   .acct-chip{padding:5px 10px;font-size:12px}
   .acct-chip:not(.user) #acctName{max-width:48px}
+}
+@media(max-width:360px){
+  /* "English" must still fit (owner, 2026-12-05 — "Englisl"): at 10px it
+     fits a 64px select; the wordmark keeps its full two lines. */
+  .langsel{max-width:64px;font-size:10px}
 }
 </style>
 <!-- Mondiad ads (website approved 2026-12-01; zones 85307 Native + 85308 Banner 300x250) -->
@@ -2835,7 +2853,8 @@ function goto(view, opts){
   var rvPromise = null;
   if (view !== prevView) rvPromise = refreshViewOnReturn(view); /* return-refresh: a genuine switch to a main list view reloads it */
   if (view === "shop" && view !== prevView && (lastViewRefreshAt[view] || 0) !== rvBefore) { advanceFeatured(); renderFeatured(); } /* return-refresh rotated the spotlight too — only when a refresh actually fired (60s guard inside refreshViewOnReturn); the lists keep their stable order, only the spotlight + featured-strip window move */
-  if (view === "marketplace" && view !== prevView && rvPromise) { Promise.resolve(rvPromise).then(function(ok){ if (ok) { advanceMarketLead(); renderMarket(); } }); } /* Deploy 25: return-refresh rotates the Marketplace lead too — only after the refresh succeeds */
+  if (view === "shop" && view !== prevView && rvPromise) { rotateSharedLead(rvPromise); } /* Deploy 38: a Shop return-refresh rotates the shared Shop/Marketplace lead too — only after the refresh succeeds */
+  if (view === "marketplace" && view !== prevView && rvPromise) { rotateSharedLead(rvPromise); } /* Deploy 25/38: return-refresh rotates the shared lead — only after the refresh succeeds */
   if (view === "feeds" && view !== prevView && rvPromise) { Promise.resolve(rvPromise).then(function(ok){ if (ok) { advanceFeedLead(); renderPosts(); } }); } /* Deploy 25: return-refresh rotates the Feeds lead too — only after the refresh succeeds */
   if (view === "messages") loadConvs();
   if (view === "orders") loadOrders();
@@ -2867,7 +2886,8 @@ function refreshMenuView(nv){
       else if (nv === "feeds") { loadWants(); menuPromise = loadFeeds(); }
       else if (nv === "delivery") loadCouriers();
       if (nv === "shop") { advanceFeatured(); renderFeatured(); } /* menu-tap refresh rotates the spotlight too (goto() above already skipped its own rotation when it just refreshed — the 5s guard keeps this to one rotation per tap) */
-      if (nv === "marketplace" && menuPromise) { Promise.resolve(menuPromise).then(function(ok){ if (ok) { advanceMarketLead(); renderMarket(); } }); } /* Deploy 25: menu-tap refresh rotates the Marketplace lead too — only after the refresh succeeds */
+      if (nv === "shop" && menuPromise) { rotateSharedLead(menuPromise); } /* Deploy 38: a Shop menu-tap refresh rotates the shared Shop/Marketplace lead too — only after the refresh succeeds */
+      if (nv === "marketplace" && menuPromise) { rotateSharedLead(menuPromise); } /* Deploy 25/38: menu-tap refresh rotates the shared lead — only after the refresh succeeds */
       if (nv === "feeds" && menuPromise) { Promise.resolve(menuPromise).then(function(ok){ if (ok) { advanceFeedLead(); renderPosts(); } }); } /* Deploy 25: menu-tap refresh rotates the Feeds lead too — only after the refresh succeeds */
     }
     /* menu-tap refresh also re-fetches ads (sponsored banners/listings) on
@@ -2877,12 +2897,18 @@ function refreshMenuView(nv){
   } catch(e){}
 }
 /* Guest mode (owner 2026-12-01): small floating "Sign in" tab for signed-out
-   visitors. Shows once the page is scrolled down (tap opens sign-in); hidden
-   at the top, on the sign-in page itself, in chat, and whenever signed in. */
+   visitors. Shows only near the bottom of the page (owner 2026-12-05: it
+   covered product buttons mid-list); hidden at the top, on the sign-in
+   page itself, in chat, and whenever signed in. */
 var guestTabRaf = false;
 function updateGuestTab(){
   var g = $("guestTab"); if (!g) return;
-  var show = !me && curView !== "account" && !document.body.classList.contains("in-chat"); /* audit #3: show at once, not only after scrolling */
+  /* Owner 2026-12-05: the pill overlapped the right column's card buttons
+     mid-list. It now shows only near the bottom of the page (over footer
+     space, never over product cards); the header Sign in covers the top.
+     Short pages count as "near the bottom" at once. */
+  var nearBottom = (window.innerHeight + window.scrollY) >= (document.body.scrollHeight - 160);
+  var show = !me && curView !== "account" && !document.body.classList.contains("in-chat") && nearBottom;
   g.classList.toggle("hidden", !show);
 }
 function bindGuestTabScroll(){
@@ -3032,7 +3058,7 @@ async function loadRestInBackground(myToken){
       if (prodDone && myToken === loadToken) renderAll();
     } catch(e){
       fails++;
-      if (fails >= 3) return;
+      if (fails >= 3) { refreshCounts(); renderAll(); return; } /* Deploy 38: giving up must still paint what loaded — otherwise the grid stays frozen on the first page while the count sits at a partial number (the "80 results" the owner saw). */
       await new Promise(function(r){ setTimeout(r, 2000); });
     }
   }
@@ -3125,7 +3151,7 @@ function catIconPath(name){
     : n.indexOf("beauty") !== -1 || n.indexOf("personal") !== -1 ? "M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4L12 3zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"
     : n.indexOf("food") !== -1 || n.indexOf("grocer") !== -1 ? "M5 8h14l-1.5 12h-11L5 8zM8.5 8a3.5 3.5 0 0 1 7 0"
     : n.indexOf("vehicle") !== -1 || n.indexOf("car") !== -1 ? "M4 16l1.5-6A2 2 0 0 1 7.4 8.5h9.2a2 2 0 0 1 1.9 1.5L20 16M4 16h16M4 16v3M20 16v3M7 19a1.6 1.6 0 1 0 0-3.2A1.6 1.6 0 0 0 7 19zM17 19a1.6 1.6 0 1 0 0-3.2A1.6 1.6 0 0 0 17 19z"
-    : n.indexOf("sport") !== -1 ? "M12 21a9 9 0 1 0 0 0-18 9 9 0 0 0 0 18zM12 3v18M3.5 9h17M3.5 15h17"
+    : n.indexOf("sport") !== -1 ? "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 3v18M3.5 9h17M3.5 15h17"
     : n.indexOf("book") !== -1 || n.indexOf("education") !== -1 ? "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1 3-3V4zM5 17a3 3 0 0 1 3-3h11"
     : "M4 8h16v12H4zM4 8l2-4h12l2 4M9.5 12h5";
 }
@@ -3275,7 +3301,7 @@ async function onMkMore(){
   if (btn) btn.disabled = false;
   renderMarket();
 }
-function renderShop(){ var l = shopFiltered(); $("pcount").textContent = l.length + " " + t("results"); if (!l.length && !prodDone && shopHasFilter()) { $("shopGrid").innerHTML = '<div class="loading"><div class="spin"></div><span>' + esc(t("loading")) + '</span></div>'; } else if (!l.length && !prodDone) { $("shopGrid").innerHTML = skelHTML(6); } else renderGrid($("shopGrid"), l.slice(0, shopShown)); updateMoreBtn($("shopMoreBtn"), l.length, shopShown); }
+function renderShop(){ var l = shopFiltered(); if (!shopHasFilter() && $("fSort").value === "new") l = marketLeadFirst(l); /* Deploy 38: Shop and Marketplace share ONE rotated lead (same most-viewed pool) — the two tabs must agree on the top products after a refresh, or the Shop list reads as "stale" next to Market. Filtered/sorted views keep their own order, like Market. */ $("pcount").textContent = l.length + " " + t("results"); if (!l.length && !prodDone && shopHasFilter()) { $("shopGrid").innerHTML = '<div class="loading"><div class="spin"></div><span>' + esc(t("loading")) + '</span></div>'; } else if (!l.length && !prodDone) { $("shopGrid").innerHTML = skelHTML(6); } else renderGrid($("shopGrid"), l.slice(0, shopShown)); updateMoreBtn($("shopMoreBtn"), l.length, shopShown); }
 function marketFiltered(){
   var q = ($("mkQ").value || "").toLowerCase(), cat = $("mkCat").value, cond = $("mkCond").value, cur = $("mkCountry").value,
       city = ($("mkCity").value || "").toLowerCase(), mn = Number($("mkMin").value) || 0, mx = Number($("mkMax").value) || 0, sort = $("mkSort").value;
@@ -3293,7 +3319,8 @@ function marketFiltered(){
   if (q) sorted.sort(function(a, b){ return searchScore(b, q) - searchScore(a, q); }); /* closest matches first; chosen sort breaks ties */
   return sorted;
 }
-/* Marketplace lead rotation (owner 2026-12-02, Deploy 25): Marketplace
+/* Marketplace lead rotation (owner 2026-12-02, Deploy 25; shared with Shop
+   since Deploy 38, 2026-12-05): Marketplace
    got pull-to-refresh in Deploy 24 but NO rotation — the list order is
    stable (newest first), so the same product stayed first on every visit.
    The lead now cycles through the SAME top-10 most-viewed pool as the
@@ -3307,6 +3334,7 @@ function marketFiltered(){
    after a refresh succeeds (goto / refreshMenuView / refreshMarketplace);
    a failed/offline refresh never advances it. */
 var mkLeadId = null;
+var lastLeadRotateAt = 0; /* Deploy 38: timestamp (ms) of the last lead rotation — used to dedupe rapid double rotations */
 function advanceMarketLead(){
   var pool = featPool();
   if (pool.length < 2) return;
@@ -3314,6 +3342,15 @@ function advanceMarketLead(){
   for (var i = 0; i < pool.length; i++) if (pool[i].id === mkLeadId) { pos = i; break; }
   mkLeadId = pool[(pos + 1) % pool.length].id; /* next after the one leading now; wraps to the start after the cycle */
 }
+/* Deploy 38: ONE shared lead for Shop + Marketplace. Every genuine refresh
+   (return, menu tap, pull-to-refresh, ↻ button) rotates it once on success
+   and re-renders BOTH grids, so the two tabs always agree on the top
+   products — the split Shop/Marketplace leads were why a refresh seemed
+   to update one column/tab and leave the other stale. Two refreshes
+   landing seconds apart (Shop ↻ then an immediate tab switch, whose
+   return-refresh fires too) rotate only ONCE: one refresh action, one
+   rotation — the second still re-renders both grids with the same lead. */
+function rotateSharedLead(promise){ return Promise.resolve(promise).then(function(ok){ if (ok) { if (Date.now() - lastLeadRotateAt >= 5000) { advanceMarketLead(); lastLeadRotateAt = Date.now(); } renderShop(); renderMarket(); } return ok; }); }
 function marketLeadFirst(list){
   if (!mkLeadId) return list;
   var idx = -1;
@@ -3473,9 +3510,9 @@ async function openProduct(id, opts){
     + '<div>' + (Number(p.discount_percent) > 0 ? '<span class="badge disc">−' + p.discount_percent + '%</span> ' : '') + (catName ? '<span class="badge">' + esc(catName) + '</span> ' : '') + '<span class="badge">' + (p.condition === "used" ? t("condUsed") : t("condNew")) + '</span> <span class="badge">' + c.flag + ' ' + esc(cName(c)) + '</span></div>'
     + priceHTML(p) + stockLine(p)
     + '<p style="color:var(--muted);font-size:13px">👁 ' + fmt(p.views || 0) + (p.created_at ? ' · ' + safeDateStr(p.created_at) : '') + '</p>'
-    + (p.description ? '<p style="white-space:pre-wrap">' + esc(p.description) + '</p>' : '')
+    + (p.description ? '<p style="white-space:pre-wrap;overflow-wrap:anywhere">' + esc(p.description) + '</p>' : '')
     + ((p.brand || p.model) ? '<p style="color:var(--muted)">' + esc(p.brand || "") + ' ' + esc(p.model || "") + '</p>' : '')
-    + (p.specs ? '<p style="white-space:pre-wrap;color:var(--muted)">' + esc(p.specs) + '</p>' : '')
+    + (p.specs ? '<p style="white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted)">' + esc(p.specs) + '</p>' : '')
     + '<div class="panel" style="margin:12px 0"><div class="prohead">' + (s ? '<span data-profile="' + esc(s.id) + '" style="cursor:pointer">' + avatarHTML(s, "sm") + '</span>' : avatarHTML(s, "sm")) + '<div><b' + (s ? ' data-profile="' + esc(s.id) + '" style="cursor:pointer"' : '') + '>' + esc(s ? (s.name || "") : "") + '</b>' + verifiedBadge(s) + '<br><small style="color:var(--muted)">' + esc(p.city || "") + (p.location ? ' · ' + esc(p.location) : '') + (p.delivery ? '<br>' + deliveryLineHTML(p) : '') + (srv ? '<br>' + starsStr(srv.avg) + ' <b>' + srv.avg.toFixed(1) + '</b> (' + srv.n + ') · ' + esc(t("sellerRating")) : '') + '</small></div></div></div>'
     + '<div class="panel" style="margin:12px 0"><div class="feeline"><span>' + t("fQty") + '</span><b>' + fmt(Number(p.quantity) || 0) + '</b></div>'
     + '<div class="feeline"><span>' + t("fCity") + '</span><b>' + esc(p.city || "—") + (p.location ? ' · ' + esc(p.location) : '') + '</b></div>'
@@ -4737,6 +4774,16 @@ async function showProfile(id, opts){
   if (!opts || opts.push !== false) pushNavState({ view: "profiles", profile: id });
   var mine = products.filter(function(x){ return x.seller_id === id; });
   var myPosts = posts.filter(function(x){ return x.user_id === id; });
+  /* Deploy 38: paint the profile shell IMMEDIATELY from local data (avatar,
+     name, city, product count) — the full render below awaits ~10 sequential
+     queries, which used to leave the user staring at the sellers list for
+     seconds after tapping a profile in chat. The shell is replaced by the
+     full render when the data lands; Back works from the shell too. */
+  box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><button class="btn btn-ghost btn-sm" id="pdBack">← ' + esc(t("profiles")) + '</button></div>'
+    + '<div class="prohead">' + avatarHTML(p) + '<div><b>' + esc(p.name || "") + '</b>' + verifiedBadge(p) + '<br><small style="color:var(--muted)">' + esc(locLine(p)) + '</small></div></div>'
+    + '<div class="prof-stats"><div><b>' + fmt(mine.length) + '</b><span>' + esc(t("productsOf")) + '</span></div><div><b>' + fmt(myPosts.length) + '</b><span>' + esc(t("postsOf")) + '</span></div></div>'
+    + '<p style="color:var(--muted)">' + esc(t("loading")) + '</p>';
+  var bk0 = $("pdBack"); if (bk0) bk0.onclick = function(){ if (window.history.length > 1) { history.back(); } else { hideProfDetail(); goto("profiles", { push: false }); } };
   /* Fetch the seller's posts directly: the global feed array is filled async
      by loadFeeds() and may still be empty (or paginated to 40) when a profile
      opens — stats + Posts/Videos tabs must not read as 0. Falls back to the
@@ -5973,15 +6020,32 @@ function callAvatar(p){
   return '<span class="call-av-fb">' + ch + '</span>';
 }
 function fmtCallTime(sec){ return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); }
+/* Deploy 38: ONE bottom control row (mute / speaker / camera / End) shared
+   by the outgoing, connecting and in-call screens — the old outgoing screen
+   had only End. Mute/speaker/camera are disabled until the local media
+   stream exists; End is always live. Call logic is unchanged. */
+function callControlsHTML(c){
+  var isVid = c.kind === "video";
+  var dis = c.stream ? "" : " disabled";
+  return '<div class="call-bottom"><div class="call-actions">'
+      + '<div class="call-ctrl"><button class="call-btn small' + (c.muted ? " off" : "") + '" ' + dis + ' data-call-act="mute" aria-label="' + esc(t(c.muted ? "callUnmuted" : "callMuted")) + '"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5-3c0 3-2.54 5.1-5.5 5.1S6 14 6 11H4c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72h-2z"/></svg></button><div class="call-btn-lbl">' + esc(t(c.muted ? "callUnmuted" : "callMuted")) + '</div></div>'
+      + '<div class="call-ctrl"><button class="call-btn small' + (c.speaker ? "" : " off") + '" ' + dis + ' data-call-act="speaker" aria-label="' + esc(t("callSpeaker")) + '"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></button><div class="call-btn-lbl">' + esc(t("callSpeaker")) + '</div></div>'
+      + (isVid ? '<div class="call-ctrl"><button class="call-btn small' + (c.camOff ? " off" : "") + '" ' + dis + ' data-call-act="camera" aria-label="' + esc(t(c.camOff ? "callCameraOn" : "callCameraOff")) + '"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg></button><div class="call-btn-lbl">' + esc(t(c.camOff ? "callCameraOn" : "callCameraOff")) + '</div></div>' : '')
+      + '<div class="call-ctrl"><button class="call-btn end" data-call-act="end" aria-label="' + esc(t("callEnd")) + '"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></button><div class="call-btn-lbl">' + esc(t("callEnd")) + '</div></div>'
+      + '</div></div>';
+}
 function renderCallUI(){
   if (!callCur) { hideCallOverlay(); return; }
   var c = callCur, p = profMap[c.peerId] || {};
   var nm = esc(p.name || "");
   if (c.state === "outgoing" || c.state === "connecting") {
-    showCallOverlay('<div class="call-voice-fallback" style="position:static">' + callAvatar(p) + '<div class="call-name">' + nm + '</div><div class="call-status">' + esc(t(c.kind === "video" ? "callVideo" : "callVoice")) + ' · ' + esc(t(c.state === "connecting" ? "callConnecting" : "callOutgoing")) + '</div></div>'
-      + '<div class="call-actions"><div class="call-ctrl"><button class="call-btn end" data-call-act="end" aria-label="' + esc(t("callEnd")) + '"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></button><div class="call-btn-lbl">' + esc(t("callEnd")) + '</div></div></div>');
+    var isVidO = c.kind === "video";
+    var pip = (isVidO && c.stream) ? '<div class="call-videos"><video class="local" id="callLocalVideo" autoplay playsinline muted></video></div>' : '';
+    var ctrlsO = c.stream ? callControlsHTML(c) : '<div class="call-bottom">' + '<div class="call-actions"><div class="call-ctrl"><button class="call-btn end" data-call-act="end" aria-label="' + esc(t("callEnd")) + '"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></button><div class="call-btn-lbl">' + esc(t("callEnd")) + '</div></div></div>' + '</div>';
+    showCallOverlay(pip + '<div class="call-voice-fallback" style="position:static">' + callAvatar(p) + '<div class="call-name">' + nm + '</div><div class="call-status calling">' + esc(t(c.kind === "video" ? "callVideo" : "callVoice")) + ' · ' + esc(t(c.state === "connecting" ? "callConnecting" : "callOutgoing")) + '</div></div>' + ctrlsO);
+    attachCallStreams();
   } else if (c.state === "incoming") {
-    showCallOverlay('<div class="call-voice-fallback" style="position:static">' + callAvatar(p) + '<div class="call-name">' + nm + '</div><div class="call-status">' + esc(t(c.kind === "video" ? "callVideo" : "callVoice")) + ' · ' + esc(t("callIncoming")) + '</div></div>'
+    showCallOverlay('<div class="call-voice-fallback" style="position:static">' + callAvatar(p) + '<div class="call-name">' + nm + '</div><div class="call-status calling">' + esc(t(c.kind === "video" ? "callVideo" : "callVoice")) + ' · ' + esc(t("callIncoming")) + '</div></div>'
       + '<div class="call-actions"><div class="call-ctrl"><button class="call-btn decline" data-call-act="decline" aria-label="' + esc(t("callDecline")) + '"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></button><div class="call-btn-lbl">' + esc(t("callDecline")) + '</div></div>'
       + '<div class="call-ctrl"><button class="call-btn accept" data-call-act="accept" aria-label="' + esc(t("callAccept")) + '"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></button><div class="call-btn-lbl">' + esc(t("callAccept")) + '</div></div></div>');
   } else if (c.state === "incall") {
@@ -5990,12 +6054,7 @@ function renderCallUI(){
     var body = isVid
       ? '<div class="call-videos"><video class="remote" id="callRemoteVideo" autoplay playsinline></video><video class="local" id="callLocalVideo" autoplay playsinline muted></video></div>'
       : '<div class="call-videos"><div class="call-voice-fallback">' + callAvatar(p) + '<div class="call-name">' + nm + '</div></div><audio id="callRemoteAudio" autoplay playsinline></audio></div>';
-    var ctrls = '<div class="call-bottom"><div class="call-actions">'
-      + '<div class="call-ctrl"><button class="call-btn small' + (c.muted ? " off" : "") + '" data-call-act="mute" aria-label="' + esc(t(c.muted ? "callUnmuted" : "callMuted")) + '"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5-3c0 3-2.54 5.1-5.5 5.1S6 14 6 11H4c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72h-2z"/></svg></button><div class="call-btn-lbl">' + esc(t(c.muted ? "callUnmuted" : "callMuted")) + '</div></div>'
-      + '<div class="call-ctrl"><button class="call-btn small' + (c.speaker ? "" : " off") + '" data-call-act="speaker" aria-label="' + esc(t("callSpeaker")) + '"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></button><div class="call-btn-lbl">' + esc(t("callSpeaker")) + '</div></div>'
-      + (isVid ? '<div class="call-ctrl"><button class="call-btn small' + (c.camOff ? " off" : "") + '" data-call-act="camera" aria-label="' + esc(t(c.camOff ? "callCameraOn" : "callCameraOff")) + '"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg></button><div class="call-btn-lbl">' + esc(t(c.camOff ? "callCameraOn" : "callCameraOff")) + '</div></div>' : '')
-      + '<div class="call-ctrl"><button class="call-btn end" data-call-act="end" aria-label="' + esc(t("callEnd")) + '"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></button><div class="call-btn-lbl">' + esc(t("callEnd")) + '</div></div>'
-      + '</div></div>';
+    var ctrls = callControlsHTML(c);
     showCallOverlay(body + top + ctrls);
     attachCallStreams();
   } else if (c.state === "ended") {
@@ -7696,8 +7755,8 @@ function homePtrSet(pull, busy){
   else if (pull > 0) el.style.height = Math.min(pull, 80) + "px";
   else el.style.height = "0";
 }
-function refreshShopHome(){ advanceFeatured(); renderFeatured(); return loadAll(true); } /* PTR on Shop home: rotate the spotlight first (instant), then force-refetch */
-function refreshMarketplace(){ return Promise.resolve(loadAll(true)).then(function(ok){ if (ok) { advanceMarketLead(); renderMarket(); } return ok; }); } /* PTR on Marketplace: force-refetch, then rotate the lead — only after the refetch succeeds */
+function refreshShopHome(){ advanceFeatured(); renderFeatured(); return rotateSharedLead(loadAll(true)); } /* PTR / ↻ on Shop home: rotate the spotlight first (instant), then force-refetch and rotate the shared lead */
+function refreshMarketplace(){ return rotateSharedLead(loadAll(true)); } /* PTR / ↻ on Marketplace: force-refetch, then rotate the shared lead — only after the refetch succeeds */
 function bindHomePtr(){
   if (window._homePtrBound) return; window._homePtrBound = true;
   window.addEventListener("touchstart", function(e){
